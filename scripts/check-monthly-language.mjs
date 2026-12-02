@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import ts from 'typescript';
-import {sourceModule,localeModule} from './source-module.mjs';
+import {sourceModule,localeModule,catalogModule} from './source-module.mjs';
 const {monthlyPlan}=await import(sourceModule(readFileSync('src/monthly-plan.ts','utf8')));
 const doc=(id,expires,extra={})=>({id,expires,name:id,...extra});
 const rows=[doc('next','2027-01-01'),doc('late','2026-11-30'),doc('old','2026-10-01'),doc('done','2026-11-10',{completedAt:'2026-11-11'}),doc('today','2026-11-22'),doc('morning','2026-11-23',{eventTime:'09:00'}),doc('evening','2026-11-23',{eventTime:'16:00'})];
@@ -16,7 +16,7 @@ assert.equal(getCountry(),'OTHER');setCountry('RO');setLanguage('en');assert.equ
 setLanguage('en');assert.equal(tr('Actele mele'),'My documents');assert.equal(tr('Emailurile au fost oprite.'),'Emails turned off.');assert.equal(tr('Ce ai de rezolvat luna aceasta'),'What needs doing this month');assert.equal(tr('Mașinile tale'),'Your vehicles');assert.equal(tr('Ora de trimitere'),'Delivery time');
 assert.equal(tr('În {0} {1}',7,tr('zile')),'In 7 days');assert.equal(locale(),'en-GB');
 setLanguage('ro');assert.equal(tr('Actele mele'),'Actele mele');assert.equal(locale(),'ro-RO');
-const catalogSource=readFileSync('src/translations.en.ts','utf8'),catalog={...JSON.parse(readFileSync('src/creator-translations.en.json','utf8')),...JSON.parse(catalogSource.slice(catalogSource.indexOf('=')+1).trim().replace(/;$/,'').replace(/^\{\s*\.\.\.creatorEnglish,/,'{'))};
+const {english:catalog}=await import(catalogModule);
 const placeholders=value=>[...value.matchAll(/\{\d+\}/g)].map(m=>m[0]).sort();
 for(const [key,value] of Object.entries(catalog))assert.deepEqual(placeholders(value),placeholders(key),'Placeholder mismatch: '+key);
 for(const file of readdirSync('src').filter(f=>/\.tsx?$/.test(f)&&f!=='translations.en.ts')){

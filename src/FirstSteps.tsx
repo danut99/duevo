@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {BellRing,CalendarDays,Car,CheckCircle2,ChevronRight,IdCard,Mail} from 'lucide-react';
+import {BellRing,CalendarDays,Car,CheckCircle2,ChevronRight,CreditCard,IdCard,Mail} from 'lucide-react';
 import {tr} from './i18n.ts';
 import {getEmailConfig,testEmail} from './email';
 import type {EmailConfig} from './email';
@@ -8,8 +8,8 @@ import type {PushConfig} from './push';
 import './first-steps.css';
 
 export default function FirstSteps({open,onSkip}:{open:(path:string)=>void;onSkip:()=>void}){
- const choices=[{Icon:Car,title:'Act auto',copy:'Adaugă mașina, apoi RCA, ITP sau rovinieta.',path:'/documents/new?category=Vehicles&onboarding=1'},{Icon:IdCard,title:'Act personal',copy:'Buletin, permis, pașaport și alte acte personale.',path:'/documents/new?category=Personal&onboarding=1'},{Icon:CalendarDays,title:'Alt termen',copy:'O programare, un abonament sau o dată importantă.',path:'/documents/new?category=Personal&kind=OTHER&onboarding=1'}];
- return <section className="ep-card du-first-steps" aria-labelledby="first-steps-title"><p className="du-first-eyebrow">{tr('PRIMUL TĂU PAS')}</p><h1 id="first-steps-title">{tr('Bine ai venit în Duevo.')}</h1><p>{tr('Ce vrei să urmărești? Alege și adaugă primul tău act.')}</p><div className="du-first-choices">{choices.map(({Icon,title,copy,path})=><button type="button" key={title} onClick={()=>open(path)}><span className="du-first-icon"><Icon size={24}/></span><strong>{tr(title)}</strong><small>{tr(copy)}</small><span className="du-first-choice-action">{tr('Începe aici')}<ChevronRight size={16}/></span></button>)}</div><footer><span>{tr('Poți adăuga și celelalte tipuri mai târziu.')}</span><button type="button" onClick={onSkip}>{tr('Mai târziu')}</button></footer></section>;
+ const choices=[{Icon:Car,title:'Act auto',copy:'Adaugă mașina, apoi RCA, ITP sau rovinieta.',path:'/documents/new?category=Vehicles&onboarding=1'},{Icon:IdCard,title:'Act personal',copy:'Buletin, permis, pașaport și alte acte personale.',path:'/documents/new?category=Personal&onboarding=1'},{Icon:CalendarDays,title:'Alt termen',copy:'O programare sau o dată importantă.',path:'/documents/new?category=Personal&kind=OTHER&onboarding=1'},{Icon:CreditCard,title:'Abonamente',copy:'Vezi serviciile tale și cât te costă lunar.',path:'/documents?category=Subscriptions'}];
+ return <section className="ep-card du-first-steps" aria-labelledby="first-steps-title"><p className="du-first-eyebrow">{tr('PRIMUL TĂU PAS')}</p><h1 id="first-steps-title">{tr('Bine ai venit în Duevo.')}</h1><p>{tr('Ce vrei să urmărești? Alege și adaugă primul tău act.')}</p><div className="du-first-choices">{choices.map(({Icon,title,copy,path})=><button type="button" key={title} onClick={()=>{if(path.includes("category=Subscriptions"))onSkip();open(path)}}><span className="du-first-icon"><Icon size={24}/></span><strong>{tr(title)}</strong><small>{tr(copy)}</small><span className="du-first-choice-action">{tr('Începe aici')}<ChevronRight size={16}/></span></button>)}</div><footer><span>{tr('Poți adăuga și celelalte tipuri mai târziu.')}</span><button type="button" onClick={onSkip}>{tr('Mai târziu')}</button></footer></section>;
 }
 
 export function FirstAlertCheck({open,onDismiss}:{open:(path:string)=>void;onDismiss:()=>void}){

@@ -1,8 +1,8 @@
 import {createClient} from 'npm:@supabase/supabase-js@2';
 import nodemailer from 'npm:nodemailer@10.6.1';
 import {timingSafeEqual} from 'node:crypto';
-import {reminderMail,testMail} from './logic.ts';
-import type {EmailMessage} from './logic.ts';
+import {businessDigestMail,reminderMail,testMail} from './logic.ts';
+import type {DigestItem,EmailMessage} from './logic.ts';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-cron-secret','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{...cors,'Content-Type':'application/json'}});
 const url=Deno.env.get('SUPABASE_URL')!,key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -14,6 +14,41 @@ const sameSecret=(given:string,expected:string)=>{const a=new TextEncoder().enco
 async function send(to:string,mail:EmailMessage,id?:string){
  const result=await smtp.sendMail({from:{name:'Duevo',address:username},to, ...mail,...(id?{messageId:`<${id}@duevo.pages.dev>`}:{})});
  if(!result.accepted?.length)throw Error('Recipient not accepted');
+}
+const dayNumber=(value:string)=>Date.parse(value+'T00:00:00Z')/86400000;
+// Daily Business digests. Missing Business tables (older databases) are skipped, not treated as failures.
+async function dispatchBusinessDigests(){
+ const {data:jobs,error}=await admin.rpc('claim_business_digests',{batch_size:5});
+ if(error)return {claimed:0,accepted:0,failed:0,skipped:true};
+ let accepted=0,failed=0;
+ for(const job of jobs||[]){
+  let code=503;
+  try{
+   const [{data:profile,error:pe},{data:{user},error:ue},{data:records,error:re}]=await Promise.all([
+    admin.from('business_profiles').select('name,digest_enabled,lead_days').eq('user_id',job.user_id).maybeSingle(),
+    admin.auth.admin.getUserById(job.user_id),
+    admin.from('business_records').select('client_id,vehicle_id,kind,label,due_date,status').eq('user_id',job.user_id).neq('status','lost').order('due_date').limit(2000)
+   ]);
+   if(pe||ue||re)throw Error('Read failed');
+   const leads=new Set<number>(profile?.lead_days||[]),today=dayNumber(job.local_date);
+   const due=(records||[]).map(r=>({...r,days:dayNumber(r.due_date)-today})).filter(r=>leads.has(r.days));
+   const overdue=(records||[]).filter(r=>dayNumber(r.due_date)<today&&(r.status==='open'||r.status==='contacted')).length;
+   if(!profile?.digest_enabled||!user?.email_confirmed_at||!user.email||!due.length)code=409;
+   else{
+    const clientIds=[...new Set(due.map(r=>r.client_id))],vehicleIds=[...new Set(due.map(r=>r.vehicle_id).filter(Boolean))];
+    const [{data:clients,error:ce},{data:vehicles,error:ve}]=await Promise.all([
+     admin.from('business_clients').select('id,name').eq('user_id',job.user_id).in('id',clientIds),
+     vehicleIds.length?admin.from('business_vehicles').select('id,plate').eq('user_id',job.user_id).in('id',vehicleIds):Promise.resolve({data:[],error:null})
+    ]);
+    if(ce||ve)throw Error('Read failed');
+    const names=new Map((clients||[]).map(c=>[c.id,c.name])),plates=new Map((vehicles||[]).map(v=>[v.id,v.plate]));
+    const items:DigestItem[]=due.sort((a,b)=>a.days-b.days).map(r=>({kind:r.kind,label:r.label,client:names.get(r.client_id)||'—',plate:r.vehicle_id?plates.get(r.vehicle_id):null,due_date:r.due_date,days:r.days,status:r.status}));
+    await send(user.email,businessDigestMail({name:profile.name,items,overdue},user.user_metadata?.duevo_language==='en'?'en':'ro'),job.id);code=200;accepted++;
+   }
+  }catch{failed++}
+  const {error:finish}=await admin.rpc('finish_business_digest',{delivery_id:job.id,claim_token:job.lease_token,result_code:code});if(finish)throw finish;
+ }
+ return {claimed:jobs?.length||0,accepted,failed};
 }
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
@@ -42,7 +77,8 @@ Deno.serve(async req=>{
    }catch{failed++}
    const {error:finish}=await admin.rpc('finish_email_delivery',{delivery_id:job.id,claim_token:job.lease_token,result_code:code});if(finish)throw finish;
   }
-  return json({claimed:jobs?.length||0,accepted,failed});
+  const digests=await dispatchBusinessDigests();
+  return json({claimed:jobs?.length||0,accepted,failed,digests});
  }
  const authorization=req.headers.get('authorization')||'';
  if(!authorization.startsWith('Bearer '))return json({error:'Unauthorized'},401);

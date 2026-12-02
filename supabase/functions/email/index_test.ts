@@ -3,7 +3,8 @@ import nodemailer from 'npm:nodemailer@10.6.1';
 Deno.test('email authenticates callers, restricts recipients, rate limits tests and cancels stale documents',async()=>{
  const originalServe=Deno.serve,originalFetch=globalThis.fetch,originalTransport=nodemailer.createTransport;
  for(const [key,value] of Object.entries({SUPABASE_URL:'https://supabase.test',SUPABASE_SERVICE_ROLE_KEY:'test-key',GMAIL_APP_PASSWORD:'test-password',EMAIL_CRON_SECRET:'a'.repeat(64)}))Deno.env.set(key,value);
- let handler:(req:Request)=>Promise<Response>,verified=true,rateLimited=false,stale=false,smtpFailure=false,language='ro';
+ let handler:(req:Request)=>Promise<Response>,verified=true,rateLimited=false,stale=false,smtpFailure=false,language='ro',digest:'none'|'due'|'missing'|'nothing'='none';
+ const digestResults:number[]=[];
  const sent:Record<string,unknown>[]=[],results:number[]=[];
  Object.defineProperty(Deno,'serve',{configurable:true,value:(fn:typeof handler)=>{handler=fn;return {}}});
  nodemailer.createTransport=()=>({sendMail:async(mail:Record<string,unknown>)=>{if(smtpFailure)throw Error('SMTP unavailable');sent.push(mail);return {accepted:[mail.to]}}}) as never;
@@ -22,6 +23,12 @@ Deno.test('email authenticates callers, restricts recipients, rate limits tests 
   else if(url.pathname==='/rest/v1/documents')response={id:'doc',name:'RCA',expires:'2026-12-01',reminder_version:stale?3:2};
   else if(url.pathname==='/rest/v1/email_deliveries')response={status:'sending',lease_token:'lease'};
   else if(url.pathname==='/rest/v1/rpc/finish_email_delivery')results.push(body.result_code);
+  else if(url.pathname==='/rest/v1/rpc/claim_business_digests'){if(digest==='missing')return Response.json({code:'PGRST202',message:'missing'},{status:404});response=digest==='none'?[]:[{id:'digest',lease_token:'lease-b',user_id:user().id,local_date:'2026-12-02'}]}
+  else if(url.pathname==='/rest/v1/business_profiles')response={name:'Service Nord',digest_enabled:true,lead_days:[7,1]};
+  else if(url.pathname==='/rest/v1/business_records')response=digest==='nothing'?[{client_id:'c1',vehicle_id:null,kind:'RCA',label:'',due_date:'2026-12-05',status:'open'}]:[{client_id:'c1',vehicle_id:'v1',kind:'RCA',label:'',due_date:'2026-12-09',status:'open'},{client_id:'c2',vehicle_id:null,kind:'OTHER',label:'Schimb anvelope',due_date:'2026-12-03',status:'contacted'},{client_id:'c1',vehicle_id:'v1',kind:'ITP',label:'',due_date:'2026-11-20',status:'open'}];
+  else if(url.pathname==='/rest/v1/business_clients'){assert.equal(url.searchParams.get('user_id'),'eq.'+user().id);response=[{id:'c1',name:'Ion <Pop>'},{id:'c2',name:'Ana'}]}
+  else if(url.pathname==='/rest/v1/business_vehicles')response=[{id:'v1',plate:'B 123 ABC'}];
+  else if(url.pathname==='/rest/v1/rpc/finish_business_digest')digestResults.push(body.result_code);
   else throw Error('Unexpected path '+url.pathname);
   return Response.json(response);
  };
@@ -45,5 +52,13 @@ Deno.test('email authenticates callers, restricts recipients, rate limits tests 
   stale=false;smtpFailure=true;await request({action:'dispatch'},cron);assert.equal(results.at(-1),503);
   smtpFailure=false;language='en';assert.equal((await request({action:'test'},auth)).status,200);assert(String(sent.at(-1)?.html).includes('lang="en"'));assert(String(sent.at(-1)?.subject).includes('Your test email'));
   await request({action:'dispatch'},cron);assert(String(sent.at(-1)?.html).includes('1 December 2026'));assert(String(sent.at(-1)?.text).includes('RCA'));
+  language='ro';digest='due';let count=sent.length;
+  const result=await (await request({action:'dispatch'},cron)).json();assert.equal(result.digests.accepted,1);assert.equal(digestResults.at(-1),200);
+  const mail=sent.at(-1)!;assert.equal(sent.length,count+2);assert.equal(mail.to,'owner@example.test');
+  assert(String(mail.subject).includes('2 scadențe'));assert(String(mail.html).includes('Ion &lt;Pop&gt;'),'client names are escaped');
+  assert(String(mail.html).includes('B 123 ABC'));assert(String(mail.html).includes('Schimb anvelope'));assert(String(mail.html).includes('1 scadență depășită'));
+  digest='nothing';await request({action:'dispatch'},cron);assert.equal(digestResults.at(-1),409,'no item on a lead day cancels the digest');
+  digest='missing';assert.equal((await (await request({action:'dispatch'},cron)).json()).digests.skipped,true,'older databases without Business tables still dispatch');
+  digest='due';language='en';await request({action:'dispatch'},cron);assert(String(sent.at(-1)?.subject).includes('2 due dates today'));
  }finally{Object.defineProperty(Deno,'serve',{configurable:true,value:originalServe});globalThis.fetch=originalFetch;nodemailer.createTransport=originalTransport}
 });

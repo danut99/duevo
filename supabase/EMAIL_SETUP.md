@@ -92,3 +92,12 @@ Niciun test local nu trimite mesaje reale. Testarea SMTP reală se face numai du
 - Emailurile de autentificare/resetare folosesc separat **Authentication → SMTP Settings**; funcția de alerte nu modifică acea configurație.
 
 Surse: https://supabase.com/docs/guides/functions/limits și https://developers.google.com/workspace/gmail/imap/imap-smtp
+
+## Digest zilnic Duevo Business
+
+După migrarea `202612020001_business_workspace.sql`, redeployează funcția `email`. Același job cron (`duevo-email-reminders`) trimite și digestul Business; nu este nevoie de un job nou.
+
+- Un singur email pe zi pentru proprietarul spațiului Business, la ora și intervalele alese în Business → Setări, doar dacă există scadențe care ajung azi la acele intervale.
+- Destinatarul este adresa confirmată a contului. Clienții nu primesc niciun mesaj automat.
+- Coada `business_digest_deliveries` folosește aceeași logică de rezervare, reîncercare (maximum cinci) și anulare ca alertele de acte.
+- Pe baze de date fără tabelele Business, funcția sare peste digest fără erori.

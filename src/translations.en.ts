@@ -1,5 +1,6 @@
 // Romanian source copy → English. User-authored content is never passed through this catalog.
 import creatorEnglish from './creator-translations.en.json';
+import businessEnglish from './business-translations.en.json';
 export const english:Record<string,string>={
   "și": "and",
   "Editează {0}": "Edit {0}",
@@ -187,6 +188,7 @@ export const english:Record<string,string>={
   "O programare sau o dată importantă.": "An appointment or an important date.",
   "Vezi serviciile tale și cât te costă lunar.": "See your services and what they cost each month.",
   ...creatorEnglish,
+  ...businessEnglish,
   "Creează PDF": "Create PDF",
   "Documente selectate": "Selected documents",
   "Imaginile nu au putut fi încărcate. Închide și încearcă din nou.": "Images could not be loaded. Close and try again.",

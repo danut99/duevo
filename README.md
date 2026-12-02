@@ -148,3 +148,18 @@ npx supabase functions deploy push --remote=gibbjvdwugvoldcpttfd --use-api --no-
 The current CLI session returned 403 for this deployment; the existing sender was not replaced. Do not claim named profile push messages until deployment succeeds. Names are intentionally included by this feature and may appear on the lock screen; document titles and reference numbers remain omitted.
 
 `node scripts/check-wallet-profiles.mjs` checks the actual migration with an isolated PostgreSQL-compatible database, including backfill, RLS, composite ownership FK, immutable document membership, default provisioning and repeat application. `node scripts/check-profile-ui.cjs` checks the browser flow with isolated API fixtures against port 5174, without creating live accounts or records.
+
+## Duevo Business
+
+`/business` is the public Business landing page (same sections and animations as the main landing); `/business/app` is the workspace for insurance brokers, garages and inspection centres. It requires `supabase/migrations/202611300001_business.sql` and then `supabase/migrations/202612020001_business_workspace.sql`, which is additive and repeatable: legacy rows are moved into clients and vehicles before the old `client_name`, `phone` and `plate` columns are dropped.
+
+- Dashboard: overdue, 7 and 30 days, value of upcoming due dates, renewal rate (90 days), status pipeline, breakdown by type, 12-week plan and recent activity.
+- Due dates (RCA, ITP, CASCO, rovinietă, revizie, other) with filters, search, status (to contact, contacted, confirmed, lost), renewal with history and stale-write protection.
+- Clients and vehicles, with composite ownership keys: a vehicle always belongs to the record's client, and moving a vehicle moves its records.
+- Ready-made messages from an editable template, opened in WhatsApp, SMS, phone or email. Duevo never messages clients automatically.
+- CSV import (semicolon or comma, Excel dates, preview and validation) and CSV/.ics export. CSV cells are protected against spreadsheet formula injection.
+- Daily owner digest by email, at the chosen hour and lead days, sent through the existing `email` function and cron job. Deploy the updated function to enable it: `npx supabase functions deploy email --use-api --no-verify-jwt`.
+
+The pricing section shows Start (free during launch) and the upcoming Pro and Flotă plans; payments are not implemented and those prices are placeholders to confirm before launch.
+
+Validation: `npm run test:business` (isolated PGlite database and pure logic), and `npx deno test --node-modules-dir=none --allow-env --allow-read --allow-net=registry.npmjs.org supabase/functions/email/index_test.ts` for the digest.

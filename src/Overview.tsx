@@ -3,6 +3,7 @@ import {tr,locale} from './i18n.ts';
 import MonthlyPlan from './MonthlyPlan';
 import ExpiryCalendar from './ExpiryCalendar';
 import CalendarExportCard from './CalendarExportCard';
+import Subscriptions from './Subscriptions';
 ﻿import {useEffect,useState} from 'react';
 import {AlertTriangle,Bell,CalendarDays,CheckCircle2,ChevronRight,Clock,FilePlus2,ShieldCheck,Smartphone} from 'lucide-react';
 import type {Doc} from './supabase';
@@ -13,7 +14,7 @@ import './overview.css';
 function Timing({days,other=false}:{days:number;other?:boolean}){
 return <span className={'ov-timing '+(days<0?'overdue':days<=7?'near':'')}>{days<0?tr(other?'Termen depășit cu {0} {1}':'Expirat de {0} {1}',Math.abs(days),Math.abs(days)===1?tr('zi'):tr('zile')):days===0?(other?tr("Astăzi"):tr("Expiră astăzi")):days===1?tr("Mai ai o zi"):tr("Mai ai {0} zile",days)}</span>;
 }
-export default function Overview({docs,loading,failed,open,onChanged}:{docs:Doc[];loading:boolean;failed:boolean;open:(path:string)=>void;onChanged:(doc:Doc)=>void}){
+export default function Overview({docs,loading,failed,open,onChanged,profileId}:{docs:Doc[];loading:boolean;failed:boolean;open:(path:string)=>void;onChanged:(doc:Doc)=>void;profileId:string}){
  const [push,setPush]=useState<'checking'|'active'|'pending'|'off'|'blocked'|'unsupported'|'error'>('checking');
  useEffect(()=>{let mounted=true;
  if(!pushSupported()){setPush('unsupported');return;}
@@ -53,6 +54,7 @@ export default function Overview({docs,loading,failed,open,onChanged}:{docs:Doc[
  <MonthlyPlan docs={docs} open={open} onChanged={onChanged}/>
  <ExpiryCalendar docs={docs} open={open}/>
  </>}
+ {profileId&&<Subscriptions key={profileId} profileId={profileId} summary onOpen={()=>open('/documents?category=Subscriptions')}/>}
  <section className="ep-card ov-notifications" aria-labelledby="notifications-title"><span className={'ov-symbol '+(push==='active'?'connected':'')}><Smartphone size={25}/></span><div><p className="ov-eyebrow">{tr("PLASA TA DE SIGURANȚĂ")}</p><h2 id="notifications-title">{tr(pushCopy[0])}</h2><p role="status">{tr(pushCopy[1])}</p></div><button className="ep-secondary" onClick={()=>open('/reminders')}><Bell size={16}/>{push==='active'?tr("Vezi setările"):tr("Setează reamintirile")}</button></section>
  <CalendarExportCard docs={docs} loading={loading||failed}/>
  <p className="ov-footnote"><ShieldCheck size={14}/>{tr("Un rezumat pentru tine. Toate documentele rămân în „Actele mele”.")}</p>

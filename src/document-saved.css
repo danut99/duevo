@@ -1,0 +1,5 @@
+.ep-document-saved{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:6px 10px}
+.ep-document-saved>svg{color:var(--ep-text);margin-top:2px}
+.ep-document-saved strong{font-size:14px;overflow-wrap:anywhere}
+.ep-document-saved p{margin:4px 0 0;color:var(--ep-sub);font-size:13px;line-height:1.45}
+.ep-document-saved>button{grid-column:2;justify-self:start;margin:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px}

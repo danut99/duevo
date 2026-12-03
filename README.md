@@ -3,13 +3,21 @@
 React + TypeScript + Vite, with Supabase Auth, Postgres, and private Storage.
 Installable on supported mobile browsers; no separate native app is required.
 
+## Public routes and build
+
+- `/` uses the visitor's language preference. `/ro/` and `/en/` are explicit landing URLs with localized HTML, canonical tags and reciprocal `hreflang`.
+- `/ro/ghiduri/` contains the Romanian guides. Edit the HTML sources in `public/ghiduri/`. `/en/guides/` offers general guidance in English. The shared routes in `scripts/public-routes.mjs` are used by Vite and the production build.
+- Privacy, terms, contact and the Business landing are available under `/ro/` and `/en/` with the same page name. The original URLs, including the privacy URL used by Google OAuth, use the saved browser language or English by default. Legacy Romanian guide links still redirect to their original content.
+- `npm run build` generates the public pages, sitemap and `dist/_redirects` (301 rules from the old guide URLs). On hosts that ignore `_redirects`, configure equivalent server redirects for HTTP 301. The old HTML paths also contain a fallback link and refresh.
+- `/app`, `/documents` and the authentication routes use the same React app and account. Entering a localized landing saves its language for the app. Guide country is a separate preference. The English landing's guidance request opens a prefilled email.
+
 ## Monthly plan and language preferences
 
 The dashboard includes a calendar-month action plan with overdue items first, document preparation links and completion actions for appointments. Completed items are removed from the active plan; the plan uses the active wallet profile.
 
-Language and guide country are detected automatically on the first visit, without a blocking dialog: the `Europe/Bucharest` time zone selects Romania and Romanian; elsewhere the browser's preferred language decides between Romanian and English (default English) and the country is "another country". The header's RO/EN button opens the preferences to change them. Explicit choices are saved on this browser; after sign-in the app also records `duevo_language` and `duevo_country` in the account's user metadata, and on a new browser without an explicit choice those account values take precedence over detection. Changing language preserves document names, notes, files and internal category keys. Dates, UI text, calendar exports and renewal PDF labels follow the selected language.
+On the first visit to `/`, Rivse offers Romanian and English in a dismissible dialog. Direct visits to `/ro/` or `/en/` already specify the language. The header's RO/EN button reopens the picker. Guide country is inferred from the time zone, and previously saved country preferences remain supported. Language choices are saved in the browser and synced to the account when using the app. Document names, notes, files and internal category keys are preserved.
 
-Romanian official links and procedure packs appear only when Romania is explicitly selected, regardless of UI language. Other countries receive a general preparation checklist and retain document storage, deadlines and alerts; no Romanian institutional links or country-specific requirements are presented as applicable abroad. Country-specific guides for other jurisdictions are not implemented.
+Romanian official links and procedure packs appear only when the app is using Romanian guidance, regardless of UI language. Other countries receive a general preparation checklist and retain document storage, deadlines and alerts; no Romanian institutional links or country-specific requirements are presented as applicable abroad. Country-specific guides for other jurisdictions are not implemented.
 
 Email and push alerts and tests use the account's `duevo_language` metadata, defaulting to Romanian for existing accounts. Deploy the updated `email` and `push` functions to enable English delivery. Copy the updated `supabase/templates/reset-password.html` into Supabase Auth's Reset Password body to enable both languages; it chooses the language from account metadata and keeps the secure confirmation URL. Suggested subject: `{{ if eq .Data.duevo_language "en" }}Reset your Duevo password{{ else }}Resetează parola contului tău Duevo{{ end }}`. No new database migration is required for these language and monthly-plan changes.
 

@@ -1,4 +1,5 @@
 import {english} from './translations.en.ts';
+import {landingLanguage,publicPageLanguage} from './public-language.ts';
 export type Language='ro'|'en';
 export type GuideCountry='RO'|'OTHER';
 const storageKey='duevo-language';
@@ -8,13 +9,11 @@ function storedLanguage():Language|null{try{const value=localStorage.getItem(sto
 const isBrowser=typeof window!=='undefined'&&typeof navigator!=='undefined';
 function detectCountry():GuideCountry{if(!isBrowser)return 'OTHER';try{return Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Bucharest'?'RO':'OTHER'}catch{return 'OTHER'}}
 const detectedCountry=detectCountry();
-function detectLanguage():Language{
- if(!isBrowser||detectedCountry==='RO')return 'ro';
- for(const tag of navigator.languages?.length?navigator.languages:[navigator.language]){const code=String(tag||'').toLowerCase().split('-')[0];if(code==='ro'||code==='en')return code}
- return 'en';
-}
 let chosen=storedLanguage();
-let language:Language=chosen||detectLanguage();
+const pathname=isBrowser?window.location?.pathname||'':'';
+const pathLanguage=landingLanguage(pathname);
+let language:Language=publicPageLanguage(pathname)||chosen||'en';
+if(pathLanguage){chosen=pathLanguage;try{localStorage.setItem(storageKey,pathLanguage)}catch{}}
 const listeners=new Set<()=>void>();
 let country:GuideCountry|null=(()=>{try{const value=localStorage.getItem('duevo-country');return value==='RO'||value==='OTHER'?value:null}catch{return null}})();
 export const getCountry=():GuideCountry=>country||detectedCountry;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {sourceModule} from './source-module.mjs';
+import {localeModule,sourceModule} from './source-module.mjs';
 
 const publicKey=Buffer.alloc(65,1).toString('base64url');
 const state={owner:'a',visible:true,removed:0,created:0,saved:[],readError:null,saveError:null};
@@ -16,6 +16,8 @@ globalThis.__pushTestClient={auth:{getUser:async()=>({data:{user:{id:'b'}},error
  const query={select(){return query},eq(k,v){filters[k]=v;return query},maybeSingle:async()=>({data:state.visible&&state.owner===filters.user_id?{user_id:state.owner}:null,error:state.readError}),upsert:async values=>{state.saved.push(values);if(values.endpoint.endsWith('/old')&&state.owner!=='b')return {error:{code:'42501'}};return {error:state.saveError}}};
  return query;
 }};
+const {setLanguage}=await import(localeModule);
+setLanguage('ro');
 const push=await import(sourceModule(readFileSync('src/push.ts','utf8').replace("import {supabase} from './supabase';",'const supabase=globalThis.__pushTestClient;')));
 
 // An old account's invisible row must never be reused or reassigned.

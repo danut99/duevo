@@ -1,0 +1,202 @@
+.pocket-app.ep-welcome-en .ep-intro-hero .rivse-en-free {
+  border-color: #428365;
+  background: #16352a;
+  color: #b7f4ce;
+}
+
+.pocket-app.ep-welcome-en[data-theme='carbon'] .ep-intro-hero .rivse-en-free {
+  border-color: #80ae92;
+  background: #e0f6e8;
+  color: #185936;
+}
+
+.rivse-en-situations {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rivse-en-situations li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--ep-sub);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rivse-en-situations strong { color: var(--ep-text); }
+.rivse-en-situations svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--ep-intro-accent, #ff8659);
+}
+
+.pocket-app.ep-welcome-en .ep-hero-content > .rivse-en-signup { gap: 2px; }
+.rivse-en-signup > p { color: var(--ep-sub); font-size: 13px; }
+
+.ep-welcome-en .ep-benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ep-welcome-en .ep-benefit-grid > button:first-child { grid-column: 1 / -1; }
+.ep-welcome-en .ep-benefit-grid button { min-height: 108px; }
+.ep-welcome-en .ep-benefit-grid button > small { min-height: 0; }
+
+.pocket-app.ep-welcome-en .ep-benefit-detail.rivse-en-benefit-panel {
+  --benefit-accent: var(--ep-intro-accent, #ffa482);
+  --benefit-overdue: #ffaba4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(16px, 2.4vw, 28px);
+  border-color: color-mix(in srgb, var(--benefit-accent) 32%, var(--ep-border));
+  background: radial-gradient(ellipse at 100% 0, #ff5d1f20, transparent 62%), var(--ep-card);
+}
+
+.pocket-app[data-theme='carbon'].ep-welcome-en .rivse-en-benefit-panel { --benefit-overdue: #a6221a; }
+
+.rivse-en-benefit-heading { display: flex; align-items: flex-start; gap: 12px; }
+.rivse-en-benefit-heading .ep-benefit-icon {
+  flex: none;
+  background: #ff5d1f18;
+  border-color: #ff5d1f55;
+  color: var(--benefit-accent);
+  box-shadow: none;
+}
+.rivse-en-benefit-heading > div { min-width: 0; }
+.rivse-en-benefit-heading > div > span { color: var(--benefit-accent); font-size: 11px; font-weight: 750; }
+.rivse-en-benefit-heading h3 {
+  margin: 3px 0 0;
+  color: var(--ep-text);
+  font-size: clamp(19px, 2vw, 28px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.rivse-en-benefit-preview {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 11px;
+  border: 1px solid var(--ep-border);
+  border-radius: 16px;
+  background: var(--ep-bg);
+}
+
+.rivse-en-benefit-preview figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  color: var(--ep-sub);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.rivse-en-benefit-panel .rivse-en-benefit-preview strong { min-width: 0; color: var(--ep-text); font-size: 12px; }
+.ep-benefit-detail.rivse-en-benefit-panel .rivse-en-benefit-preview figcaption > strong {
+  flex: none;
+  color: var(--benefit-accent);
+  font-size: 23px;
+}
+.rivse-en-benefit-preview ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rivse-en-benefit-preview li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  border: 1px solid var(--ep-border);
+  border-radius: 10px;
+  background: var(--ep-inner);
+  color: var(--ep-text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.rivse-en-benefit-preview li svg { color: var(--benefit-accent); }
+.rivse-en-benefit-preview li strong { text-align: right; }
+.ep-benefit-detail.rivse-en-benefit-panel .rivse-en-benefit-preview .rivse-en-benefit-overdue { color: var(--benefit-overdue); }
+.rivse-en-benefit-preview .rivse-en-benefit-preview-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rivse-en-benefit-preview-tiles li { grid-template-columns: 16px minmax(0, 1fr); }
+.rivse-en-benefit-panel .rivse-en-benefit-preview-tiles li strong {
+  grid-column: 1 / -1;
+  color: var(--benefit-accent);
+  font-size: 15px;
+  text-align: left;
+}
+
+.pocket-app.ep-welcome-en .rivse-en-benefit-panel > p {
+  margin: 0;
+  color: var(--ep-sub);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rivse-en-walk-example { min-height: 0; }
+.rivse-en-walk-example .ep-walk-mini b { color: var(--ep-sub); }
+
+.rivse-en-payment-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--ep-border);
+}
+
+.rivse-en-payment-summary > div:last-child { text-align: right; }
+.rivse-en-payment-summary dt, .rivse-en-travel-dates dt { color: var(--ep-sub); font-size: 11px; }
+.rivse-en-payment-summary dd, .rivse-en-travel-dates dd { margin: 3px 0 0; color: var(--ep-text); font-weight: 750; }
+.rivse-en-payment-summary > div:last-child dd { color: var(--ep-intro-accent, #ff955d); }
+
+.rivse-en-inspection-timeline { margin: 0; list-style: none; }
+.rivse-en-inspection-timeline::before {
+  content: '';
+  position: absolute;
+  inset: 18px auto 18px 10px;
+  border-left: 1px dashed var(--ep-intro-accent, #ff955d);
+}
+
+.rivse-en-travel-visual {
+  display: grid;
+  grid-template-columns: clamp(68px, 24%, 104px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 24px);
+}
+
+.rivse-en-passport {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 7px;
+  aspect-ratio: 3 / 4;
+  border: 1px solid #7186a1;
+  border-left: 4px solid #3c5371;
+  border-radius: 5px 12px 12px 5px;
+  background: linear-gradient(145deg, #324867, #132235);
+  color: #e6effc;
+  transform: rotate(-5deg);
+}
+
+.rivse-en-passport strong { font-size: 10px; text-transform: uppercase; }
+.rivse-en-travel-dates { display: grid; gap: 9px; margin: 0; }
+.rivse-en-travel-dates > div {
+  padding: 8px 11px;
+  border: 1px solid var(--ep-border);
+  border-radius: 10px;
+  background: var(--ep-inner);
+}
+
+@media (max-width: 450px) {
+  .ep-welcome-en .rivse-header { flex-wrap: wrap; }
+  .ep-welcome-en .rivse-header-brand img.rivse-full-logo {
+    width: clamp(72px, 23vw, 106px);
+    height: auto;
+  }
+}

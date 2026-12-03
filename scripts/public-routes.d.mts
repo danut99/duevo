@@ -1,0 +1,10 @@
+export const legacyGuideBase: string;
+export const guideBase: string;
+export const englishGuideBase: string;
+export const englishGuideRedirects: ReadonlyMap<string, string>;
+export const legalSources: string[];
+export const guideSources: string[];
+export const englishGuideSources: string[];
+export function localizeGuideHtml(html: string): string;
+export function localizeLegalHtml(html: string, language: 'ro' | 'en', path: string): string;
+export function defaultLegalHtml(html: string, path: string): string;

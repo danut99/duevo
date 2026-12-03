@@ -13,11 +13,18 @@ import {ShieldCheck,LoaderCircle,Palette} from 'lucide-react';
 import {supabase,getAuthSettings} from './supabase';
 import Dashboard from './Dashboard';
 import Landing from './PocketWelcome';
+import {isEnglishGuide,isRomanianGuide,landingLanguage,publicContentPage,publicPageLanguage} from './public-language';
+import publicContent from './public-landing-content.json';
+import useSeo from './useSeo';
 import {disablePush,restorePush,suspendPush} from './push';
 import './auth.css';
 const Creator=lazy(()=>import('./Creator'));
 const BusinessApp=lazy(()=>import('./BusinessApp'));
 const BusinessLanding=lazy(()=>import('./BusinessLanding'));
+const accountSeo = {
+  ro: { title: 'Contul Rivse', description: 'Accesează contul, documentele și reamintirile tale în Rivse.', keywords: ['Rivse', 'cont Rivse'], noIndex: true },
+  en: { title: 'Rivse Account', description: 'Access your account, documents and reminders in Rivse.', keywords: ['Rivse', 'Rivse account'], noIndex: true },
+};
 // Only same-app paths may be used as a post-login destination.
 const safeNext=(value:string|null)=>value&&(value==='/app'||value==='/overview'||value==='/reminders'||value==='/documents'||value==='/creator'||value==='/business/app'||value.startsWith('/business/app/')||value.startsWith('/business/app?')||value.startsWith('/documents/'))&&!value.startsWith('//')?value:null;
 
@@ -32,7 +39,19 @@ export default function App(){
   const [ready,setReady]=useState(false);
   const [recovering,setRecovering]=useState(window.location.pathname==='/reset-password');
   const signup=window.location.pathname==='/register';
-  const isLanding=window.location.pathname==='/';
+  const isLanding=location.pathname==='/'||landingLanguage(location.pathname)!==null;
+  const publicPage=publicContentPage(location.pathname);
+  const isGuide=isEnglishGuide(location.pathname)||isRomanianGuide(location.pathname);
+  const seoLanguage = publicPageLanguage(location.pathname) ?? getLanguage();
+  const pageSeo = location.pathname === '/' ? publicContent.root
+    : isLanding ? publicContent[seoLanguage]
+    : publicPage === 'contact' || publicPage === 'business' ? publicContent.appPages[publicPage][seoLanguage]
+    : accountSeo[seoLanguage];
+  useSeo(pageSeo);
+  useEffect(()=>{
+    const {pathname,search,hash}=window.location;
+    if(isGuide&&!pathname.endsWith('/'))window.location.replace(pathname+'/'+search+hash);
+  },[isGuide]);
   const isAuth=signup||window.location.pathname==='/login';
   const [busy,setBusy]=useState<'google'|'email'|null>(null);
   const [error,setError]=useState('');
@@ -47,7 +66,7 @@ export default function App(){
   },[session?.user.id,session?.user.email,session?.user.email_confirmed_at]);
   const canCreate=!!session&&creatorAccess?.id===session.user.id&&creatorAccess.allowed;
   useEffect(()=>{
-    if(!session)return;
+    if(!session||isLanding||publicPage||isGuide)return;
     const meta=session.user.user_metadata||{};
     // On a new device, the account's saved preferences win over browser detection.
     if(!hasChosenLanguage()&&(meta.duevo_language==='ro'||meta.duevo_language==='en')&&meta.duevo_language!==getLanguage()){setLanguage(meta.duevo_language);return;}
@@ -87,7 +106,7 @@ export default function App(){
       if(!settings.external?.google)throw Error(tr("Conectarea cu Google nu este disponibilă încă. Poți folosi emailul."));
       const {error}=await supabase.auth.signInWithOAuth({
         provider:'google',
-        options:{redirectTo:window.location.origin+(safeNext(new URLSearchParams(window.location.search).get('next'))||(window.location.pathname==='/business'?'/business/app':'/app')),queryParams:{prompt:'select_account'}}
+        options:{redirectTo:window.location.origin+(safeNext(new URLSearchParams(window.location.search).get('next'))||(publicPage==='business'?'/business/app':'/app')),queryParams:{prompt:'select_account'}}
       });
       if(error)throw error;
     }catch(e){setError((e as Error).message);}
@@ -115,11 +134,20 @@ export default function App(){
     finally{setBusy(null);}
   }
 
+  // The host normally serves guide HTML directly. A missing page can fall
+  // through to the app shell, where it must remain public.
+  if(isGuide)return <div className="pocket-app ep-auth" data-theme={authTheme}>
+    <div className="auth-shell"><main className="auth-card">
+      <a className="brand" href={isEnglishGuide(location.pathname)?'/en/':'/ro/'}><BrandMark size={32}/> Rivse</a>
+      <h1>{tr('Ghidul nu este disponibil.')}</h1>
+      <a className="text-button" href={isEnglishGuide(location.pathname)?'/en/':'/ro/'}>{tr('Înapoi la început')}</a>
+    </main></div>
+  </div>;
   if(!ready)return <AppPreloader theme={authTheme}/>;
   if(recovering||location.pathname==='/forgot-password')return <PasswordRecovery reset={recovering} hasSession={!!session} theme={authTheme}/>;
-  if(location.pathname==='/contact')return <Contact signedIn={!!session}/>;
+  if(publicPage==='contact')return <Contact signedIn={!!session}/>;
   if(isLanding)return <Landing signedIn={!!session} onGoogleSignIn={()=>void googleSignIn()} googleBusy={busy==='google'} authError={error}/>;
-  if(location.pathname==='/business'||location.pathname==='/business/')return <Suspense fallback={<AppPreloader theme={authTheme}/>}><BusinessLanding signedIn={!!session} onGoogleSignIn={()=>void googleSignIn()} googleBusy={busy==='google'} authError={error}/></Suspense>;
+  if(publicPage==='business')return <Suspense fallback={<AppPreloader theme={authTheme}/>}><BusinessLanding signedIn={!!session} onGoogleSignIn={()=>void googleSignIn()} googleBusy={busy==='google'} authError={error}/></Suspense>;
   if(ready&&session&&isAuth){window.location.replace(safeNext(new URLSearchParams(location.search).get('next'))||'/documents');return null;}
   if(ready&&!session&&!isAuth){window.location.replace('/login?next='+encodeURIComponent(window.location.pathname+window.location.search));return null;}
 

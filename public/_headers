@@ -16,3 +16,7 @@
   X-Robots-Tag: noindex, nofollow
 /creator
   X-Robots-Tag: noindex, nofollow
+/business/app
+  X-Robots-Tag: noindex, nofollow
+/business/app/*
+  X-Robots-Tag: noindex, nofollow

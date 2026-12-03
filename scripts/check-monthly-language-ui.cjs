@@ -14,6 +14,7 @@ let docs=[
 ].map(d=>({user_id:uid,profile_id:wallet,category:'Personal',reference:'',notes:'Notiță personală în română',days:7,reminder_days:[7,1],version:1,...d}));
 (async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844},locale:'en-GB',timezoneId:'Europe/London'});const errors=[];
+ let automaticEmail=false;
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/auth/v1/**',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({id:uid,email:'fixture@example.test',aud:'authenticated',role:'authenticated',user_metadata:{duevo_language:'en'}})}));
  await page.route('**/rest/v1/**',async route=>{
@@ -22,21 +23,29 @@ let docs=[
   else if(url.pathname.endsWith('/rpc/ensure_wallet_profile'))response=wallet;
   else if(url.pathname.endsWith('/documents')){
    const id=url.searchParams.get('id')?.replace('eq.','');
-   if(req.method()==='POST'){const body=req.postDataJSON();assert.equal(body.category,'Personal');assert.equal(body.name,'Identity Card');const created={...body,version:1};docs.push(created);response=created}
+   if(req.method()==='POST'){const body=req.postDataJSON();assert.equal(body.category,automaticEmail?'Vehicles':'Personal');assert.equal(body.name,automaticEmail?'Nume introdus de utilizator':'Identity Card');const created={...body,version:1};docs.push(created);response=created}
    else if(req.method()==='PATCH'){const body=req.postDataJSON();assert.equal(id,'appointment');assert(body.completed_at);docs=docs.map(d=>d.id===id?{...d,...body,version:d.version+1}:d);response=docs.find(d=>d.id===id)}
    else response=id?docs.filter(d=>d.id===id):docs;
   }
   await route.fulfill({contentType:'application/json',body:JSON.stringify(response)});
  });
- await page.route('**/functions/v1/**',route=>route.fulfill({contentType:'application/json',body:'{"configured":false,"preferences":null,"verified":true}'}));
- // First visit infers language and guide country from the browser instead of blocking on a dialog.
- const roPage=await browser.newPage({serviceWorkers:'block',locale:'en-US',timezoneId:'Europe/Bucharest'});await roPage.goto(base+'/');
+ await page.route('**/functions/v1/**',route=>route.fulfill({json:automaticEmail&&route.request().url().endsWith('/email')
+  ?{configured:true,verified:true,email:'fixture@example.test',preferences:{enabled:true,hour:9,timezone:'Europe/London'},lastRun:new Date().toISOString()}
+  :{configured:false,preferences:null,verified:true}}));
+ // A localized link already specifies the language. The root offers it to new visitors.
+ const roPage=await browser.newPage({serviceWorkers:'block',locale:'en-US',timezoneId:'Europe/Bucharest'});await roPage.goto(base+'/ro/');
  await roPage.getByRole('link',{name:'Intră în cont',exact:true}).first().waitFor();assert.equal(await roPage.evaluate(()=>document.documentElement.lang),'ro');assert.equal(await roPage.locator('.du-language-dialog[open]').count(),0);await roPage.close();
  await page.goto(base+'/');
+ const languageDialog=page.getByRole('dialog',{name:'Stay ahead of expiry dates.'});
+ await languageDialog.waitFor();
+ assert.equal(await languageDialog.locator('.du-language-options button').count(),2);
+ assert.equal(await page.evaluate(()=>document.activeElement?.id),'du-language-title');
+ assert.equal(await languageDialog.getByRole('combobox').count(),0);
+ await languageDialog.getByRole('button',{name:'English',exact:true}).click();
+ await page.waitForURL('**/en/');
  await page.getByRole('link',{name:'Sign in',exact:true}).first().waitFor();
- assert.equal(await page.locator('.du-language-dialog[open]').count(),0,'First visit does not block on a language dialog');
  assert.equal(await page.evaluate(()=>document.documentElement.lang),'en');
- await page.reload();await page.getByRole('link',{name:'Sign in',exact:true}).first().waitFor();assert.equal(await page.locator('.du-language-dialog[open]').count(),0);
+ await page.goto(base+'/');await page.getByRole('link',{name:'Sign in',exact:true}).first().waitFor();assert.equal(await page.locator('.du-language-dialog[open]').count(),0);
  await page.goto(base+'/login');await page.getByRole('heading',{name:'Welcome back.',exact:true}).waitFor();
  await page.getByText('Sign in with email and password',{exact:true}).click();await page.getByRole('link',{name:'Forgot your password?'}).click();await page.getByRole('heading',{name:'Forgot your password?'}).waitFor();
  // Render the authenticated dashboard against an isolated database fixture.
@@ -55,18 +64,27 @@ let docs=[
  await page.keyboard.press('Escape');await page.waitForURL('**/overview');
  await page.locator('.ep-global-add').click();await page.getByRole('button',{name:'Personal & ID',exact:true}).click();await page.locator('.ep-type').filter({has:page.getByText('Identity Card',{exact:true})}).click();
  assert.equal(await page.locator('#inp-title').inputValue(),'Identity Card');await page.getByRole('button',{name:'Save to folder',exact:true}).click();try{await page.getByRole('dialog',{name:'Document details',exact:true}).getByRole('heading',{name:'Identity Card',exact:true}).waitFor({timeout:5000})}catch(error){await page.screenshot({path:'outputs/english-create-debug.png',fullPage:true});console.log('CREATE DEBUG',page.url(),await page.locator('.ep-error,[role=alert]').allTextContents(),await page.locator('input:invalid').evaluateAll(nodes=>nodes.map(n=>({id:n.id,value:n.value,message:n.validationMessage}))));throw error;}
+ const confirmation=page.locator('.ep-document-saved');
+ await confirmation.getByText('“Identity Card” saved.',{exact:true}).waitFor();
+ await confirmation.getByText('Turn on email or push notifications to receive your reminder.',{exact:true}).waitFor();
  assert.equal(await page.locator('.ep-detail-hero .ep-document-name>small').innerText(),'CI');await page.keyboard.press('Escape');await page.waitForURL('**/overview');
- // English does not imply a foreign country: Romanian procedures remain available when explicitly selected.
- await page.getByRole('button',{name:'Change language',exact:true}).click();await page.getByLabel('Country for renewal guides').selectOption('RO');await page.getByRole('button',{name:'Continue in English'}).click();
+ // Existing guide country preferences still work independently of the interface language.
+ await page.evaluate(()=>localStorage.setItem('duevo-country','RO'));await page.reload();
  await page.locator('.du-month-plan').getByRole('button',{name:'Prepare documents',exact:true}).click();await page.locator('.ep-help-select select').selectOption('CI');
  await page.getByRole('link',{name:/Book CEI appointment/}).waitFor();assert((await page.getByRole('link',{name:/Book CEI appointment/}).getAttribute('href')).startsWith('https://hub.mai.gov.ro/'));
  await page.keyboard.press('Escape');await page.waitForURL('**/overview');
- await page.getByRole('button',{name:'Change language',exact:true}).click();await page.getByRole('radio',{name:/Română/}).check();await page.getByRole('button',{name:'Continuă în română'}).click();
+ await page.getByRole('button',{name:'Change language',exact:true}).click();await page.getByRole('button',{name:'Română',exact:true}).click();
  await page.getByRole('heading',{name:'Luna aceasta și restanțe',exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.lang),'ro');
  for(const width of [320,390,1440]){await page.setViewportSize({width,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Romanian overflow '+width);if(width!==320)await page.screenshot({path:`outputs/monthly-ro-${width}.png`,fullPage:true})}
  await page.getByRole('link',{name:'Actele mele',exact:true}).click();await page.getByRole('button',{name:/Auto & Vehicul/}).click();assert(new URL(page.url()).searchParams.get('category')==='Vehicles','Stored category remains unchanged');
  // Switching language must not discard an unfinished form or reload the account.
  await page.locator('.ep-global-add').click();await page.getByRole('button',{name:/Asigurare RCA/}).click();await page.locator('#inp-title').fill('Nume introdus de utilizator');
- await page.getByRole('button',{name:'Schimbă limba',exact:true}).click();await page.getByRole('radio',{name:/English/}).check();await page.getByRole('button',{name:'Continue in English'}).click();assert.equal(await page.locator('#inp-title').inputValue(),'Nume introdus de utilizator');
+ await page.getByRole('button',{name:'Schimbă limba',exact:true}).click();await page.getByRole('button',{name:'English',exact:true}).click();assert.equal(await page.locator('#inp-title').inputValue(),'Nume introdus de utilizator');
+ await page.getByRole('button',{name:'Change language',exact:true}).click();await page.getByRole('button',{name:'Română',exact:true}).click();
+ automaticEmail=true;
+ await page.locator('#inp-expiry').fill(date(new Date(now.getFullYear(),now.getMonth()+3,15)));
+ await page.getByRole('button',{name:'Salvează în dosar',exact:true}).click();
+ await confirmation.getByText('„Nume introdus de utilizator” a fost salvat.',{exact:true}).waitFor();
+ await confirmation.getByText(/^Prima reamintire:.*prin email\.$/).waitFor();
  assert.deepEqual(errors,[]);console.log('PASS: first-visit language selection, persistence, English login/recovery, monthly scope and urgency, term completion, document actions, Romanian switch, user-content preservation, stable category keys and mobile/desktop layout.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

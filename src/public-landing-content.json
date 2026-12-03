@@ -1,0 +1,197 @@
+{
+  "root": {
+    "title": "Rivse | Document and Subscription Tracker",
+    "heading": "Rivse",
+    "description": "Choose Romanian or English to track document expiry dates and upcoming subscription payments.",
+    "keywords": [
+      "Rivse",
+      "document expiry tracker",
+      "subscription tracker",
+      "remindere expirare acte"
+    ]
+  },
+  "appPages": {
+    "contact": {
+      "ro": {
+        "title": "Contact și ajutor | Rivse",
+        "heading": "Contact și ajutor",
+        "description": "Contactează Rivse pentru întrebări despre cont, documente și alerte.",
+        "keywords": [
+          "contact Rivse",
+          "ajutor cont Rivse",
+          "asistență alerte de expirare"
+        ]
+      },
+      "en": {
+        "title": "Contact and Help | Rivse",
+        "heading": "Contact and help",
+        "description": "Contact Rivse with questions about your account, documents and reminders.",
+        "keywords": [
+          "Rivse contact",
+          "Rivse support",
+          "document reminders help"
+        ]
+      }
+    },
+    "business": {
+      "ro": {
+        "title": "Termene pentru clienți și vehicule | Rivse Business",
+        "heading": "Rivse Business",
+        "description": "Organizează clienții, vehiculele și termenele de reînnoire în Rivse Business.",
+        "keywords": [
+          "Rivse Business",
+          "evidență clienți și vehicule",
+          "alerte expirare acte flotă",
+          "termene de reînnoire"
+        ]
+      },
+      "en": {
+        "title": "Customer and Vehicle Renewal Tracking | Rivse Business",
+        "heading": "Rivse Business",
+        "description": "Organize customers, vehicles and renewal deadlines for your business in Romania.",
+        "keywords": [
+          "Rivse Business",
+          "vehicle renewal tracking",
+          "customer renewal deadlines",
+          "Romanian fleet document reminders"
+        ]
+      }
+    }
+  },
+  "legalPages": {
+    "privacy": {
+      "ro": {
+        "description": "Află cum gestionează Rivse datele contului, documentele și preferințele de notificare.",
+        "keywords": [
+          "confidențialitate Rivse",
+          "date personale",
+          "politica de confidențialitate"
+        ]
+      },
+      "en": {
+        "description": "Read how Rivse handles account data, documents and notification preferences.",
+        "keywords": [
+          "Rivse privacy policy",
+          "account data",
+          "document privacy"
+        ]
+      }
+    },
+    "terms": {
+      "ro": {
+        "description": "Consultă condițiile de utilizare a contului, ghidurilor și funcțiilor Rivse.",
+        "keywords": [
+          "termeni de utilizare Rivse",
+          "condiții cont Rivse"
+        ]
+      },
+      "en": {
+        "description": "Read the terms that apply to your Rivse account, guides and features.",
+        "keywords": [
+          "Rivse terms of service",
+          "Rivse account terms"
+        ]
+      }
+    }
+  },
+  "ro": {
+    "title": "Alerte expirare RCA, ITP, rovinietă și acte | Rivse",
+    "heading": [
+      "Alerte pentru expirarea actelor",
+      "Auto și personale"
+    ],
+    "description": "Urmărește când expiră RCA-ul, ITP-ul, rovinieta, buletinul sau pașaportul. Alege când vrei să primești reamintiri prin email sau pe telefon.",
+    "keywords": [
+      "alerte expirare RCA ITP rovinietă",
+      "remindere expirare acte",
+      "când expiră buletinul",
+      "verificare acte auto online",
+      "monitorizare abonamente"
+    ],
+    "action": "Creează un cont gratuit",
+    "guidesHeading": "Verificări auto și ghiduri pentru acte",
+    "guidesLabel": "Toate ghidurile",
+    "guidesPath": "/ro/ghiduri/",
+    "checks": {
+      "rca": {
+        "path": "/ro/ghiduri/verificare-rca/",
+        "title": "Verificare RCA online",
+        "description": "Vezi dacă polița este valabilă. Formularul AIDA acceptă numărul de înmatriculare sau VIN-ul."
+      },
+      "itp": {
+        "path": "/ro/ghiduri/verificare-itp/",
+        "title": "Verificare ITP la RAR",
+        "description": "Verifică valabilitatea ITP după seria CIV sau VIN."
+      },
+      "rovinieta": {
+        "path": "/ro/ghiduri/verificare-rovinieta/",
+        "title": "Verificare rovinietă online",
+        "description": "Verifică valabilitatea vignetei pentru România pe portalul CNAIR."
+      }
+    },
+    "guides": [
+      {
+        "path": "/ro/ghiduri/remindere-rca-itp-rovinieta/",
+        "title": "Remindere pentru RCA, ITP și rovinietă",
+        "description": "Vezi unde găsești datele de expirare și când să setezi alertele."
+      },
+      {
+        "path": "/ro/ghiduri/reinnoire-buletin/",
+        "title": "Buletin expirat și reînnoire",
+        "description": "Verifică actele necesare și află unde faci programarea pentru CEI."
+      },
+      {
+        "path": "/ro/ghiduri/anulare-abonament/",
+        "title": "Anulare abonament și free trial",
+        "description": "Află unde anulezi pe iPhone sau Android și când să setezi un reminder."
+      },
+      {
+        "path": "/ro/ghiduri/monitorizare-abonamente/",
+        "title": "Monitorizarea abonamentelor",
+        "description": "Urmărește următoarele plăți și estimează costul lunar."
+      },
+      {
+        "path": "/ro/ghiduri/dovada-adresei/",
+        "title": "Dovada adresei",
+        "description": "Află cum obții online certificatul de domiciliu."
+      }
+    ]
+  },
+  "guideTranslations": {
+    "subscriptionTracker": {
+      "ro": "/ro/ghiduri/monitorizare-abonamente/",
+      "en": "/en/guides/subscription-tracker/"
+    }
+  },
+  "en": {
+    "title": "Document Expiry Reminder App | Rivse",
+    "heading": [
+      "Document expiry reminders",
+      "Know what’s due next"
+    ],
+    "description": "Set reminders for passports, ID cards, vehicle inspections and insurance. Track upcoming subscription payments and see your estimated monthly cost.",
+    "keywords": [
+      "document expiry reminder app",
+      "passport expiry reminder",
+      "vehicle renewal reminders",
+      "subscription tracker",
+      "free trial reminders"
+    ],
+    "action": "Create a free account",
+    "guidesHeading": "Guides for renewals and subscriptions",
+    "guidesLabel": "All guides",
+    "guidesPath": "/en/guides/",
+    "guides": [
+      {
+        "path": "/en/guides/",
+        "title": "Document renewal checklist",
+        "description": "Check what expires, set a reminder and confirm the requirements with the issuer."
+      },
+      {
+        "path": "/en/guides/subscription-tracker/",
+        "title": "Track subscriptions and cancel free trials",
+        "description": "Check renewal dates, estimate monthly costs and find the right steps to cancel."
+      }
+    ]
+  }
+}

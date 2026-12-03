@@ -1,8 +1,9 @@
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import type {ReactNode} from 'react';
-import {Check,Globe2,X} from 'lucide-react';
-import {getLanguage,setLanguage,subscribeLanguage,tr,getCountry,setCountry} from './i18n.ts';
-import type {Language,GuideCountry} from './i18n.ts';
+import {ArrowUpRight,Globe2,X} from 'lucide-react';
+import {getLanguage,hasChosenLanguage,setLanguage,subscribeLanguage,tr,getCountry} from './i18n.ts';
+import type {Language} from './i18n.ts';
+import {publicLanguageDestination} from './public-language';
 import './language.css';
 
 const preferenceSnapshot=()=>getLanguage()+':'+getCountry();
@@ -16,21 +17,62 @@ export default function LanguageRoot({children}:{children:ReactNode}){
  const currentTheme=()=>{try{return document.querySelector('.pocket-app[data-theme]')?.getAttribute('data-theme')||localStorage.getItem('expiry-pocket-theme')||'obsidian'}catch{return 'obsidian'}};
  const [theme,setTheme]=useState(currentTheme);
  const language=useSyncExternalStore(subscribeLanguage,getLanguage);
- const country=useSyncExternalStore(subscribeLanguage,getCountry);
- // Preferences are detected automatically; the dialog opens only from the language button.
- const [open,setOpen]=useState(false),[selected,setSelected]=useState<Language>(language),[selectedCountry,setSelectedCountry]=useState<GuideCountry>(country);
+ const [welcome,setWelcome]=useState(()=>location.pathname==='/'&&!hasChosenLanguage());
+ const [open,setOpen]=useState(welcome);
  const dialog=useRef<HTMLDialogElement>(null),opener=useRef<HTMLElement|null>(null);
+ const title=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{document.documentElement.lang=language},[language]);
- useEffect(()=>{const choose=()=>{setTheme(currentTheme());setSelected(getLanguage());setSelectedCountry(getCountry());setOpen(true)};window.addEventListener('duevo:choose-language',choose);return()=>window.removeEventListener('duevo:choose-language',choose)},[]);
- useEffect(()=>{const panel=dialog.current;if(!panel)return;if(open){opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;if(!panel.open)panel.showModal();return()=>{if(panel.open)panel.close();opener.current?.focus()}}},[open]);
- return <><div className={open?'du-language-background-paused':undefined} inert={open}>{children}</div><dialog ref={dialog} className="du-language-dialog" data-theme={theme} aria-labelledby="du-language-title" aria-describedby="du-language-description" onCancel={()=>setOpen(false)}>
- <button type="button" className="du-language-close" aria-label={selected==='ro'?'Închide':'Close'} onClick={()=>setOpen(false)}><X size={19}/></button>
- <div className="du-language-symbol"><Globe2 size={25}/></div><span className="du-language-brand">rivse<span>.</span></span>
- <h2 id="du-language-title">Alege limba preferată.<br/><span>Choose your language.</span></h2>
- <p id="du-language-description">O poți schimba oricând. / You can change it anytime.</p>
- <div className="du-language-options" role="radiogroup" aria-label="Limba / Language">{([['ro','Română','Romanian'],['en','English','Engleză']] as const).map(([value,title,subtitle])=><label key={value} className={selected===value?'selected':''}><input type="radio" name="duevo-language" value={value} checked={selected===value} onChange={()=>setSelected(value)}/><span><strong>{title}</strong><small>{subtitle}</small></span>{selected===value&&<Check size={20}/>}</label>)}</div>
- <label className="du-country-label" htmlFor="duevo-guide-country">{selected==='ro'?'Țara pentru ghiduri':'Country for renewal guides'}<select id="duevo-guide-country" value={selectedCountry} onChange={event=>setSelectedCountry(event.target.value as GuideCountry)}><option value="RO">{selected==='ro'?'România':'Romania'}</option><option value="OTHER">{selected==='ro'?'Altă țară':'Another country'}</option></select></label>
- <p className="du-country-note">{selected==='ro'?'Limba nu schimbă țara. Linkurile și ghidurile instituțiilor sunt disponibile doar pentru România.':'Language does not change the country. Institutional links and guides are available only for Romania.'}</p>
- <button className="du-language-continue" type="button" onClick={()=>{setCountry(selectedCountry);setLanguage(selected);setOpen(false)}}>{selected==='ro'?'Continuă în română':'Continue in English'} <span aria-hidden="true">→</span></button>
+ useEffect(()=>{
+  const choose=()=>{
+   opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
+   setTheme(currentTheme());
+   setWelcome(false);
+   setOpen(true);
+  };
+  window.addEventListener('duevo:choose-language',choose);
+  return()=>window.removeEventListener('duevo:choose-language',choose);
+ },[]);
+ useEffect(()=>{
+  const panel=dialog.current;
+  if(!open||!panel)return;
+  panel.showModal();
+  title.current?.focus();
+  return()=>{
+   panel.close();
+   opener.current?.focus();
+  };
+ },[open]);
+
+ function chooseLanguage(selected:Language){
+  setLanguage(selected);
+  const {pathname,search,hash}=window.location;
+  const destination=publicLanguageDestination(pathname,selected);
+  if(destination&&destination!==pathname){
+   window.location.assign(destination+search+hash);
+  }else{
+   setOpen(false);
+  }
+ }
+ return <><div className={open?'du-language-background-paused':undefined} inert={open}>{children}</div>
+ <dialog ref={dialog} className="du-language-dialog" data-theme={theme} data-welcome={welcome||undefined} aria-labelledby="du-language-title" aria-describedby={welcome?'du-language-description':undefined} onCancel={()=>setOpen(false)}>
+  <img className="du-language-logo" src="/rivse-wordmark-original-r.png" width={142} height={48} alt="Rivse"/>
+  {welcome?<div className="du-language-welcome" lang="en">
+   <h2 id="du-language-title" ref={title} tabIndex={-1}>Stay ahead of <span>expiry dates.</span></h2>
+   <p id="du-language-description">Keep passports, insurance policies and other important documents in one place. Get reminders before they expire.</p>
+   <p className="du-language-prompt" id="du-language-prompt">Choose your language to get started</p>
+  </div>:<h2 id="du-language-title" ref={title} tabIndex={-1}><span lang="ro">Limbă</span> / <span lang="en">Language</span></h2>}
+  <div className="du-language-options" role="group" aria-labelledby={welcome?'du-language-prompt':'du-language-title'}>
+   <button type="button" lang="ro" onClick={()=>chooseLanguage('ro')}>
+    <span className="du-language-code" aria-hidden="true">RO</span>
+    <span>Română</span>
+    <ArrowUpRight size={17} aria-hidden="true"/>
+   </button>
+   <button type="button" lang="en" onClick={()=>chooseLanguage('en')}>
+    <span className="du-language-code" aria-hidden="true">EN</span>
+    <span>English</span>
+    <ArrowUpRight size={17} aria-hidden="true"/>
+   </button>
+  </div>
+  <button type="button" className="du-language-close" aria-label={language==='ro'?'Închide':'Close'} onClick={()=>setOpen(false)}><X size={19}/></button>
  </dialog></>;
 }

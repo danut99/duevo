@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useState} from 'react';
 import {ArrowLeft,ArrowRight,BellRing,CalendarDays,Check,CheckCircle2,ChevronRight,ClipboardCheck,FileSpreadsheet,History,LayoutDashboard,Mail,MessageCircle,MessageSquareText,Phone,ShieldCheck,Sparkles,Users,Wrench} from 'lucide-react';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
@@ -57,7 +57,6 @@ const faqs:[string,string][]=[
 
 export default function BusinessLanding({signedIn,onGoogleSignIn,googleBusy,authError}:{signedIn:boolean;onGoogleSignIn?:()=>void;googleBusy?:boolean;authError?:string}){
  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('expiry-pocket-theme')==='carbon'?'carbon':'obsidian'}catch{return 'obsidian'}}),[index,setIndex]=useState(0);
- useEffect(()=>{const previous=document.title;document.title=tr('Rivse Business — scadențele clienților, la timp');return()=>{document.title=previous}},[]);
  const toggle=()=>{const value=theme==='obsidian'?'carbon':'obsidian';setTheme(value);try{localStorage.setItem('expiry-pocket-theme',value)}catch{}};
  const active=segments[index],Icon=active.Icon;
  return <div className="pocket-app ep-welcome ep-intro-v2 du-bl" data-theme={theme}><Ambient/><div className="ep-app-shell">

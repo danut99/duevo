@@ -51,10 +51,10 @@ export default function Creator({userId}:{userId:string}){
   finally{if(mounted.current)setSharing(false);}
  }
  return <div className="pocket-app ep-welcome du-creator" data-theme={theme}><div className="du-creator-shell">
-  <header className="du-creator-header"><a className="du-creator-brand" href="/documents"><BrandMark size={30}/><strong>Duevo</strong></a><div><LanguageButton/><ThemeSwitch theme={theme} onToggle={toggleTheme}/></div></header>
+  <header className="du-creator-header"><a className="du-creator-brand" href="/documents"><BrandMark size={30}/><strong>Rivse</strong></a><div><LanguageButton/><ThemeSwitch theme={theme} onToggle={toggleTheme}/></div></header>
   <main>
    <a href="/documents" className="du-creator-back"><ArrowLeft size={16}/>{tr('Înapoi la actele mele')}</a>
-   <section className="du-creator-intro"><span><Clapperboard size={23}/></span><div><h1>Creator</h1><p>{tr('Clipuri pentru Duevo. Alege clipul, copiază textul și partajează.')}</p></div><small>{Object.values(drafts).filter(item=>item.posted).length}/{campaign.length} {tr('postate')}</small></section>
+   <section className="du-creator-intro"><span><Clapperboard size={23}/></span><div><h1>Creator</h1><p>{tr('Clipuri pentru Rivse. Alege clipul, copiază textul și partajează.')}</p></div><small>{Object.values(drafts).filter(item=>item.posted).length}/{campaign.length} {tr('postate')}</small></section>
    <div className="du-creator-collections" role="group" aria-label={tr('Colecții de clipuri')}>{[['week',tr('Plan de 7 zile')],['funny',tr('Cu haz')]].map(([value,label])=><button key={value} type="button" aria-pressed={collection===value} disabled={sharing} onClick={()=>{setCollection(value);setSelected(campaign.find(item=>item.collection===value)!.id);}}>{label}<span>{campaign.filter(item=>item.collection===value).length}</span></button>)}</div>
    <div className="du-creator-layout">
     <nav className="du-creator-days" aria-label={tr('Planul de postări')}>{visibleClips.map(item=><button type="button" key={item.id} aria-pressed={selected===item.id} disabled={sharing} onClick={()=>setSelected(item.id)}><img src={media(item,'-coperta.png')} alt="" loading="lazy"/><span><small>{clipLabel(item)} · {item.seconds}s</small><strong>{tr(item.title)}</strong></span>{drafts[item.id]?.posted&&<Check size={17} aria-label={tr('Postat')}/>}</button>)}</nav>

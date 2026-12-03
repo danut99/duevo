@@ -6,13 +6,13 @@ import type {DigestItem,EmailMessage} from './logic.ts';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-cron-secret','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{...cors,'Content-Type':'application/json'}});
 const url=Deno.env.get('SUPABASE_URL')!,key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const username='hello.duevo@gmail.com',password=Deno.env.get('GMAIL_APP_PASSWORD')?.replace(/\s/g,''),secret=Deno.env.get('EMAIL_CRON_SECRET');
+const username='hello.rivse@gmail.com',password=Deno.env.get('GMAIL_APP_PASSWORD')?.replace(/\s/g,''),secret=Deno.env.get('EMAIL_CRON_SECRET');
 const ready=!!(password&&secret);
 const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 const smtp=nodemailer.createTransport({host:'smtp.gmail.com',port:465,secure:true,auth:{user:username,pass:password},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:10000});
 const sameSecret=(given:string,expected:string)=>{const a=new TextEncoder().encode(given),b=new TextEncoder().encode(expected);return a.length===b.length&&timingSafeEqual(a,b)};
 async function send(to:string,mail:EmailMessage,id?:string){
- const result=await smtp.sendMail({from:{name:'Duevo',address:username},to, ...mail,...(id?{messageId:`<${id}@duevo.pages.dev>`}:{})});
+ const result=await smtp.sendMail({from:{name:'Rivse',address:username},to, ...mail,...(id?{messageId:`<${id}@duevo.pages.dev>`}:{})});
  if(!result.accepted?.length)throw Error('Recipient not accepted');
 }
 const dayNumber=(value:string)=>Date.parse(value+'T00:00:00Z')/86400000;

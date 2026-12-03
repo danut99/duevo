@@ -5,6 +5,7 @@ import {getLanguage,getCountry,hasChosenLanguage,hasChosenCountry,setLanguage,se
 import {tr,locale} from './i18n.ts';
 import PasswordRecovery from './PasswordRecovery';
 import BrandMark from './BrandMark';
+import SiteFooter from './SiteFooter';
 import {lazy,Suspense,useEffect,useState} from 'react';
 import {isCreatorAccount} from './creator-access';
 import type {Session} from '@supabase/supabase-js';
@@ -138,7 +139,7 @@ export default function App(){
   return <div className="pocket-app ep-auth" data-theme={authTheme}><div className="auth-shell"><section className="auth-card auth-entry"><div className="du-auth-language"><LanguageButton/></div>
     <button className="ep-icon-button ep-theme-button ep-auth-theme" aria-label={tr("Schimbă tema")} title={tr("Schimbă tema")} onClick={()=>{const next=authTheme==='obsidian'?'carbon':'obsidian';setAuthTheme(next);try{localStorage.setItem('expiry-pocket-theme',next)}catch{}}}><Palette size={17}/></button>
     <a className="brand" href="/"><span className="brandmark"><BrandMark size={32}/></span>
-      <span className="duevo-wordmark">{"Duevo"}<small>{tr("MAI PUȚINE GRIJI, ZI DE ZI")}</small></span>
+      <span className="duevo-wordmark">Rivse<small>{tr("MAI PUȚINE GRIJI, ZI DE ZI")}</small></span>
     </a>
     <h1>{signup?tr("Creează un cont."):tr("Bine ai venit.")}</h1>
     <p className="auth-intro">{tr("Actele tale, la îndemână pe orice dispozitiv.")}</p>
@@ -147,7 +148,7 @@ export default function App(){
         {busy==='google'?<LoaderCircle className="spin" size={20}/>:<GoogleIcon/>}
         {busy==='google'?tr("Se conectează la Google…"):tr("Continuă cu Google")}
       </button>
-      <p className="auth-google-note">{signup?tr("Contul Duevo se creează cu Google, fără o parolă nouă."):tr("Ai folosit Google? Alege același cont pentru a-ți regăsi actele.")}</p>
+      <p className="auth-google-note">{signup?tr("Contul Rivse se creează cu Google, fără o parolă nouă."):tr("Ai folosit Google? Alege același cont pentru a-ți regăsi actele.")}</p>
       <details className="auth-email">
       <summary>{signup?tr("Creează cont cu email"):tr("Intră cu email și parolă")}</summary>
       <form onSubmit={submit}>
@@ -162,7 +163,7 @@ export default function App(){
     </>}
     {error&&<div className="error" role="alert">{error}</div>}
     <p className="auth-switch">{signup?tr("Ai deja cont?"):tr("Ești nou aici?")} <a href={signup?'/login':'/register'}>{signup?tr("Intră în cont"):tr("Creează cont")}</a></p>
-  </section></div></div>;
+  </section><SiteFooter/></div></div>;
 }
 
 

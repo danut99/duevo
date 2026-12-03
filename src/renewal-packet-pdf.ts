@@ -5,7 +5,7 @@ export type PacketPdfInput={title:string;subject:string;fields:{label:string;val
 
 export async function createPacketPdf(input:PacketPdfInput,fontBytes:Uint8Array){
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);const font=await pdf.embedFont(fontBytes,{subset:true});
- pdf.setTitle(input.title);pdf.setAuthor('Duevo');pdf.setSubject(tr("Copii și informații selectate pentru pregătirea reînnoirii"));
+ pdf.setTitle(input.title);pdf.setAuthor('Rivse');pdf.setSubject(tr("Copii și informații selectate pentru pregătirea reînnoirii"));
  const width=595.28,height=841.89,margin=44,ink=rgb(.1,.11,.13),muted=rgb(.32,.35,.39),accent=rgb(.92,.29,.08);
  let page=pdf.addPage([width,height]),y=height-margin;const summaryPages=[page];
  function newPage(){page=pdf.addPage([width,height]);summaryPages.push(page);y=height-margin}

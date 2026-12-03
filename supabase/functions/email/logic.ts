@@ -1,5 +1,5 @@
 export type EmailMessage={subject:string;text:string;html:string};
-const home='https://duevo.pages.dev';
+const home='https://rivse.com';
 const reminders=home+'/reminders';
 const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
 
@@ -22,7 +22,7 @@ ${o.detail||''}
 <p style="margin:0;font-size:13px;line-height:22px;color:#696961;">${escape(o.note)}</p>
 <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #edede7;font-size:13px;line-height:22px;color:#45453e;">${en?'With your time in mind,':'Cu grijă pentru timpul tău,'}<br><strong style="color:#181818;">${en?'The Duevo team':'Echipa Duevo'}</strong></p>
 </td></tr></table></td></tr>
-<tr><td style="padding:22px 8px 0;font-size:11px;line-height:19px;color:#6c6c64;">${o.footer}<p style="margin:12px 0 0;"><a href="${home}" style="color:#53534c;text-decoration:underline;">${en?'Open Duevo':'Deschide Duevo'}</a> &nbsp;·&nbsp; <a href="mailto:hello.duevo@gmail.com" style="color:#53534c;text-decoration:underline;">Contact</a></p></td></tr>
+<tr><td style="padding:22px 8px 0;font-size:11px;line-height:19px;color:#6c6c64;">${o.footer}<p style="margin:12px 0 0;"><a href="${home}" style="color:#53534c;text-decoration:underline;">${en?'Open Duevo':'Deschide Duevo'}</a> &nbsp;·&nbsp; <a href="mailto:hello.rivse@gmail.com" style="color:#53534c;text-decoration:underline;">Contact</a></p></td></tr>
 </table><!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>`;
 }

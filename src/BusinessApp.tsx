@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {ArrowLeft,BriefcaseBusiness,CalendarClock,LayoutDashboard,LoaderCircle,Settings,Users,X} from 'lucide-react';
 import BrandMark from './BrandMark';
+import SiteFooter from './SiteFooter';
 import ThemeSwitch from './ThemeSwitch';
 import {LanguageButton} from './LanguagePicker';
 import {tr} from './i18n';
@@ -54,7 +55,7 @@ export default function BusinessApp({userId}:{userId:string}){
  const nav:[string,string,typeof Users][]=[['', 'Panou',LayoutDashboard],['termene','Termene',CalendarClock],['clienti','Clienți',Users],['setari','Setări',Settings]];
  const shell=(content:React.ReactNode,withNav=true)=><div className="pocket-app du-biz" data-theme={theme}>
   <header className="du-biz-top"><div className="du-biz-top-inner">
-   <a className="du-biz-brand" href="/business/app" onClick={e=>{e.preventDefault();go('/business/app')}}><BrandMark size={28}/><span><strong className="duevo-wordmark">Duevo</strong><em>Business</em></span></a>
+   <a className="du-biz-brand" href="/business/app" onClick={e=>{e.preventDefault();go('/business/app')}}><BrandMark size={28}/><span><strong className="duevo-wordmark">Rivse</strong><em>Business</em></span></a>
    {withNav&&<nav className="du-biz-nav" aria-label={tr('Meniul Business')}>{nav.map(([key,label,Icon])=><a key={key} href={'/business/app'+(key?'/'+key:'')} aria-current={section===key?'page':undefined} onClick={e=>{e.preventDefault();go('/business/app'+(key?'/'+key:''))}}><Icon size={17}/><span>{tr(label)}</span></a>)}</nav>}
    <div className="du-biz-top-actions"><LanguageButton/><ThemeSwitch theme={theme} onToggle={toggleTheme}/><a className="du-biz-personal" href="/documents" title={tr('Cont personal')}><ArrowLeft size={15}/><span>{tr('Cont personal')}</span></a></div>
   </div></header>
@@ -62,11 +63,12 @@ export default function BusinessApp({userId}:{userId:string}){
    {notice&&<div className="du-biz-toast" role="status">{notice}<button type="button" aria-label={tr('Închide')} onClick={()=>setNotice('')}><X size={15}/></button></div>}
    {error&&state==='ready'&&<div className="du-biz-toast is-error" role="alert">{error}<button type="button" aria-label={tr('Închide')} onClick={()=>setError('')}><X size={15}/></button></div>}
    {content}
+   <SiteFooter/>
   </main>
  </div>;
 
  if(state==='loading')return shell(<div className="du-biz-loading" role="status"><LoaderCircle className="spin" size={26}/>{tr('Se încarcă spațiul Business…')}</div>,false);
- if(state==='upgrade')return shell(<div className="du-biz-card du-biz-message"><h1>{tr('Actualizare necesară')}</h1><p>{tr('Duevo Business are nevoie de actualizarea bazei de date. Aplică migrarea 202612020001_business_workspace.sql în Supabase, apoi reîncarcă pagina.')}</p><button className="ep-primary" onClick={()=>location.reload()}>{tr('Reîncarcă')}</button></div>,false);
+ if(state==='upgrade')return shell(<div className="du-biz-card du-biz-message"><h1>{tr('Actualizare necesară')}</h1><p>{tr('Rivse Business are nevoie de actualizarea bazei de date. Aplică migrarea 202612020001_business_workspace.sql în Supabase, apoi reîncarcă pagina.')}</p><button className="ep-primary" onClick={()=>location.reload()}>{tr('Reîncarcă')}</button></div>,false);
  if(state==='error'||!workspace)return shell(<div className="du-biz-card du-biz-message"><h1>{tr('Nu am putut încărca datele')}</h1><p>{error}</p><button className="ep-primary" onClick={()=>{setState('loading');void load()}}>{tr('Încearcă din nou')}</button></div>,false);
  if(!store)return shell(<Setup userId={userId} onSaved={profile=>setWorkspace({...workspace,profile})}/>,false);
  const page=section==='termene'?<BusinessTerms key={url.search} params={url.searchParams}/>:section==='clienti'?<BusinessClients clientId={segments[1]}/>:section==='setari'?<BusinessSettings/>:<BusinessDashboard/>;
@@ -85,7 +87,7 @@ function Setup({userId,onSaved}:{userId:string;onSaved:(profile:BusinessProfile)
   <span className="du-biz-setup-icon"><BriefcaseBusiness size={24}/></span>
   <span className="du-biz-eyebrow">{tr('PASUL 1 DIN 1')}</span>
   <h1>{tr('Configurează spațiul Business')}</h1>
-  <p>{tr('Alege activitatea, iar Duevo îți arată tipurile de termene potrivite. Poți schimba oricând din Setări.')}</p>
+  <p>{tr('Alege activitatea, iar Rivse îți arată tipurile de termene potrivite. Poți schimba oricând din Setări.')}</p>
   <fieldset><legend>{tr('Cu ce te ocupi?')}</legend><div className="du-biz-activity">{(Object.keys(activities) as Activity[]).map(a=><label key={a}><input type="radio" name="activity" checked={activity===a} onChange={()=>setActivity(a)}/><span><strong>{tr(activities[a].label)}</strong><small>{tr(activities[a].description)}</small></span></label>)}</div></fieldset>
   <div className="du-biz-fields"><label>{tr('Numele afacerii')}<input name="name" required maxLength={100} placeholder={tr('Ex: Service Auto')} autoFocus/></label><label>{tr('Telefon afacere (opțional)')}<input name="phone" type="tel" maxLength={30}/></label><label>{tr('Oraș (opțional)')}<input name="city" maxLength={80}/></label></div>
   {error&&<p className="ep-error" role="alert">{error}</p>}

@@ -2,7 +2,7 @@ import {PDFDocument} from 'pdf-lib';
 
 export async function createImagesPdf(images:{bytes:Uint8Array;mime:string}[],title:string){
  if(!images.length)throw Error('No images selected');
- const pdf=await PDFDocument.create();pdf.setTitle(title);pdf.setAuthor('Duevo');
+ const pdf=await PDFDocument.create();pdf.setTitle(title);pdf.setAuthor('Rivse');
  for(const input of images){
   const image=input.mime==='image/png'?await pdf.embedPng(input.bytes):input.mime==='image/jpeg'?await pdf.embedJpg(input.bytes):null;
   if(!image)throw Error('Unsupported image');

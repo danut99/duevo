@@ -1,9 +1,8 @@
 import {useEffect,useState} from 'react';
 import {ArrowLeft,ArrowRight,BellRing,CalendarDays,Check,CheckCircle2,ChevronRight,ClipboardCheck,FileSpreadsheet,History,LayoutDashboard,Mail,MessageCircle,MessageSquareText,Phone,ShieldCheck,Sparkles,Users,Wrench} from 'lucide-react';
-import BrandMark from './BrandMark';
-import ThemeSwitch from './ThemeSwitch';
+import SiteHeader from './SiteHeader';
+import SiteFooter from './SiteFooter';
 import HeroGoogleSignIn from './HeroGoogleSignIn';
-import {LanguageButton} from './LanguagePicker';
 import {Ambient} from './PocketUI';
 import {tr} from './i18n';
 import type {Activity} from './business-logic';
@@ -49,20 +48,20 @@ const plans:{name:string;price:string;period:string;text:string;items:string[];c
  {name:'Flotă',price:'La cerere',period:'pentru volume mari',text:'Pentru rețele, flote și parteneriate.',items:['Import asistat al datelor','Mai multe locații','Facturare pe firmă'],cta:'Contactează-ne',href:'contact'}
 ];
 const faqs:[string,string][]=[
- ['Clienții mei primesc mesaje automate?','Nu. Duevo pregătește mesajul, iar tu îl trimiți din WhatsApp, SMS sau email. Clienții nu primesc nimic fără acțiunea ta.'],
+ ['Clienții mei primesc mesaje automate?','Nu. Rivse pregătește mesajul, iar tu îl trimiți din WhatsApp, SMS sau email. Clienții nu primesc nimic fără acțiunea ta.'],
  ['Pot importa lista din Excel?','Da. Salvează tabelul ca CSV, cu punct și virgulă sau virgulă. Coloanele obligatorii sunt client și data_scadenta; restul sunt opționale.'],
- ['Ce se întâmplă cu contul meu personal Duevo?','Rămâne separat. Folosești același cont de autentificare, dar datele clienților stau într-un spațiu Business distinct.'],
+ ['Ce se întâmplă cu contul meu personal Rivse?','Rămâne separat. Folosești același cont de autentificare, dar datele clienților stau într-un spațiu Business distinct.'],
  ['Cine poate vedea datele clienților?','Doar contul tău. Accesul este restricționat direct în baza de date. Folosește datele conform GDPR și contactează clienții care au fost de acord.'],
  ['Cât costă?','Planul Start este gratuit în perioada de lansare și nu cere card. Te anunțăm din timp înainte de orice schimbare.']
 ];
 
 export default function BusinessLanding({signedIn,onGoogleSignIn,googleBusy,authError}:{signedIn:boolean;onGoogleSignIn?:()=>void;googleBusy?:boolean;authError?:string}){
  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('expiry-pocket-theme')==='carbon'?'carbon':'obsidian'}catch{return 'obsidian'}}),[index,setIndex]=useState(0);
- useEffect(()=>{const previous=document.title;document.title=tr('Duevo Business — scadențele clienților, la timp');return()=>{document.title=previous}},[]);
+ useEffect(()=>{const previous=document.title;document.title=tr('Rivse Business — scadențele clienților, la timp');return()=>{document.title=previous}},[]);
  const toggle=()=>{const value=theme==='obsidian'?'carbon':'obsidian';setTheme(value);try{localStorage.setItem('expiry-pocket-theme',value)}catch{}};
  const active=segments[index],Icon=active.Icon;
  return <div className="pocket-app ep-welcome ep-intro-v2 du-bl" data-theme={theme}><Ambient/><div className="ep-app-shell">
-  <header className="ep-intro-header"><div><a href="/business" className="du-bl-home"><span className="ep-welcome-logo"><BrandMark size={30}/></span><span><strong className="duevo-wordmark">{'Duevo'}</strong><small>{tr('Business. Clienții, la timp.')}</small></span></a></div><div><LanguageButton/><ThemeSwitch theme={theme} onToggle={toggle}/>{signedIn?<a className="ep-intro-skip" href="/business/app">{tr('Deschide Business')}</a>:<a className="ep-intro-skip" href={'/login?next='+encodeURIComponent('/business/app')}>{tr('Intră în cont')}</a>}</div></header>
+  <SiteHeader theme={theme} onToggle={toggle} signedIn={signedIn}/>
   <main className="ep-intro-main">
    <section className="ep-landing-hero" aria-label={tr('Scadențele clienților, la timp')}><div className="ep-hero-content"><div className="ep-intro-hero"><div><span className="ep-intro-label"><Sparkles size={12}/>{tr('PENTRU BROKERI, SERVICE-URI ȘI STAȚII ITP')}</span><h1>{tr('Toți clienții tăi.')}<br/><span>{tr('Știi cine expiră.')}<br/> {tr('Știi pe cine suni.')}</span></h1><p className="ep-hero-description"><span className="ep-hero-description-full">{tr('De la')} <strong>{tr('RCA și CASCO')}</strong> {tr('la')} <strong>{tr('ITP și revizii')}</strong>{tr(', urmărești scadențele clienților într-un singur panou. Trimiți mesajul pregătit și notezi reînnoirea în câteva secunde.')}</span><span className="ep-hero-description-mobile">{tr('Clienți, mașini și scadențe, la un loc. Cu mesaje gata scrise și o listă zilnică pe email.')}</span></p></div><BusinessHeroPreview/></div>
     {signedIn?<a className="ep-intro-start" href="/business/app"><span className="ep-intro-start-icon"><ArrowRight size={22}/></span><span><strong>{tr('Deschide Business')}</strong><small>{tr('Vezi cine expiră și pe cine suni azi')}</small></span><ChevronRight size={18}/></a>:<HeroGoogleSignIn onClick={onGoogleSignIn} busy={googleBusy} error={authError} emailHref={'/register?next='+encodeURIComponent('/business/app')}/>}
@@ -81,6 +80,6 @@ export default function BusinessLanding({signedIn,onGoogleSignIn,googleBusy,auth
 
    <section className="ep-everywhere du-bl-faq" aria-labelledby="faq-title"><div className="ep-section-heading ep-uppercase"><h2 id="faq-title">{tr('Întrebări')}</h2><span className="ep-mono">{tr('RĂSPUNSURI SCURTE')}</span></div><div className="ep-everywhere-content">{faqs.map(([q,a])=><details key={q}><summary>{tr(q)}<ChevronRight size={16}/></summary><p>{tr(a)}</p></details>)}</div></section>
   </main>
-  <footer className="du-welcome-footer"><span>Duevo Business</span><a href="/">{tr('Duevo pentru acte personale')}</a><a href="/ghiduri/">{tr('Ghiduri')}</a><a href="/contact">{tr('Contact & ajutor')}</a></footer>
+  <SiteFooter/>
  </div></div>;
 }

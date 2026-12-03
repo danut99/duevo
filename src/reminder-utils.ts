@@ -7,7 +7,7 @@ export function reminderLabel(days:number){return days===0?tr("În ziua expirăr
 const escape=(value:string)=>value.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
 function fold(line:string){let result='',part='',bytes=0;for(const char of line){const length=new TextEncoder().encode(char).length;if(bytes+length>74){result+=part+'\r\n ';part='';bytes=1;}part+=char;bytes+=length;}return result+part}
 export function calendarFile(docs:{id:string;name:string;expires:string;reminderDays?:number[];days:number;entryType?:string;eventTime?:string;eventReminderMinutes?:number[];completedAt?:string;notes?:string}[],now=new Date()){
- const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const lines=['BEGIN:VCALENDAR','VERSION:2.0',"PRODID:-//Duevo//Document reminders//RO",'CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const lines=['BEGIN:VCALENDAR','VERSION:2.0',"PRODID:-//Rivse//Document reminders//RO",'CALSCALE:GREGORIAN','METHOD:PUBLISH'];
  for(const doc of docs){
   if(doc.completedAt||!dateOnly(doc.expires))continue;
   const other=doc.entryType==='other',timed=other&&doc.eventTime&&/^([01]\d|2[0-3]):[0-5]\d$/.test(doc.eventTime);

@@ -12,7 +12,7 @@ assert(!hostile.html.includes('<img'));
 assert(hostile.html.includes('&lt;img'));
 assert(hostile.html.includes('&amp; RCA'));
 assert(reminder.text.includes('01.12.2026'));
-assert(reminder.html.includes('href="https://duevo.pages.dev/reminders"'));
+assert(reminder.html.includes('href="https://rivse.com/reminders"'));
 assert(reminderMail({id:'preview',name:'Dentist',expires:'2026-12-01',event_time:'14:30:00'},-15).html.includes('14:30'));
 const reset=resetPasswordHtml();
 assert(reset.includes('href="{{ .ConfirmationURL }}"'));

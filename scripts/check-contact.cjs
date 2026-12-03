@@ -7,11 +7,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await page.route('https://**/auth/**',r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
  const base=process.env.TEST_APP_URL||'http://127.0.0.1:5181';
  await page.goto(base+'/contact');await page.locator('#contact-title').waitFor();
- assert.equal(await page.locator('.du-contact-email').getAttribute('href'),'mailto:hello.duevo@gmail.com');
+ assert.equal(await page.locator('.du-contact-email').getAttribute('href'),'mailto:hello.rivse@gmail.com');
  assert.equal(await page.locator('a[target="_blank"]').getAttribute('href'),'https://www.tiktok.com/@duevo8');
  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
  await page.locator('.du-contact-actions button').click();
- assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'hello.duevo@gmail.com');
+ assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'hello.rivse@gmail.com');
  fs.mkdirSync('outputs/contact',{recursive:true});
  for(const width of [390,1280]){await page.setViewportSize({width,height:900});for(const theme of ['obsidian','carbon']){
  await page.locator('.du-contact').evaluate((el,t)=>el.dataset.theme=t,theme);

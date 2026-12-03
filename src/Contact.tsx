@@ -1,14 +1,15 @@
 import {useState} from 'react';
 import {BellRing,Check,Copy,Mail,MessageCircle,Music2,ShieldCheck} from 'lucide-react';
 import BrandMark from './BrandMark';
-import ThemeSwitch from './ThemeSwitch';
-import {LanguageButton,useLocalePreference} from './LanguagePicker';
+import SiteHeader from './SiteHeader';
+import SiteFooter from './SiteFooter';
+import {useLocalePreference} from './LanguagePicker';
 import {Ambient} from './PocketUI';
 import {tr} from './i18n.ts';
 import './pocket.css';
 import './contact.css';
 
-const email='hello.duevo@gmail.com';
+const email='hello.rivse@gmail.com';
 export default function Contact({signedIn}:{signedIn:boolean}){
  useLocalePreference();
  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('expiry-pocket-theme')==='carbon'?'carbon':'obsidian'}catch{return 'obsidian'}});
@@ -16,7 +17,7 @@ export default function Contact({signedIn}:{signedIn:boolean}){
  function toggle(){const next=theme==='carbon'?'obsidian':'carbon';setTheme(next);try{localStorage.setItem('expiry-pocket-theme',next)}catch{}}
  async function copy(){try{await navigator.clipboard.writeText(email);setCopied(true);setCopyError(false)}catch{setCopyError(true)}}
  return <div className="pocket-app ep-welcome du-contact" data-theme={theme}><Ambient/><div className="du-contact-shell">
-  <header className="du-contact-header"><a href="/" className="du-contact-brand" aria-label={tr('Duevo — acasă')}><BrandMark size={30}/><strong className="duevo-wordmark">Duevo</strong></a><div><LanguageButton/><ThemeSwitch theme={theme} onToggle={toggle}/></div></header>
+  <SiteHeader theme={theme} onToggle={toggle} signedIn={signedIn}/>
   <main>
    <a className="du-contact-back" href={signedIn?'/documents':'/'}>{signedIn?tr('Înapoi la actele mele'):tr('Înapoi la început')}</a>
    <section className="du-contact-intro" aria-labelledby="contact-title">
@@ -39,6 +40,6 @@ export default function Contact({signedIn}:{signedIn:boolean}){
    <section className="du-contact-help"><BellRing size={19}/><h2>{tr('Ai o problemă cu alertele?')}</h2><a className="ep-secondary" href={signedIn?'/reminders':'/login?next=/reminders'}>{tr('Vezi setările')}</a></section>
    <p className="du-contact-privacy"><ShieldCheck size={17}/>{tr('Pentru siguranța ta, nu trimite parole, CNP-uri sau copii ale actelor prin email.')}</p>
   </main>
-  <footer className="du-contact-footer"><span>Duevo · {tr('Actele tale. La timp.')}</span><a href="/">{tr('Acasă')}</a></footer>
+  <SiteFooter/>
  </div></div>;
 }

@@ -24,7 +24,7 @@ export async function loadWorkspace(userId:string):Promise<Workspace>{
   client.from('business_record_events').select(EVENT).order('created_at',{ascending:false}).limit(300)
  ]);
  const failed=[p,c,v,r,e].find(x=>x.error);
- if(failed?.error){if(missingSchema(failed.error.code))throw new UpgradeRequired();throw Error(tr('Nu am putut încărca Duevo Business. Verifică conexiunea și actualizarea bazei de date.'))}
+ if(failed?.error){if(missingSchema(failed.error.code))throw new UpgradeRequired();throw Error(tr('Nu am putut încărca Rivse Business. Verifică conexiunea și actualizarea bazei de date.'))}
  return {profile:p.data as BusinessProfile|null,clients:(c.data||[]) as Client[],vehicles:(v.data||[]) as Vehicle[],records:(r.data||[]).map(record),events:(e.data||[]).map(x=>({...x,amount:x.amount===null?null:Number(x.amount)})) as RecordEvent[]};
 }
 export async function saveProfile(userId:string,values:Partial<BusinessProfile>){

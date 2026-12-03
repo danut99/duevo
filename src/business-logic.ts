@@ -1,4 +1,4 @@
-// Pure helpers for Duevo Business: no React, no network. Covered by scripts/check-business-logic.mjs.
+// Pure helpers for Rivse Business: no React, no network. Covered by scripts/check-business-logic.mjs.
 import {tr} from './i18n';
 import {calendarFile,dateOnly} from './reminder-utils';
 

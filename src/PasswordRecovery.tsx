@@ -1,6 +1,7 @@
 import {LanguageButton} from './LanguagePicker';
 import {tr,locale} from './i18n.ts';
 import {useState} from 'react';
+import SiteFooter from './SiteFooter';
 import {supabase} from './supabase';
 
 export default function PasswordRecovery({reset,hasSession,theme}:{reset:boolean;hasSession:boolean;theme:string}){
@@ -22,8 +23,8 @@ export default function PasswordRecovery({reset,hasSession,theme}:{reset:boolean
    }
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
- return <div className="pocket-app ep-auth" data-theme={theme}><div className="auth-shell"><section className="auth-card"><div className="du-auth-language"><LanguageButton/></div><a className="brand" href="/">{"Duevo"}</a><h1>{reset?tr("Alege o parolă nouă"):tr("Ai uitat parola?")}</h1><p>{reset?tr("Introdu parola nouă și confirm-o."):tr("Îți trimitem un link pentru a alege o parolă nouă.")}</p>
+ return <div className="pocket-app ep-auth" data-theme={theme}><div className="auth-shell"><section className="auth-card"><div className="du-auth-language"><LanguageButton/></div><a className="brand" href="/">{"Rivse"}</a><h1>{reset?tr("Alege o parolă nouă"):tr("Ai uitat parola?")}</h1><p>{reset?tr("Introdu parola nouă și confirm-o."):tr("Îți trimitem un link pentru a alege o parolă nouă.")}</p>
  {!supabase?<p role="alert">{tr("Serviciul nu este disponibil momentan.")}</p>:reset&&!hasSession?<p role="alert">{tr("Linkul a expirat sau nu este valid.")} <a href="/forgot-password">{tr("Cere un link nou")}</a>.</p>:!done&&<form className="ep-password-form" onSubmit={submit}>{reset?<><label>{tr("Parola nouă")}<input name="password" type="password" autoComplete="new-password" minLength={8} required disabled={busy}/></label><label>{tr("Confirmă parola")}<input name="confirm" type="password" autoComplete="new-password" minLength={8} required disabled={busy}/></label></>:<label>{tr("Adresa de email")}<input name="email" type="email" autoComplete="email" required disabled={busy}/></label>}<button className="primary email-signin" disabled={busy}>{busy?tr("Se procesează…"):reset?tr("Salvează parola"):tr("Trimite linkul de resetare")}</button></form>}
  {error&&<p role="alert" className="error">{error}</p>}{message&&<p role="status" className="ep-success">{message}</p>}<a className="text-button" href={done?'/documents':'/login'}>{done?tr("Continuă în aplicație"):tr("Înapoi la conectare")}</a>
- </section></div></div>;
+ </section><SiteFooter/></div></div>;
 }

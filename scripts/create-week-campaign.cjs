@@ -59,7 +59,7 @@ makeAudio();
 const imageData=p=>'data:image/png;base64,'+fs.readFileSync(p).toString('base64');
 async function render(){const browser=await chromium.launch({channel:'msedge',headless:true});try{const page=await browser.newPage({viewport:{width:1080,height:1920}});
 for(const clip of clips){await page.setContent('<canvas width="1080" height="1920"></canvas><style>body{margin:0;background:#111}</style>');
-const assets={};for(const key of new Set(clip.shots.map(s=>s.asset)))assets[key]=imageData('outputs/campanie-7-zile/assets/'+key+'.png');for(const [key,name]of [['closed','vulpe'],['half','vulpe-gura-intermediara'],['open','vulpe-gura-deschisa']])assets[key]=imageData('outputs/tiktok-vulpe/'+name+'.png');assets.logo='data:image/svg+xml;base64,'+fs.readFileSync('public/duevo-mark.svg').toString('base64');
+const assets={};for(const key of new Set(clip.shots.map(s=>s.asset)))assets[key]=imageData('outputs/campanie-7-zile/assets/'+key+'.png');for(const [key,name]of [['closed','vulpe'],['half','vulpe-gura-intermediara'],['open','vulpe-gura-deschisa']])assets[key]=imageData('outputs/tiktok-vulpe/'+name+'.png');assets.logo='data:image/png;base64,'+fs.readFileSync('public/rivse-icon-192.png').toString('base64');
 await page.evaluate(async({clip,assets})=>{const cv=document.querySelector('canvas'),c=cv.getContext('2d'),images={};for(const [key,src]of Object.entries(assets)){const im=new Image();im.src=src;await im.decode();images[key]=im;}
 const O='#ff641f',W='#faf8f4',M='#aaa6b1';
 function box(x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();}

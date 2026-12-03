@@ -36,12 +36,12 @@ Pentru emailuri activate implicit la 09:00, aplică și `supabase/migrations/202
 
 | Nume | Valoare |
 | --- | --- |
-| `GMAIL_APP_PASSWORD` | Parola de aplicație Google generată pentru hello.duevo@gmail.com, fără spații |
+| `GMAIL_APP_PASSWORD` | Parola de aplicație Google generată pentru hello.rivse@gmail.com, fără spații |
 | `EMAIL_CRON_SECRET` | Un secret aleator de minimum 32 de caractere, păstrat pentru pasul 4 |
 
 Poți genera un secret local cu `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Acesta este un secret nou pentru programare, separat de parola Google și Client Secret OAuth.
 
-Expeditorul este fix: `Duevo <hello.duevo@gmail.com>`. Funcția folosește `smtp.gmail.com:465`, cu TLS implicit. Supabase blochează conexiunile de ieșire pe 587 și 25 în Edge Functions.
+Expeditorul este fix: `Rivse <hello.rivse@gmail.com>`. Funcția folosește `smtp.gmail.com:465`, cu TLS implicit. Supabase blochează conexiunile de ieșire pe 587 și 25 în Edge Functions. Înainte de publicarea funcției actualizate, configurează `GMAIL_APP_PASSWORD` cu parola de aplicație a noului cont Gmail.
 
 ## 3. Publică funcția
 

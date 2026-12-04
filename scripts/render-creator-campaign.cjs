@@ -122,34 +122,6 @@ const stories = {
   },
 };
 
-function makeAudio(path) {
-  const rate = 22050;
-  const length = format.seconds * rate;
-  const wav = Buffer.alloc(44 + length * 2);
-  wav.write('RIFF');
-  wav.writeUInt32LE(wav.length - 8, 4);
-  wav.write('WAVEfmt ', 8);
-  wav.writeUInt32LE(16, 16);
-  wav.writeUInt16LE(1, 20);
-  wav.writeUInt16LE(1, 22);
-  wav.writeUInt32LE(rate, 24);
-  wav.writeUInt32LE(rate * 2, 28);
-  wav.writeUInt16LE(2, 32);
-  wav.writeUInt16LE(16, 34);
-  wav.write('data', 36);
-  wav.writeUInt32LE(length * 2, 40);
-  for (let i = 0; i < length; i++) {
-    const time = i / rate;
-    const beat = time % .5;
-    const note = [220, 261.63, 329.63, 293.66][Math.floor(time * 2) % 4];
-    const decay = Math.exp(-beat * 12) * Math.min(1, beat * 500);
-    const fade = Math.min(1, time * 10, (format.seconds - time) * 2);
-    const tone = .07 * Math.sin(2 * Math.PI * note * time) + .022 * Math.sin(2 * Math.PI * note * 2 * time);
-    wav.writeInt16LE(Math.round(32767 * tone * decay * fade), 44 + i * 2);
-  }
-  writeFileSync(path, wav);
-}
-
 async function prepareCanvas(page, story, logoSrc) {
   await page.evaluate(async ({ story, logoSrc, cuts, format }) => {
     const canvas = document.querySelector('canvas');
@@ -272,12 +244,12 @@ async function prepareCanvas(page, story, logoSrc) {
   }, { story, logoSrc, cuts, format });
 }
 
-async function encode(page, audio, path) {
+async function encode(page, path) {
   const args = [
     '-y', '-hide_banner', '-loglevel', 'error',
-    '-f', 'image2pipe', '-framerate', String(fps), '-vcodec', 'mjpeg', '-i', 'pipe:0', '-i', audio,
+    '-f', 'image2pipe', '-framerate', String(fps), '-vcodec', 'mjpeg', '-i', 'pipe:0',
     '-c:v', 'libx264', '-preset', 'fast', '-crf', '23', '-maxrate', '450k', '-bufsize', '650k',
-    '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '48k', '-movflags', '+faststart', path,
+    '-pix_fmt', 'yuv420p', '-an', '-movflags', '+faststart', path,
   ];
   const child = spawn(ffmpeg, args, { stdio: ['pipe', 'ignore', 'inherit'] });
   const done = once(child, 'close').then(([code]) => {
@@ -301,8 +273,6 @@ async function main() {
   const browser = await chromium.launch({ channel: 'msedge' });
   try {
     mkdirSync(output, { recursive: true });
-    const audio = `${output}/track.wav`;
-    makeAudio(audio);
     const page = await browser.newPage({ viewport: { width: format.width, height: format.height } });
     await page.setContent(`<canvas width="${format.width}" height="${format.height}"></canvas>`);
     for (const clip of clips) {
@@ -310,7 +280,7 @@ async function main() {
       mkdirSync(folder, { recursive: true });
       await prepareCanvas(page, stories[clip.id], logo);
       writeFileSync(`${folder}/${clip.id}-cover.webp`, Buffer.from(await page.evaluate(() => window.cover()), 'base64'));
-      if (!process.argv.includes('--preview-only')) await encode(page, audio, `${folder}/${clip.id}.mp4`);
+      if (!process.argv.includes('--preview-only')) await encode(page, `${folder}/${clip.id}.mp4`);
       console.log(`Rendered ${clip.language}/${clip.id}`);
     }
   } finally {

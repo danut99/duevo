@@ -28,7 +28,7 @@ const base=process.env.TEST_APP_URL||'http://127.0.0.1:5194';
   await page.locator('.rivse-header .du-language-button').click();
   await page.getByRole('button',{name:'English',exact:true}).click();
   await page.waitForURL('**/en/guides/');
-  await page.getByRole('heading',{name:'Prepare for a document renewal',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Document renewal checklist and expiry reminders',exact:true}).waitFor();
   for(const guide of guides.filter(guide=>guide.path!=='/en/guides/')){
    await page.locator(`main a[href="${guide.path}"]`).click();
    await page.waitForURL('**'+guide.path);
@@ -41,7 +41,7 @@ const base=process.env.TEST_APP_URL||'http://127.0.0.1:5194';
   }
   await page.goto(base+'/en/guides/check-mot-expiry/');
   await page.waitForURL('**/en/guides/');
-  await page.getByRole('heading',{name:'Prepare for a document renewal',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Document renewal checklist and expiry reminders',exact:true}).waitFor();
   await page.goto(base+'/en/guides/missing-guide/');
   await page.getByRole('heading',{name:'This guide is unavailable.'}).waitFor();
   assert.equal(new URL(page.url()).pathname,'/en/guides/missing-guide/');

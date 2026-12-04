@@ -6,7 +6,7 @@ export const legacyGuideBase = '/ghiduri/';
 export const guideBase = '/ro/ghiduri/';
 export const englishGuideBase = '/en/guides/';
 export const englishGuideRedirects = new Map([
-  ...['passport-expiry-reminder', 'vehicle-renewal-reminders', 'check-mot-expiry', 'check-romanian-vignette']
+  ...['vehicle-renewal-reminders', 'check-mot-expiry', 'check-romanian-vignette']
     .map(slug => [`${englishGuideBase}${slug}/`, englishGuideBase]),
   [`${englishGuideBase}cancel-subscription-free-trial/`, `${englishGuideBase}subscription-tracker/`],
 ]);

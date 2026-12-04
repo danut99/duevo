@@ -1,0 +1,105 @@
+.ep-welcome:is(.ep-welcome-en, .ep-welcome-ro) .ep-benefit-grid button { min-height: 108px; }
+.ep-welcome:is(.ep-welcome-en, .ep-welcome-ro) .ep-benefit-grid button > small { min-height: 0; }
+
+.pocket-app.ep-welcome .ep-benefit-detail.ep-benefit-panel {
+  --benefit-accent: var(--ep-intro-accent, #ffa482);
+  --benefit-overdue: #ffaba4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(16px, 2.4vw, 28px);
+  border-color: color-mix(in srgb, var(--benefit-accent) 32%, var(--ep-border));
+  background: radial-gradient(ellipse at 100% 0, #ff5d1f20, transparent 62%), var(--ep-card);
+}
+
+.pocket-app[data-theme='carbon'].ep-welcome .ep-benefit-panel { --benefit-overdue: #a6221a; }
+
+.ep-benefit-heading { display: flex; align-items: flex-start; gap: 12px; }
+.ep-benefit-heading .ep-benefit-icon {
+  flex: none;
+  background: #ff5d1f18;
+  border-color: #ff5d1f55;
+  color: var(--benefit-accent);
+  box-shadow: none;
+}
+.ep-benefit-heading > div { min-width: 0; }
+.ep-benefit-heading > div > span { color: var(--benefit-accent); font-size: 11px; font-weight: 750; }
+.ep-benefit-heading h3 {
+  margin: 3px 0 0;
+  color: var(--ep-text);
+  font-size: clamp(19px, 2vw, 28px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.ep-benefit-preview {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 11px;
+  border: 1px solid var(--ep-border);
+  border-radius: 16px;
+  background: var(--ep-bg);
+}
+
+.ep-benefit-preview figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  color: var(--ep-sub);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.ep-benefit-panel .ep-benefit-preview strong { min-width: 0; color: var(--ep-text); font-size: 12px; }
+.ep-benefit-detail.ep-benefit-panel .ep-benefit-preview figcaption > strong {
+  flex: none;
+  color: var(--benefit-accent);
+  font-size: 23px;
+}
+.ep-benefit-preview ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ep-benefit-preview li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  border: 1px solid var(--ep-border);
+  border-radius: 10px;
+  background: var(--ep-inner);
+  color: var(--ep-text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ep-benefit-preview li small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ep-sub);
+  font: inherit;
+  font-size: 11px;
+}
+.ep-benefit-preview li svg { color: var(--benefit-accent); }
+.ep-benefit-preview li strong { text-align: right; }
+.ep-benefit-detail.ep-benefit-panel .ep-benefit-preview .ep-benefit-overdue { color: var(--benefit-overdue); }
+.ep-benefit-preview .ep-benefit-preview-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ep-benefit-preview-tiles li { grid-template-columns: 16px minmax(0, 1fr); }
+.ep-benefit-panel .ep-benefit-preview-tiles li strong {
+  grid-column: 1 / -1;
+  color: var(--benefit-accent);
+  font-size: 15px;
+  text-align: left;
+}
+
+.pocket-app.ep-welcome .ep-benefit-panel > p {
+  margin: 0;
+  color: var(--ep-sub);
+  font-size: 14px;
+  line-height: 1.6;
+}

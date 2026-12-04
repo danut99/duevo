@@ -12,7 +12,7 @@ const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:fa
 const smtp=nodemailer.createTransport({host:'smtp.gmail.com',port:465,secure:true,auth:{user:username,pass:password},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:10000});
 const sameSecret=(given:string,expected:string)=>{const a=new TextEncoder().encode(given),b=new TextEncoder().encode(expected);return a.length===b.length&&timingSafeEqual(a,b)};
 async function send(to:string,mail:EmailMessage,id?:string){
- const result=await smtp.sendMail({from:{name:'Rivse',address:username},to, ...mail,...(id?{messageId:`<${id}@duevo.pages.dev>`}:{})});
+ const result=await smtp.sendMail({from:{name:'Rivse',address:username},to, ...mail,...(id?{messageId:`<${id}@rivse.com>`}:{})});
  if(!result.accepted?.length)throw Error('Recipient not accepted');
 }
 const dayNumber=(value:string)=>Date.parse(value+'T00:00:00Z')/86400000;

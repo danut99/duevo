@@ -6,7 +6,7 @@ export function notificationPayload(documentId:string,version:number,leadDays:nu
  const other=entryType==='other';
  const timing=leadDays<0?`Reamintire cu ${-leadDays} minute înainte de programare: ${name}.`:leadDays===0?`${name}${other?' este programat astăzi':' expiră astăzi'}.`:`${name}${other?' este programat':' expiră'} în ${leadDays} ${leadDays===1?'zi':'zile'}.`;
  const english=leadDays<0?`Reminder ${-leadDays} minutes before your appointment: ${name}.`:leadDays===0?`${name}${other?' is scheduled for today':' expires today'}.`:`${name}${other?' is scheduled':' expires'} in ${leadDays} ${leadDays===1?'day':'days'}.`;
- return {title:'Duevo',body:prefix+(en?english:timing),url:`/documents/${documentId}`,tag:`expiry-${documentId}-${version}-${leadDays}`};
+ return {title:'Rivse',body:prefix+(en?english:timing),url:`/documents/${documentId}`,tag:`expiry-${documentId}-${version}-${leadDays}`};
 }
 export function responseCode(error:unknown):number{const code=Number((error as {statusCode?:number})?.statusCode);return Number.isInteger(code)&&code>=400&&code<=599?code:503}
 

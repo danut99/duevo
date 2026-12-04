@@ -12,6 +12,7 @@ import IntroWalkthrough from './IntroWalkthrough';
 import InstallGuide from './InstallGuide';
 import {promptInstall} from './install';
 import './pocket.css';
+import './intro-benefits.css';
 import './intro-calendar.css';
 import './english-welcome.css';
 import publicContent from './public-landing-content.json';
@@ -23,18 +24,79 @@ type Benefit = {
  title: string;
  detail: string;
  tag: string;
- preview?: {
+ preview: {
   caption: string;
-  rows: {Icon: LucideIcon; label: string; value: string; overdue?: boolean}[];
+  rows: {Icon: LucideIcon; label: string; value: string; note?: string; overdue?: boolean}[];
   total?: string;
   tiles?: boolean;
  };
 };
 
-const benefits: Benefit[] = [
- {Icon:Layers,short:'Acte & termene',summary:'Auto și personale, pe profiluri',title:'Actele tale, într-un singur loc',detail:'Urmărești actele auto și personale pe mașini și profiluri, ca să găsești ușor ce expiră.',tag:'RCA, ITP, buletin și nu numai'},
- {Icon:CalendarDays,short:'Termene clare',summary:'Date de expirare și filtre rapide',title:'Vezi ce expiră, fără să cauți',detail:'Dashboardul îți arată actele expirate și următorul termen. În lista pe luni vezi data exactă a fiecărui act și filtrezi rapid ce expiră în următoarele 30 de zile.',tag:'Date exacte. Priorități clare.'},
- {Icon:BellRing,short:'Email & telefon',summary:'Alerte la orele alese',title:'Reamintiri înainte de expirare',detail:'Alegi alerte cu 30, 14, 7 sau 1 zi înainte. Emailurile ajung la adresa contului, iar notificările pe dispozitivele pe care le activezi. După reînnoire, actualizezi data actului.',tag:'Tu alegi orele de trimitere'}
+const romanianBenefits: Benefit[] = [
+ {
+  Icon: Users,
+  short: 'Profiluri și mașini',
+  summary: 'Mai multe profiluri în același cont',
+  title: 'Găsești imediat actele mașinii potrivite',
+  detail: 'Fiecare mașină are actele și istoricul ei de service. Pentru actele copilului poți crea un profil separat, în același cont.',
+  tag: 'O evidență pentru fiecare mașină',
+  preview: {
+   caption: 'Exemplu de organizare',
+   rows: [
+    {Icon: Car, label: 'Mașina de zi cu zi', value: 'RCA · ITP'},
+    {Icon: Car, label: 'Mașina familiei', value: 'Rovinietă · Service'},
+    {Icon: UserRound, label: 'Profilul copilului', value: 'Pașaport'},
+   ],
+  },
+ },
+ {
+  Icon: LayoutDashboard,
+  short: 'Panou lunar',
+  summary: 'Vezi cu ce să începi',
+  title: 'Îți faci planul lunii dintr-o privire',
+  detail: 'Vezi restanțele alături de termenele din luna în curs. După vizita la dentist, poți marca programarea ca rezolvată.',
+  tag: 'Acte, programări și alte termene',
+  preview: {
+   caption: 'Exemplu de plan lunar',
+   rows: [
+    {Icon: IdCard, label: 'Permis de conducere', value: 'Expirat', overdue: true},
+    {Icon: CalendarDays, label: 'Programare la dentist', value: '18 martie'},
+    {Icon: ParkingCircle, label: 'Parcare de reședință', value: '25 martie'},
+   ],
+  },
+ },
+ {
+  Icon: BellRing,
+  short: 'Alerte personalizate',
+  summary: 'Email sau notificări în browser',
+  title: 'Alegi când și cum primești alertele',
+  detail: 'Poți pune mai multe alerte pentru același termen. Alegi să le primești prin email, prin notificări în browser sau prin ambele.',
+  tag: 'Email și notificări în browser',
+  preview: {
+   caption: 'Exemplu de alerte înainte de expirarea ITP-ului',
+   tiles: true,
+   rows: [
+    {Icon: CalendarDays, label: 'Îți faci programarea', value: 'Cu 30 de zile înainte'},
+    {Icon: BellRing, label: 'Verifici programarea', value: 'Cu 7 zile înainte'},
+   ],
+  },
+ },
+ {
+  Icon: CreditCard,
+  short: 'Abonamente',
+  summary: 'Următoarea plată și totalul lunar',
+  title: 'Vezi cât te costă abonamentele împreună',
+  detail: 'Salvezi suma, frecvența și data următoarei plăți. Rivse împarte costul anual la 12 și îl adaugă la plățile lunare pentru estimare.',
+  tag: 'Total lunar estimat',
+  preview: {
+   caption: 'Exemplu de cost lunar',
+   total: '35 lei / lună',
+   rows: [
+    {Icon: Music2, label: 'Muzică', note: 'Următoarea plată: 12 martie', value: '25 lei / lună'},
+    {Icon: Cloud, label: 'Stocare în cloud', note: 'Următoarea plată: 25 martie', value: '120 lei / an'},
+   ],
+  },
+ },
 ];
 const romanianVehicleChecks = [
  { ...publicContent.ro.checks.rca, Icon: ShieldCheck },
@@ -138,12 +200,35 @@ const internationalSituations = [
   consequence: 'See the next payment date and what you spend each month.',
  },
 ];
+const romanianSituations = [
+ {
+  Icon: Car,
+  question: 'Ți-a expirat ITP-ul sau RCA-ul fără să-ți dai seama?',
+  consequence: 'Dacă circuli, riști o amendă. Când expiră ITP-ul, se suspendă și înmatricularea.',
+ },
+ {
+  Icon: ShieldCheck,
+  question: 'Ai crezut că rovinieta mai e valabilă?',
+  consequence: 'Pe drumurile unde e obligatorie, lipsa ei te poate costa o amendă.',
+ },
+ {
+  Icon: IdCard,
+  question: 'Ai biletele, dar buletinul sau pașaportul a expirat?',
+  consequence: 'Poți rata plecarea dacă nu ai un document valabil acceptat la destinație.',
+ },
+ {
+  Icon: CreditCard,
+  question: 'Ai fost taxat pentru un abonament de care uitaseși?',
+  consequence: 'Vezi când vine următoarea plată și cât te costă abonamentele în medie pe lună.',
+ },
+];
 export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authError}:{signedIn:boolean;onGoogleSignIn?:()=>void;googleBusy?:boolean;authError?:string}){
  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('expiry-pocket-theme')==='carbon'?'carbon':'obsidian'}catch{return 'obsidian'}}),[index,setIndex]=useState(0),[modal,setModal]=useState(false),[platform,setPlatform]=useState(''),[copied,setCopied]=useState(false);
  const close=useRef<HTMLButtonElement>(null),opener=useRef<HTMLElement|null>(null);
  const international = getLanguage() === 'en';
  const landingContent = publicContent[international ? 'en' : 'ro'];
- const landingBenefits = international ? internationalBenefits : benefits;
+ const landingBenefits = international ? internationalBenefits : romanianBenefits;
+ const situations = international ? internationalSituations : romanianSituations;
  const active = landingBenefits[index] ?? landingBenefits[0], {Icon, preview} = active;
 
  function toggle(){const value=theme==='obsidian'?'carbon':'obsidian';setTheme(value);try{localStorage.setItem('expiry-pocket-theme',value)}catch{}}
@@ -155,25 +240,22 @@ export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authEr
  useEffect(()=>{if(!modal)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';close.current?.focus();const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setModal(false);if(e.key==='Tab'){const items=Array.from(document.querySelectorAll<HTMLElement>('.ep-install-modal button,.ep-install-modal a'));const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};window.addEventListener('keydown',escape);return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',escape);opener.current?.focus()}},[modal]);
  async function copy(){try{await navigator.clipboard.writeText(location.origin);setCopied(true)}catch{setCopied(false)}}
  const installModal=modal&&<div className="ep-install-overlay" onClick={e=>{if(e.target===e.currentTarget)setModal(false)}}><section className="ep-install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title"><header><span><Smartphone size={18}/></span><h2 id="install-title">{platform==='iOS'?tr("Instalează pe iPhone"):platform==='Android'?tr("Instalează pe Android"):tr("Linkul aplicației")}</h2><button ref={close} aria-label={tr("Închide")} onClick={()=>setModal(false)}><X size={16}/></button></header><InstallGuide platform={platform} copied={copied} onCopy={copy}/></section></div>;
- return <div className={`pocket-app ep-welcome ep-intro-v2${international ? ' ep-welcome-en' : ''}`} data-theme={theme}><Ambient/><div className="ep-app-shell"><SiteHeader theme={theme} onToggle={toggle} signedIn={signedIn}/>
+ return <div className={`pocket-app ep-welcome ep-intro-v2 ${international ? 'ep-welcome-en' : 'ep-welcome-ro'}`} data-theme={theme}><Ambient/><div className="ep-app-shell"><SiteHeader theme={theme} onToggle={toggle} signedIn={signedIn}/>
  <main className="ep-intro-main">
- <section className="ep-landing-hero" aria-labelledby={international ? 'welcome-heading' : undefined} aria-label={international ? undefined : tr("Actele tale, mereu la timp")}><div className="ep-hero-content">
+ <section className="ep-landing-hero" aria-labelledby="welcome-heading"><div className="ep-hero-content">
   <div className="ep-intro-hero">
-   {international ? <div>
-    <span className="ep-intro-label rivse-en-free"><Check size={14} aria-hidden="true"/>Free to use right now</span>
+   <div>
+    {international ? <span className="ep-intro-label rivse-en-free"><Check size={14} aria-hidden="true"/>Free to use right now</span>
+     : <span className="ep-intro-label"><Sparkles size={12} aria-hidden="true"/>Cont gratuit</span>}
     <h1 id="welcome-heading">{landingContent.heading[0]}<br/><span>{landingContent.heading[1]}</span></h1>
     <p className="ep-hero-description">{landingContent.description}</p>
-    <ul className="rivse-en-situations">
-     {internationalSituations.map(({Icon: SituationIcon, question, consequence}) => <li key={question}>
+    <ul className="ep-hero-situations">
+     {situations.map(({Icon: SituationIcon, question, consequence}) => <li key={question}>
       <SituationIcon size={17} aria-hidden="true"/>
       <span><strong>{question}</strong> {consequence}</span>
      </li>)}
     </ul>
-   </div> : <div>
-    <span className="ep-intro-label"><Sparkles size={12}/>{tr("FĂRĂ AMENZI. ACTELE, LA TIMP.")}</span>
-    <h1 id="welcome-heading">{landingContent.heading[0]}<br/><span>{landingContent.heading[1]}</span></h1>
-    <p className="ep-hero-description">{landingContent.description}</p>
-   </div>}
+   </div>
    <HeroPreview international={international}/>
   </div>
   {signedIn ? <a className="ep-intro-start" href="/app"><span className="ep-intro-start-icon"><ArrowRight size={22}/></span><span><strong>{tr("Deschide Portofelul")}</strong><small>{tr("Vezi ce expiră și ce urmează")}</small></span><ChevronRight size={18}/></a>
@@ -189,23 +271,22 @@ export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authEr
   <div className="ep-benefit-grid">{landingBenefits.map((benefit,n)=><button key={benefit.short} type="button" aria-pressed={active===benefit} aria-controls="benefits-detail" onClick={()=>setIndex(n)}>
    <span className="ep-benefit-top" aria-hidden="true"><span className="ep-benefit-icon"><benefit.Icon size={22}/></span><span className="ep-benefit-select">{active===benefit?<Check size={13}/>:<ChevronRight size={14}/>}</span></span>
    <strong>{tr(benefit.short)}</strong><small>{tr(benefit.summary)}</small>
-   {!international && <span className="ep-benefit-bottom">{active===benefit?tr("Vezi mai jos"):tr("Descoperă")}<ArrowRight size={13}/></span>}
   </button>)}</div>
-  {preview ? <article className="ep-benefit-detail rivse-en-benefit-panel" id="benefits-detail" aria-live="polite">
-   <header className="rivse-en-benefit-heading">
+  <article className="ep-benefit-detail ep-benefit-panel" id="benefits-detail" aria-live="polite">
+   <header className="ep-benefit-heading">
     <span className="ep-benefit-icon"><Icon size={22} aria-hidden="true"/></span>
     <div><span>{active.tag}</span><h3>{active.title}</h3></div>
    </header>
-   <figure className="rivse-en-benefit-preview">
+   <figure className="ep-benefit-preview">
     <figcaption><span>{preview.caption}</span>{preview.total && <strong>{preview.total}</strong>}</figcaption>
-    <ul className={preview.tiles ? 'rivse-en-benefit-preview-tiles' : undefined}>
-     {preview.rows.map(({Icon: RowIcon,label,value,overdue})=><li key={label}>
-      <RowIcon size={16} aria-hidden="true"/><span>{label}</span><strong className={overdue ? 'rivse-en-benefit-overdue' : undefined}>{value}</strong>
+    <ul className={preview.tiles ? 'ep-benefit-preview-tiles' : undefined}>
+     {preview.rows.map(({Icon: RowIcon,label,value,note,overdue})=><li key={label}>
+      <RowIcon size={16} aria-hidden="true"/><span>{label}{note && <small>{note}</small>}</span><strong className={overdue ? 'ep-benefit-overdue' : undefined}>{value}</strong>
      </li>)}
     </ul>
    </figure>
    <p>{active.detail}</p>
-  </article> : <div className="ep-benefit-detail" id="benefits-detail" aria-live="polite"><div><span><Icon size={15} aria-hidden="true"/></span><strong>{tr(active.title)}</strong><small>{tr(active.tag)}</small></div><p>{tr(active.detail)}</p></div>}
+  </article>
  </section>
  {international ? <section className="du-guides-intro" aria-labelledby="public-guides-title">
   <div className="du-guides-intro-heading">

@@ -51,7 +51,7 @@ Deno.serve(async req=>{
    const cutoff=new Date(Date.now()-60000).toISOString();
    const {data:subscriptions,error}=await admin.from('push_subscriptions').update({last_test_at:new Date().toISOString()}).eq('user_id',user.id).eq('endpoint',body.endpoint).eq('enabled',true).or(`last_test_at.is.null,last_test_at.lt.${cutoff}`).select();
    if(error)throw error;const sub=subscriptions?.[0];if(!sub)return json({error:'Activează dispozitivul sau așteaptă un minut între teste.'},429);
-   try{await webpush.sendNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth}},JSON.stringify({title:'Duevo',body:user.user_metadata?.duevo_language==='en'?'Your test notification has arrived. This device is ready for alerts.':'Notificarea de test a ajuns. Telefonul este pregătit să primească alerte.',url:'/reminders',tag:'expiry-test'}),{TTL:300,timeout:8000});return json({accepted:true})}
+   try{await webpush.sendNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth}},JSON.stringify({title:'Rivse',body:user.user_metadata?.duevo_language==='en'?'Your test notification has arrived. This device is ready for alerts.':'Notificarea de test a ajuns. Telefonul este pregătit să primească alerte.',url:'/reminders',tag:'expiry-test'}),{TTL:300,timeout:8000});return json({accepted:true})}
    catch(error){const code=responseCode(error);if(code===404||code===410)await admin.from('push_subscriptions').update({enabled:false}).eq('id',sub.id);return json({error:'Serviciul push nu a acceptat testul. Reactivează notificările și încearcă din nou.'},502)}
   }
   return json({error:'Unknown action'},400);

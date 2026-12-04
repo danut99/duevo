@@ -16,27 +16,43 @@
   <main>
     <h1>Verificare ITP online la RAR</h1>
     <p class="lead">Registrul Auto Român (RAR) îți arată dacă inspecția tehnică periodică valabilă a vehiculului este înregistrată în baza sa de date. Pregătește seria CIV sau seria de șasiu (VIN).</p>
-    <a class="button" href="https://prog.rarom.ro/rarpol/">Verifică ITP pe site-ul RAR</a>
+    <a class="button" href="https://prog.rarom.ro/rarpol/" target="_blank" rel="noopener noreferrer">Verifică ITP pe site-ul RAR</a>
     <section class="guide">
       <h2>Cum verifici ITP-ul după VIN sau seria CIV</h2>
       <ol>
-        <li>Alege în formularul RAR seria cărții de identitate a vehiculului (CIV) sau seria de șasiu (VIN).</li>
+        <li>Alege în <a href="https://prog.rarom.ro/rarpol/" target="_blank" rel="noopener noreferrer">formularul RAR</a> seria cărții de identitate a vehiculului (CIV) sau seria de șasiu (VIN).</li>
         <li>Completează câmpul ales și codul de verificare afișat, apoi trimite formularul.</li>
         <li>Citește rezultatul pentru vehicul și compară-l cu data de valabilitate din documentele inspecției.</li>
       </ol>
+      <h2>Unde găsești seria CIV și VIN-ul?</h2>
+      <p>Seria CIV este trecută pe cartea de identitate a vehiculului. VIN-ul este seria de șasiu și apare în documentele mașinii. Pentru un VIN mai scurt de 17 caractere, <a href="https://prog.rarom.ro/rarpol/" target="_blank" rel="noopener noreferrer">RAR indică să folosești seria CIV</a>.</p>
       <h2>Poți verifica ITP-ul după numărul de înmatriculare?</h2>
       <p>Formularul RAR cere VIN-ul sau seria CIV. Dacă ai doar numărul de înmatriculare, caută VIN-ul pe talon sau în cartea de identitate a vehiculului.</p>
     </section>
     <section class="guide">
       <h2>Când expiră ITP-ul?</h2>
-      <p>Pentru termenul următoarei inspecții, verifică data de valabilitate din documentele ITP. Dacă informația din baza RAR diferă, cere confirmare stației care a făcut inspecția. Dacă se apropie data, consultă <a href="/ghiduri/pregatire-itp/">lista de pregătire pentru ITP</a>.</p>
+      <p>Pentru termenul următoarei inspecții, verifică data de valabilitate din documentele ITP. Dacă informația din baza RAR diferă, cere confirmare stației care a făcut inspecția. Dacă se apropie data, consultă <a href="/ghiduri/pregatire-itp/" target="_blank" rel="noopener noreferrer">lista de pregătire pentru ITP</a>.</p>
     </section>
+    <section class="guide" aria-labelledby="itp-station-title">
+      <h2 id="itp-station-title">Găsește o stație ITP</h2>
+      <form class="itp-station-search" id="itp-station-search" action="https://www.google.com/maps/search/" method="get" target="_blank" rel="noopener noreferrer" hidden>
+        <input type="hidden" name="api" value="1">
+        <input type="hidden" name="query" value="stații ITP în apropiere">
+        <label for="itp-station-city">Oraș sau localitate</label>
+        <input id="itp-station-city" type="text" maxlength="80" placeholder="De exemplu, Brașov" aria-describedby="itp-station-hint">
+        <p id="itp-station-hint" class="source">Lasă câmpul gol pentru ca Google Maps să caute în apropierea ta.</p>
+        <button class="button" type="submit">Caută stații ITP pe hartă</button>
+      </form>
+      <a class="button" id="itp-nearby-link" href="https://www.google.com/maps/search/?api=1&amp;query=sta%C8%9Bii+ITP+%C3%AEn+apropiere" target="_blank" rel="noopener noreferrer">Caută stații ITP în apropiere</a>
+      <p class="source">Verifică autorizarea în <a href="https://www.rarom.ro/?page_id=888" target="_blank" rel="noopener noreferrer">lista oficială RAR</a> și confirmă programarea direct cu stația.</p>
+    </section>
+    <p class="source">Informații verificate la <time datetime="2026-12-04" data-reviewed>4 decembrie 2026</time>. <a href="https://prog.rarom.ro/rarpol/" target="_blank" rel="noopener noreferrer">Formularul oficial RAR</a></p>
     <section class="cta">
       <h2>Setează o alertă înainte de expirarea ITP</h2>
       <p>După ce ai confirmat data, adaug-o în Rivse și alege când să primești reamintiri.</p>
       <a class="button" href="/register">Creează un cont gratuit</a>
     </section>
-    <nav class="guide-related" aria-label="Ghiduri conexe"><a href="/ghiduri/verificare-rca/">Verificare RCA</a> · <a href="/ghiduri/verificare-rovinieta/">Verificare rovinietă</a> · <a href="/ghiduri/remindere-rca-itp-rovinieta/">Remindere pentru actele auto</a></nav>
+    <nav class="guide-related" aria-label="Ghiduri conexe"><a href="/ghiduri/verificare-rca/" target="_blank" rel="noopener noreferrer">Verificare RCA</a> · <a href="/ghiduri/verificare-rovinieta/" target="_blank" rel="noopener noreferrer">Verificare rovinietă</a> · <a href="/ghiduri/remindere-rca-itp-rovinieta/" target="_blank" rel="noopener noreferrer">Remindere pentru actele auto</a></nav>
   </main>
   <footer class="rivse-footer">
     <div class="rivse-footer-main">

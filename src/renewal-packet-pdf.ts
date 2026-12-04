@@ -12,7 +12,7 @@ export async function createPacketPdf(input:PacketPdfInput,fontBytes:Uint8Array)
  const clean=(value:string)=>value.normalize('NFC').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/\t/g,' ');
  function lines(text:string,size:number){const output:string[]=[],max=width-margin*2;for(const paragraph of clean(text).split('\n')){let line='';for(const word of paragraph.split(/\s+/)){const next=line?line+' '+word:word;if(font.widthOfTextAtSize(next,size)<=max){line=next;continue}if(line)output.push(line);line='';for(const char of word){if(font.widthOfTextAtSize(line+char,size)>max){output.push(line);line=char}else line+=char}}output.push(line)}return output}
  function text(value:string,size=10,color=ink,gap=6){for(const line of lines(value,size)){if(y<size+margin)newPage();page.drawText(line,{x:margin,y:y-size,font,size,color});y-=size*1.5}y-=gap}
- text(tr("DUEVO / DOSAR DE PREGĂTIRE"),10,accent,18);text(input.title,22,ink,8);text(input.subject,12,muted,4);text(tr("Generat la ")+new Date().toLocaleDateString(locale()),9,muted,20);
+ text(tr("RIVSE / DOSAR DE PREGĂTIRE"),10,accent,18);text(input.title,22,ink,8);text(input.subject,12,muted,4);text(tr("Generat la ")+new Date().toLocaleDateString(locale()),9,muted,20);
  text(tr("INFORMAȚII SELECTATE"),11,accent,10);
  for(const field of input.fields)text(field.label+': '+(field.value.trim()||tr("Necompletat")),11,ink,7);
  y-=10;text(tr("DOCUMENTE PREGĂTITE"),11,accent,10);

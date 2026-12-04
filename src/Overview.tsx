@@ -1,5 +1,5 @@
 import OverviewSkeleton from './OverviewSkeleton';
-import {tr,locale} from './i18n.ts';
+import {getLanguage,tr,locale} from './i18n.ts';
 import MonthlyPlan from './MonthlyPlan';
 import ExpiryCalendar from './ExpiryCalendar';
 import CalendarExportCard from './CalendarExportCard';
@@ -15,6 +15,7 @@ function Timing({days,other=false}:{days:number;other?:boolean}){
 return <span className={'ov-timing '+(days<0?'overdue':days<=7?'near':'')}>{days<0?tr(other?'Termen depășit cu {0} {1}':'Expirat de {0} {1}',Math.abs(days),Math.abs(days)===1?tr('zi'):tr('zile')):days===0?(other?tr("Astăzi"):tr("Expiră astăzi")):days===1?tr("Mai ai o zi"):tr("Mai ai {0} zile",days)}</span>;
 }
 export default function Overview({docs,loading,failed,open,onChanged,profileId}:{docs:Doc[];loading:boolean;failed:boolean;open:(path:string)=>void;onChanged:(doc:Doc)=>void;profileId:string}){
+ const english=getLanguage()==='en';
  const [push,setPush]=useState<'checking'|'active'|'pending'|'off'|'blocked'|'unsupported'|'error'>('checking');
  useEffect(()=>{let mounted=true;
  if(!pushSupported()){setPush('unsupported');return;}
@@ -42,9 +43,9 @@ export default function Overview({docs,loading,failed,open,onChanged,profileId}:
  error:[tr("Verifică setările de notificare"),tr("Nu am putut confirma starea acestui dispozitiv.")]
  }[push];
  return <div className="ep-screen ep-overview">
- <header className="ov-heading"><div><p className="ov-eyebrow">{tr("PRIVIRE DE ANSAMBLU")}</p><h1 tabIndex={-1}>{tr("Mai puține griji.")}<br/><span>{tr("Totul la timp.")}</span></h1><p>{tr("Ce ai de rezolvat și ce urmează, într-o privire.")}</p></div><span className="ov-date"><CalendarDays size={17}/>{new Date().toLocaleDateString(locale(),{day:'numeric',month:'long'})}</span></header>
+ <header className="ov-heading"><div>{english?<><h1 tabIndex={-1}>Dashboard</h1><p>See what’s due soon and what needs your attention.</p></>:<><p className="ov-eyebrow">{tr("PRIVIRE DE ANSAMBLU")}</p><h1 tabIndex={-1}>{tr("Mai puține griji.")}<br/><span>{tr("Totul la timp.")}</span></h1><p>{tr("Ce ai de rezolvat și ce urmează, într-o privire.")}</p></>}</div><span className="ov-date"><CalendarDays size={17}/>{new Date().toLocaleDateString(locale(),{day:'numeric',month:'long'})}</span></header>
 
- {loading?<OverviewSkeleton/>:failed?<div className="ep-card ov-empty"><AlertTriangle size={30}/><h2>{tr("Rezumatul nu este disponibil")}</h2><p>{tr("Încearcă din nou folosind butonul de mai sus.")}</p></div>:!docs.length?<section className="ep-card ov-first"><span className="ov-symbol"><FilePlus2 size={26}/></span><div><p className="ov-eyebrow">{tr("UN ÎNCEPUT SIMPLU")}</p><h2>{tr("Primul act. O grijă în minus.")}</h2><p>{tr("Adaugă un RCA, un buletin sau orice act cu termen. Aici vei vedea ce urmează și când trebuie să acționezi.")}</p><button className="ep-primary" onClick={()=>open('/documents/new')}><FilePlus2 size={17}/>{tr("Adaugă primul act")}</button></div></section>:<>
+ {loading?<OverviewSkeleton/>:failed?<div className="ep-card ov-empty"><AlertTriangle size={30}/><h2>{tr("Rezumatul nu este disponibil")}</h2><p>{tr("Încearcă din nou folosind butonul de mai sus.")}</p></div>:!docs.length?<section className="ep-card ov-first"><span className="ov-symbol"><FilePlus2 size={26}/></span><div>{!english&&<p className="ov-eyebrow">{tr("UN ÎNCEPUT SIMPLU")}</p>}<h2>{english?"No document deadlines yet":tr("Primul act. O grijă în minus.")}</h2><p>{english?"Add a document or a custom deadline to see its date here.":tr("Adaugă un RCA, un buletin sau orice act cu termen. Aici vei vedea ce urmează și când trebuie să acționezi.")}</p><button className="ep-primary" onClick={()=>open(english?'/documents/new?category=Personal':'/documents/new')}><FilePlus2 size={17}/>{tr(english?"Adaugă document":"Adaugă primul act")}</button></div></section>:<>
  <section className={'ep-card ov-outlook '+(attention.length?'needs-attention':'all-clear')} aria-labelledby="outlook-title"><span className="ov-symbol">{attention.length?<AlertTriangle size={27}/>:<ShieldCheck size={27}/>}</span><div className="ov-outlook-copy"><p className="ov-eyebrow">{attention.length?tr("ÎNCEPE DE AICI"):tr("UN MOMENT DE LINIȘTE")}</p><h2 id="outlook-title">{attention.length?tr("Ai câteva lucruri de rezolvat."):tr("Ești la zi.")}</h2><p>{overdue.length?tr("{0} {1} nevoie de atenția ta.",overdue.length,overdue.length===1?tr("termen depășit are"):tr("termene depășite au")):attention.length?tr("{0} {1} în următoarele 7 zile.",attention.length,attention.length===1?tr("termen"):tr("termene")):tr("Niciun act expirat și niciun termen în următoarele 7 zile.")}</p></div><button className="ep-secondary" onClick={()=>open(urgent?'/documents/'+urgent.id:'/documents')}>{attention.length?tr("Vezi ce ai de rezolvat"):tr("Deschide portofelul")}<ChevronRight size={16}/></button></section>
  <section className="ov-summary" aria-label={tr("Rezumat termene")}><div><span><AlertTriangle size={17}/>{tr("Expirate")}</span><strong>{overdue.length}</strong></div><div><span><Clock size={17}/>{tr("În 30 de zile")}</span><strong>{upcoming.length}</strong></div><div><span><CheckCircle2 size={17}/>{tr("Fără urgențe")}</span><strong>{docs.filter(d=>daysUntil(d.expires)>30).length}</strong></div></section>
  <div className="ov-columns"><section className="ov-attention" aria-labelledby="attention-title"><div className="ov-section-title"><div><p className="ov-eyebrow">{tr("LISTA TA SCURTĂ")}</p><h2 id="attention-title">{tr("Necesită atenție")}</h2></div>{attention.length>0&&<span className="ov-count">{attention.length}</span>}</div>
@@ -56,7 +57,7 @@ export default function Overview({docs,loading,failed,open,onChanged,profileId}:
  </>}
  {profileId&&<Subscriptions key={profileId} profileId={profileId} summary onOpen={()=>open('/documents?category=Subscriptions')}/>}
  <section className="ep-card ov-notifications" aria-labelledby="notifications-title"><span className={'ov-symbol '+(push==='active'?'connected':'')}><Smartphone size={25}/></span><div><p className="ov-eyebrow">{tr("PLASA TA DE SIGURANȚĂ")}</p><h2 id="notifications-title">{tr(pushCopy[0])}</h2><p role="status">{tr(pushCopy[1])}</p></div><button className="ep-secondary" onClick={()=>open('/reminders')}><Bell size={16}/>{push==='active'?tr("Vezi setările"):tr("Setează reamintirile")}</button></section>
- <CalendarExportCard docs={docs} loading={loading||failed}/>
+ {(!english||docs.length>0)&&<CalendarExportCard docs={docs} loading={loading||failed}/>}
  <p className="ov-footnote"><ShieldCheck size={14}/>{tr("Un rezumat pentru tine. Toate documentele rămân în „Actele mele”.")}</p>
  </div>;
 }

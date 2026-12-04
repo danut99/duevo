@@ -1,7 +1,29 @@
 import {tr} from './i18n.ts';
 import {useState} from 'react';
 import {ArrowLeft,ArrowRight,BellRing,Car,CheckCircle2,CreditCard,Globe,IdCard,ShieldCheck,Sparkles} from 'lucide-react';
-const steps=[{summary:'Adaugi actul, data și o copie, dacă vrei.',label:'Adaugi actul',title:'Actele tale,',accent:'la locul lor.',text:'Salvezi datele actului și poți atașa o fotografie sau un PDF. Actele auto stau lângă mașina lor, iar cele personale în profilul potrivit.'},{summary:'Vezi datele și ce necesită atenție.',label:'Vezi ce urmează',title:'Date exacte.',accent:'Fără căutări.',text:'În dashboard vezi ce a expirat și următorul termen. Lista pe luni îți arată toate datele, cu filtre pentru actele expirate și cele care expiră curând.'},{summary:'Email și notificări la orele alese.',label:'Setezi alertele',title:'Un memento,',accent:'înainte de termen.',text:'Alegi când să primești emailuri și activezi notificările pe dispozitiv. Poți trimite un test, iar după reînnoire salvezi noua dată de expirare.'}];
+const steps = [
+ {
+  label: 'Adaugi polița',
+  summary: 'Salvezi data din poliță',
+  title: 'Când expiră RCA-ul?',
+  accent: 'Salvează data din poliță.',
+  text: 'Urmează să pleci la drum în weekend și vrei să știi dacă RCA-ul mai e valabil. Adaugă data expirării la mașina ta ca s-o găsești ușor data viitoare.',
+ },
+ {
+  label: 'Verifici termenul',
+  summary: 'Vezi câte zile mai ai',
+  title: 'RCA-ul expiră în 9 zile.',
+  accent: 'Ai timp să compari ofertele.',
+  text: 'Deschizi Rivse și vezi câte zile mai ai până expiră polița. Poți verifica dacă acoperă tot weekendul și îți poți face timp să o reînnoiești înainte de plecare.',
+ },
+ {
+  label: 'Primești alerta',
+  summary: 'Reînnoiești la timp',
+  title: 'Te pregătești de plecare.',
+  accent: 'Rivse îți amintește de poliță.',
+  text: 'Cu o săptămână înainte de expirare, primești alerta pe care ai ales-o. După ce cumperi polița nouă, actualizezi data în Rivse pentru următoarea reamintire.',
+ },
+];
 const internationalSteps = [
  {
   Icon: CreditCard,
@@ -43,7 +65,7 @@ export default function IntroWalkthrough({signedIn, international = false}:{sign
     <h2 id="walkthrough-heading">{tr("Cum funcționează")}</h2>
     {!international && <span>{tr("3 PAȘI SIMPLI")}</span>}
    </div>
-   <p className="ep-walk-lead">{international ? 'Track a payment or set an expiry reminder.' : tr("De la primul act salvat la reamintirea potrivită.")}</p>
+   <p className="ep-walk-lead">{international ? 'Track a payment or set an expiry reminder.' : 'Un exemplu de la salvarea poliței RCA până la reînnoire.'}</p>
   </div>
   <div className="ep-walk-tabs" role="group" aria-label={international ? 'Choose an example' : tr("Pașii demonstrației")}>
    {visibleSteps.map((item,i)=>{

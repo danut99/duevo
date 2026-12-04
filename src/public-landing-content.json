@@ -1,8 +1,8 @@
 {
   "root": {
-    "title": "Rivse | Document and Subscription Tracker",
+    "title": "Rivse | Document Reminders and Subscription Tracker",
     "heading": "Rivse",
-    "description": "Choose Romanian or English to track document expiry dates and upcoming subscription payments.",
+    "description": "Rivse is a web app that reminds you when documents expire and helps you track subscription renewals and upcoming payments.",
     "keywords": [
       "Rivse",
       "document expiry tracker",
@@ -95,12 +95,12 @@
     }
   },
   "ro": {
-    "title": "Alerte expirare RCA, ITP, rovinietă și acte | Rivse",
+    "title": "Aplicație pentru alerte RCA, ITP și rovinietă | Rivse",
     "heading": [
-      "Alerte pentru expirarea actelor",
-      "Auto și personale"
+      "Ține actele la zi.",
+      "Evită amenzile."
     ],
-    "description": "Urmărește când expiră RCA-ul, ITP-ul, rovinieta, buletinul sau pașaportul. Alege când vrei să primești reamintiri prin email sau pe telefon.",
+    "description": "Rivse este o aplicație care îți amintește când expiră RCA-ul, ITP-ul, rovinieta și actele personale. Vezi și când urmează plata abonamentelor.",
     "keywords": [
       "alerte expirare RCA ITP rovinietă",
       "remindere expirare acte",
@@ -126,14 +126,14 @@
       "rovinieta": {
         "path": "/ro/ghiduri/verificare-rovinieta/",
         "title": "Verificare rovinietă online",
-        "description": "Verifică valabilitatea vignetei pentru România pe portalul CNAIR."
+        "description": "Deschide formularul TollRo, află ce date din talon îți trebuie și pune expirarea în calendar."
       }
     },
     "guides": [
       {
         "path": "/ro/ghiduri/remindere-rca-itp-rovinieta/",
-        "title": "Remindere pentru RCA, ITP și rovinietă",
-        "description": "Vezi unde găsești datele de expirare și când să setezi alertele."
+        "title": "Aplicație pentru remindere RCA, ITP și rovinietă",
+        "description": "Salvează datele de expirare pentru fiecare mașină și setează alerte înainte de reînnoire."
       },
       {
         "path": "/ro/ghiduri/reinnoire-buletin/",
@@ -169,7 +169,7 @@
       "Document expiry reminders",
       "Know what’s due next"
     ],
-    "description": "Set reminders for passports, ID cards, vehicle inspections and insurance. Track upcoming subscription payments and see your estimated monthly cost.",
+    "description": "Set document expiration reminders for passports, ID cards, vehicle inspections and insurance with Rivse. Track subscription renewals and monthly costs.",
     "keywords": [
       "document expiry reminder app",
       "passport expiry reminder",
@@ -185,11 +185,16 @@
       {
         "path": "/en/guides/",
         "title": "Document renewal checklist",
-        "description": "Check what expires, set a reminder and confirm the requirements with the issuer."
+        "description": "Work out when to start a renewal and what to prepare for your appointment."
+      },
+      {
+        "path": "/en/guides/passport-expiry-reminder/",
+        "title": "Passport renewal reminder",
+        "description": "Check the expiry date and set a reminder early enough to renew before you travel."
       },
       {
         "path": "/en/guides/subscription-tracker/",
-        "title": "Track subscriptions and cancel free trials",
+        "title": "Subscription tracker app and free trial reminders",
         "description": "Check renewal dates, estimate monthly costs and find the right steps to cancel."
       }
     ]

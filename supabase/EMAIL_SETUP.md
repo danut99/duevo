@@ -1,6 +1,6 @@
-# Alerte prin Gmail pentru Duevo
+# Alerte prin Gmail pentru Rivse
 
-## Template-uri HTML Duevo
+## Template-uri HTML Rivse
 
 Emailurile de test și alertele includ o versiune HTML cu stiluri inline, plus o alternativă text simplu. Pentru activare, republică funcția `email`; secretele și programarea rămân valabile:
 
@@ -10,7 +10,7 @@ npx.cmd supabase functions deploy email --remote=gibbjvdwugvoldcpttfd
 
 Pentru resetarea parolei, în **Authentication → Email Templates → Reset Password** (în unele versiuni: **Authentication → Email → Templates**):
 
-- Subject: `{{ if eq .Data.duevo_language "en" }}Reset your Duevo password{{ else }}Resetează parola contului tău Duevo{{ end }}`
+- Subject: `{{ if eq .Data.duevo_language "en" }}Reset your Rivse password{{ else }}Resetează parola contului tău Rivse{{ end }}`
 - Body: copiază integral `supabase/templates/reset-password.html` și salvează.
 - Păstrează exact variabila `{{ .ConfirmationURL }}` din buton. Supabase o înlocuiește cu linkul securizat de recuperare; nu folosi o adresă statică.
 
@@ -66,7 +66,7 @@ Apoi rulează în SQL Editor conținutul `supabase/schedule-email.sql`. Creează
 
 ## 5. Publică frontendul și verifică
 
-Publică noul build `dist/` pe Cloudflare Pages, prin fluxul existent al proiectului. Intră pe https://duevo.pages.dev/reminders cu Google, deschide **Email**, activează emailurile, alege ora și apasă **Trimite email de test**. Verifică Inbox și Spam. Acceptarea SMTP nu garantează livrarea în Inbox.
+Publică noul build `dist/` pe Cloudflare Pages, prin fluxul existent al proiectului. Intră pe https://rivse.com/reminders cu Google, deschide **Email**, activează emailurile, alege ora și apasă **Trimite email de test**. Verifică Inbox și Spam. Acceptarea SMTP nu garantează livrarea în Inbox.
 
 După următoarea execuție cron, secțiunea Email trebuie să arate că programarea funcționează. Pentru un test programat, creează un act cu o alertă scadentă astăzi și o oră deja trecută; verifică după următoarea execuție. Șterge actul de test după verificare.
 
@@ -89,11 +89,11 @@ Niciun test local nu trimite mesaje reale. Testarea SMTP reală se face numai du
 - Actele reînnoite sau șterse și termenele finalizate nu mai generează alertele vechi. Emailurile deja acceptate de Gmail nu se retrag.
 - Coada folosește blocare, token de rezervare și maximum cinci încercări. O cădere după acceptarea SMTP și înaintea înregistrării rezultatului poate produce un duplicat; Message-ID este stabil între încercări, fără garanție de deduplicare Gmail.
 - Se procesează maximum cinci emailuri la fiecare 15 minute. Un volum mai mare poate întârzia sau expira alertele; Gmail personal are și limita proprie de aproximativ 500 de mesaje într-un interval de 24 de ore, comună cu alte trimiteri ale contului.
-- Emailurile de autentificare/resetare folosesc separat **Authentication → SMTP Settings**; funcția de alerte nu modifică acea configurație.
+- Emailurile de autentificare și resetare folosesc **Authentication → SMTP Settings**. Setează numele expeditorului la `Rivse` și verifică adresa `hello.rivse@gmail.com`.
 
 Surse: https://supabase.com/docs/guides/functions/limits și https://developers.google.com/workspace/gmail/imap/imap-smtp
 
-## Digest zilnic Duevo Business
+## Digest zilnic Rivse Business
 
 După migrarea `202612020001_business_workspace.sql`, redeployează funcția `email`. Același job cron (`duevo-email-reminders`) trimite și digestul Business; nu este nevoie de un job nou.
 

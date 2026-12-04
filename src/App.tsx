@@ -11,7 +11,6 @@ import {isCreatorAccount} from './creator-access';
 import type {Session} from '@supabase/supabase-js';
 import {ShieldCheck,LoaderCircle,Palette} from 'lucide-react';
 import {supabase,getAuthSettings} from './supabase';
-import Dashboard from './Dashboard';
 import Landing from './PocketWelcome';
 import {isEnglishGuide,isRomanianGuide,landingLanguage,publicContentPage,publicPageLanguage} from './public-language';
 import publicContent from './public-landing-content.json';
@@ -19,6 +18,7 @@ import useSeo from './useSeo';
 import {disablePush,restorePush,suspendPush} from './push';
 import './auth.css';
 const Creator=lazy(()=>import('./Creator'));
+const Dashboard=lazy(()=>import('./Dashboard'));
 const BusinessApp=lazy(()=>import('./BusinessApp'));
 const BusinessLanding=lazy(()=>import('./BusinessLanding'));
 const accountSeo = {
@@ -148,7 +148,7 @@ export default function App(){
   if(publicPage==='contact')return <Contact signedIn={!!session}/>;
   if(isLanding)return <Landing signedIn={!!session} onGoogleSignIn={()=>void googleSignIn()} googleBusy={busy==='google'} authError={error}/>;
   if(publicPage==='business')return <Suspense fallback={<AppPreloader theme={authTheme}/>}><BusinessLanding signedIn={!!session} onGoogleSignIn={()=>void googleSignIn()} googleBusy={busy==='google'} authError={error}/></Suspense>;
-  if(ready&&session&&isAuth){window.location.replace(safeNext(new URLSearchParams(location.search).get('next'))||'/documents');return null;}
+  if(ready&&session&&isAuth){window.location.replace(safeNext(new URLSearchParams(location.search).get('next'))||(signup&&getLanguage()==='en'?'/overview':'/documents'));return null;}
   if(ready&&!session&&!isAuth){window.location.replace('/login?next='+encodeURIComponent(window.location.pathname+window.location.search));return null;}
 
   if(session&&location.pathname.startsWith('/business/app'))return <Suspense fallback={<AppPreloader theme={authTheme}/>}><BusinessApp key={session.user.id} userId={session.user.id}/></Suspense>;
@@ -157,12 +157,15 @@ export default function App(){
     if(!canCreate)return <div className="pocket-app ep-auth" data-theme={authTheme}><section className="auth-card"><h1>{tr('Pagina Creator nu este disponibilă pentru acest cont.')}</h1><a className="text-button" href="/documents">{tr('Înapoi la actele mele')}</a></section></div>;
     return <Suspense fallback={<AppPreloader theme={authTheme}/>}><Creator key={session.user.id} userId={session.user.id}/></Suspense>;
   }
-  if(session)return <Dashboard
-    canCreate={canCreate}
-    avatarUrl={session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture}
-    displayName={session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'there'}
-    onSignOut={()=>{void (async()=>{try{await suspendPush()}catch{await disablePush()}await supabase?.auth.signOut();window.location.assign('/')})()}}
-  />;
+  if(session)return <Suspense fallback={<AppPreloader theme={authTheme}/>}>
+    <Dashboard
+      key={session.user.id}
+      canCreate={canCreate}
+      avatarUrl={session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture}
+      displayName={session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'there'}
+      onSignOut={()=>{void (async()=>{try{await suspendPush()}catch{await disablePush()}await supabase?.auth.signOut();window.location.assign('/')})()}}
+    />
+  </Suspense>;
 
   return <div className="pocket-app ep-auth" data-theme={authTheme}><div className="auth-shell"><section className="auth-card auth-entry"><div className="du-auth-language"><LanguageButton/></div>
     <button className="ep-icon-button ep-theme-button ep-auth-theme" aria-label={tr("Schimbă tema")} title={tr("Schimbă tema")} onClick={()=>{const next=authTheme==='obsidian'?'carbon':'obsidian';setAuthTheme(next);try{localStorage.setItem('expiry-pocket-theme',next)}catch{}}}><Palette size={17}/></button>

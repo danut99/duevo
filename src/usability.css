@@ -50,6 +50,7 @@ body:has(.ep-document-overlay) #root .pocket-app *{animation-play-state:paused!i
 .pocket-app[data-theme=carbon] .ep-hero-google-button{background:#fff;color:#181818;border:2px solid #181818;box-shadow:3px 3px 0 #181818}
 .ep-list-add-heading{flex-wrap:wrap;gap:10px}
 .ep-list-add-heading h2{margin-right:auto}
+.pocket-app .ep-empty-add{min-height:44px}
 .pocket-app.ep-workspace .ep-list-add-heading .ep-local-add{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 13px;font-size:12px;white-space:nowrap}
 .ep-vehicle-group>summary>span{flex:1;min-width:0}
 .ep-vehicle-group>summary>svg{flex:none}

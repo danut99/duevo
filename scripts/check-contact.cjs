@@ -8,6 +8,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const base=process.env.TEST_APP_URL||'http://127.0.0.1:5181';
  await page.goto(base+'/contact');await page.locator('#contact-title').waitFor();
  assert.equal(await page.locator('.du-contact-email').getAttribute('href'),'mailto:hello.rivse@gmail.com');
+ assert.equal(await page.locator('.du-contact-handle').textContent(),'Rivse');
  assert.equal(await page.locator('a[target="_blank"]').getAttribute('href'),'https://www.tiktok.com/@duevo8');
  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
  await page.locator('.du-contact-actions button').click();
@@ -18,6 +19,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.screenshot({path:`outputs/contact/${theme}-${width}.png`,fullPage:true});
  }}
- await page.goto(base+'/');await page.locator('.du-welcome-footer a').click();await page.waitForURL('**/contact');
+ await page.goto(base+'/');await page.getByRole('contentinfo').getByRole('link',{name:'Contact',exact:true}).click();await page.waitForURL(/\/contact\/?$/);
  assert.deepEqual(errors,[]);console.log('PASS: public contact route, footer navigation, email/TikTok links, clipboard and responsive layout in both themes.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

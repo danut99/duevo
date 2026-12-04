@@ -1,4 +1,4 @@
-# Duevo
+# Rivse
 
 React + TypeScript + Vite, with Supabase Auth, Postgres, and private Storage.
 Installable on supported mobile browsers; no separate native app is required.
@@ -9,6 +9,7 @@ Installable on supported mobile browsers; no separate native app is required.
 - `/ro/ghiduri/` contains the Romanian guides. Edit the HTML sources in `public/ghiduri/`. `/en/guides/` offers general guidance in English. The shared routes in `scripts/public-routes.mjs` are used by Vite and the production build.
 - Privacy, terms, contact and the Business landing are available under `/ro/` and `/en/` with the same page name. The original URLs, including the privacy URL used by Google OAuth, use the saved browser language or English by default. Legacy Romanian guide links still redirect to their original content.
 - `npm run build` generates the public pages, sitemap and `dist/_redirects` (301 rules from the old guide URLs). On hosts that ignore `_redirects`, configure equivalent server redirects for HTTP 301. The old HTML paths also contain a fallback link and refresh.
+- In the production Cloudflare account, use [Bulk Redirects](https://developers.cloudflare.com/pages/how-to/www-redirect/) to point `www.rivse.com` and the public Pages hostname `duevo.pages.dev` to `https://rivse.com` with HTTP 301. Enable subpath matching and preserve path suffixes and query strings. The build already emits canonicals on `rivse.com` and serves the same Rivse icon at the declared PNG URL and at `/favicon.ico`.
 - `/app`, `/documents` and the authentication routes use the same React app and account. Entering a localized landing saves its language for the app. Guide country is a separate preference. The English landing's guidance request opens a prefilled email.
 
 ## Monthly plan and language preferences
@@ -19,7 +20,7 @@ On the first visit to `/`, Rivse offers Romanian and English in a dismissible di
 
 Romanian official links and procedure packs appear only when the app is using Romanian guidance, regardless of UI language. Other countries receive a general preparation checklist and retain document storage, deadlines and alerts; no Romanian institutional links or country-specific requirements are presented as applicable abroad. Country-specific guides for other jurisdictions are not implemented.
 
-Email and push alerts and tests use the account's `duevo_language` metadata, defaulting to Romanian for existing accounts. Deploy the updated `email` and `push` functions to enable English delivery. Copy the updated `supabase/templates/reset-password.html` into Supabase Auth's Reset Password body to enable both languages; it chooses the language from account metadata and keeps the secure confirmation URL. Suggested subject: `{{ if eq .Data.duevo_language "en" }}Reset your Duevo password{{ else }}Resetează parola contului tău Duevo{{ end }}`. No new database migration is required for these language and monthly-plan changes.
+Email and push alerts and tests use the account's `duevo_language` metadata, defaulting to Romanian for existing accounts. Deploy the updated `email` and `push` functions to enable English delivery. Copy the updated `supabase/templates/reset-password.html` into Supabase Auth's Reset Password body to enable both languages; it chooses the language from account metadata and keeps the secure confirmation URL. Suggested subject: `{{ if eq .Data.duevo_language "en" }}Reset your Rivse password{{ else }}Resetează parola contului tău Rivse{{ end }}`. No new database migration is required for these language and monthly-plan changes.
 
 Validation: `npm run test:monthly-language`, and with Vite running at port 5192, `npm run test:monthly-language:browser`. Browser checks use isolated API fixtures and do not send emails or change hosted records.
 
@@ -75,7 +76,7 @@ Browser workflow fixtures can be run with `npm run test:browser` against a local
 
 ## Build
 
-Email expiry reminders using Gmail are implemented with account opt-in, a confirmed-account recipient, a leased delivery queue, retries and a separate cron job. Deployment and secret configuration are documented in [supabase/EMAIL_SETUP.md](supabase/EMAIL_SETUP.md). Run `node scripts/check-email.mjs` for the isolated database checks. These email changes have not been deployed by this checkout.
+Email expiry reminders using Gmail are implemented with account opt-in, a confirmed-account recipient, a leased delivery queue, retries and a separate cron job. Deployment and secret configuration are documented in [supabase/EMAIL_SETUP.md](supabase/EMAIL_SETUP.md). Run `node scripts/check-email.mjs` for the isolated database checks.
 
 ```sh
 npm run build
@@ -153,18 +154,18 @@ Push subscriptions and reminder defaults remain device/account preferences. All 
 npx supabase functions deploy push --remote=gibbjvdwugvoldcpttfd --use-api --no-verify-jwt --yes
 ```
 
-The current CLI session returned 403 for this deployment; the existing sender was not replaced. Do not claim named profile push messages until deployment succeeds. Names are intentionally included by this feature and may appear on the lock screen; document titles and reference numbers remain omitted.
+Profile names can appear on the lock screen. Push messages omit document titles and reference numbers.
 
 `node scripts/check-wallet-profiles.mjs` checks the actual migration with an isolated PostgreSQL-compatible database, including backfill, RLS, composite ownership FK, immutable document membership, default provisioning and repeat application. `node scripts/check-profile-ui.cjs` checks the browser flow with isolated API fixtures against port 5174, without creating live accounts or records.
 
-## Duevo Business
+## Rivse Business
 
 `/business` is the public Business landing page (same sections and animations as the main landing); `/business/app` is the workspace for insurance brokers, garages and inspection centres. It requires `supabase/migrations/202611300001_business.sql` and then `supabase/migrations/202612020001_business_workspace.sql`, which is additive and repeatable: legacy rows are moved into clients and vehicles before the old `client_name`, `phone` and `plate` columns are dropped.
 
 - Dashboard: overdue, 7 and 30 days, value of upcoming due dates, renewal rate (90 days), status pipeline, breakdown by type, 12-week plan and recent activity.
 - Due dates (RCA, ITP, CASCO, rovinietă, revizie, other) with filters, search, status (to contact, contacted, confirmed, lost), renewal with history and stale-write protection.
 - Clients and vehicles, with composite ownership keys: a vehicle always belongs to the record's client, and moving a vehicle moves its records.
-- Ready-made messages from an editable template, opened in WhatsApp, SMS, phone or email. Duevo never messages clients automatically.
+- Ready-made messages from an editable template, opened in WhatsApp, SMS, phone or email. Rivse never messages clients automatically.
 - CSV import (semicolon or comma, Excel dates, preview and validation) and CSV/.ics export. CSV cells are protected against spreadsheet formula injection.
 - Daily owner digest by email, at the chosen hour and lead days, sent through the existing `email` function and cron job. Deploy the updated function to enable it: `npx supabase functions deploy email --use-api --no-verify-jwt`.
 

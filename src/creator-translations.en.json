@@ -1,16 +1,12 @@
 {
  "Clipuri pentru Rivse. Alege clipul, copiază textul și partajează.": "Rivse videos. Choose a video, copy the caption and share.",
  "Colecții de clipuri": "Video collections",
- "Plan de 7 zile": "7-day plan",
- "Cu haz": "With humor",
- "Clip amuzant {0}": "Funny video {0}",
  "PDF-ul nu vorbește": "The PDF cannot talk",
  "Memoria mea, campioană": "My champion memory",
  "Creierul e în concediu": "My brain is on vacation",
  "7 zile de conținut pentru Rivse. Alege clipul, copiază textul și partajează.": "7 days of Rivse content. Choose a video, copy the caption and share.",
  "postate": "posted",
  "Planul de postări": "Posting plan",
- "Ziua {0}": "Day {0}",
  "Postat": "Posted",
  "Previzualizare clip": "Video preview",
  "Descarcă clipul": "Download video",
@@ -38,5 +34,6 @@
  "Organizează Auto și Personal": "Organize vehicle and personal documents",
  "Păstrează copii și caută": "Save and find document copies",
  "Vezi ce urmează": "See what's next",
- "Demonstrație rapidă": "Quick walkthrough"
+ "Demonstrație rapidă": "Quick walkthrough",
+ "Limba clipurilor": "Video language"
 }

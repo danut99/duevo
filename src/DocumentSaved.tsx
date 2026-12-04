@@ -40,7 +40,7 @@ async function reminderSchedules() {
 
 type Status = {kind:'checking'|'off'|'unknown'|'none'} | {kind:'scheduled'; next: NonNullable<ReturnType<typeof nextReminder>>; uncertain:boolean};
 
-export default function DocumentSaved({doc,openSettings}:{doc:Doc;openSettings:()=>void}) {
+export default function DocumentSaved({doc,openSettings,firstItem=false}:{doc:Doc;openSettings:()=>void;firstItem?:boolean}) {
  const [status,setStatus] = useState<Status>({kind:'checking'});
  useEffect(()=>{
   let live = true;
@@ -70,7 +70,7 @@ export default function DocumentSaved({doc,openSettings}:{doc:Doc;openSettings:(
    <strong>{tr('„{0}” a fost salvat.',doc.name)}</strong>
    <p>{detail}</p>
   </div>
-  {(status.kind==='off'||status.kind==='unknown')&&
+  {(firstItem||status.kind==='off'||status.kind==='unknown')&&
    <button type="button" onClick={openSettings}>{tr('Setări de reamintiri')}</button>}
  </section>;
 }

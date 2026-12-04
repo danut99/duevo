@@ -8,13 +8,13 @@ const clips=[
  {label:'TOT EU, CINCI MINUTE MAI TÂRZIU',lines:['Unde am pus','cheile?'],accent:'Dar RCA-ul?',kind:'keys'},
  {label:'MEMORIA MEA',lines:['Parola de Wi-Fi','din 2014? ȘTIU.'],accent:'RCA? N-am idee.',kind:'brain'},
  {label:'LASĂ TELEFONUL SĂ ȚINĂ MINTE',lines:['Asigurare RCA'],accent:'expiră în 14 zile.',kind:'notification'},
- {label:'DUEVO',lines:['Tu cauți cheile.'],accent:'Noi îți amintim.',kind:'end'}]},
+ {label:'RIVSE',lines:['Tu cauți cheile.'],accent:'Noi îți amintim.',kind:'end'}]},
  {id:'rovinieta-a-expirat',title:'Rovinieta are alte planuri',scenes:[
  {label:'EU, ÎNAINTE DE DRUM',lines:['Cafea? DA.','Playlist? DA.'],accent:'Plecăm liniștiți.',kind:'car'},
  {label:'ROVINIETA, DIN FUNDAL',lines:['Drum bun!'],accent:'Eu am expirat ieri.',kind:'expired'},
  {label:'EU',lines:['Puteai să spui','și tu ceva...'],accent:'Rovinieta: sunt PDF.',kind:'pdf'},
- {label:'DATA VIITOARE, CU DUEVO',lines:['Rovinietă'],accent:'expiră în 7 zile.',kind:'notification'},
- {label:'DUEVO',lines:['Playlist pentru drum.'],accent:'Reamintiri de la noi.',kind:'end'}]}
+ {label:'DATA VIITOARE, CU RIVSE',lines:['Rovinietă'],accent:'expiră în 7 zile.',kind:'notification'},
+ {label:'RIVSE',lines:['Playlist pentru drum.'],accent:'Reamintiri de la noi.',kind:'end'}]}
 ];
 async function encode(frames,id){
  const output=`${dir}/${id}.mp4`;
@@ -39,13 +39,13 @@ async function encode(frames,id){
  else if(kind==='brain'){for(const [x,y,r] of [[-46,-39,38],[0,-65,42],[47,-38,37],[-44,16,39],[8,15,46],[53,12,31]]){c.fillStyle=orange;c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.strokeStyle='#572512';c.lineWidth=5;c.beginPath();c.moveTo(0,-79);c.lineTo(0,46);c.moveTo(-52,-19);c.lineTo(-20,0);c.moveTo(47,-20);c.lineTo(20,10);c.stroke()}
  else {box(-70,-82,140,140,34,orange);text(kind==='end'?'✓':':)',-40,12,76,'#fff')}
  c.restore()}
- function draw(t){c.fillStyle='#101012';c.fillRect(0,0,720,1280);const gradient=c.createRadialGradient(600,220,0,600,220,680);gradient.addColorStop(0,'#ff641f18');gradient.addColorStop(1,'#ff641f00');c.fillStyle=gradient;c.fillRect(0,0,720,1280);text('duevo.',54,90,40);text('ACTELE TALE. LA TIMP.',54,123,13,muted,600);
+ function draw(t){c.fillStyle='#101012';c.fillRect(0,0,720,1280);const gradient=c.createRadialGradient(600,220,0,600,220,680);gradient.addColorStop(0,'#ff641f18');gradient.addColorStop(1,'#ff641f00');c.fillStyle=gradient;c.fillRect(0,0,720,1280);text('Rivse.',54,90,40);text('ACTELE TALE. LA TIMP.',54,123,13,muted,600);
  const i=Math.min(4,Math.floor(t/3.2)),s=clip.scenes[i],local=t-i*3.2,alpha=Math.min(1,local/.22);c.save();c.globalAlpha=alpha;c.translate(0,14*(1-alpha));icon(s.kind,t);
  text(s.label,54,420,18,muted,700);
  s.lines.forEach((line,n)=>text(line,54,510+n*70,line.length>20?43:55));
  const y=s.lines.length===1?590:660;box(44,y-49,632,88,20,s.kind==='expired'?'#471f22':'#2c211c');text(s.accent,64,y+8,s.accent.length>24?34:s.accent.length>20?37:44,orange);
  if(s.kind==='notification'){text('Exemplu de notificare',54,y+91,20,muted,500);box(54,y+133,612,64,18,'#24242a');text('30 zile   ·   14 zile   ·   7 zile   ·   1 zi',77,y+175,24,ink,600)}
- if(s.kind==='end'){text('Actele expiră.',54,840,33,muted,600);text('Tu afli din timp.',54,891,37);box(54,960,612,77,23,orange);text('Descoperă Duevo',183,1010,31,'#fff')}
+ if(s.kind==='end'){text('Actele expiră.',54,840,33,muted,600);text('Tu afli din timp.',54,891,37);box(54,960,612,77,23,orange);text('Descoperă Rivse',183,1010,31,'#fff')}
  c.restore();box(54,1113,612,3,2,'#2b2b30');box(54,1113,612*t/16,3,2,orange);text('MAI PUȚINE GRIJI. ZI DE ZI.',54,1160,16,muted,600)}
  window.drawFrame=draw;const frames=[];for(let i=0;i<480;i++){draw(i/30);frames.push(canvas.toDataURL('image/jpeg',.94).split(',')[1])}return frames;
  },clip);

@@ -43,11 +43,13 @@ Deno.test('email authenticates callers, restricts recipients, rate limits tests 
   verified=false;assert.equal((await request({action:'test'},auth)).status,403);assert.equal(sent.length,0);
   verified=true;assert.equal((await request({action:'test',to:'attacker@example.test',text:'injected'},auth)).status,200);
   assert.equal(sent[0].to,'owner@example.test');assert(!String(sent[0].text).includes('injected'));
+  assert.deepEqual(sent[0].from,{name:'Rivse',address:'hello.rivse@gmail.com'});
   assert(String(sent[0].html).includes('A ajuns. Suntem conectați.'));
   assert(String(sent[0].text).includes('Emailul de test a ajuns.'));
   rateLimited=true;assert.equal((await request({action:'test'},auth)).status,429);rateLimited=false;
   assert.equal((await (await request({action:'dispatch'},cron)).json()).accepted,1);assert.equal(results.at(-1),200);
   assert(String(sent[1].html).includes('RCA'));assert(String(sent[1].html).includes('01.12.2026'));
+  assert.equal(sent[1].messageId,'<delivery@rivse.com>');
   stale=true;await request({action:'dispatch'},cron);assert.equal(results.at(-1),409);assert.equal(sent.length,2);
   stale=false;smtpFailure=true;await request({action:'dispatch'},cron);assert.equal(results.at(-1),503);
   smtpFailure=false;language='en';assert.equal((await request({action:'test'},auth)).status,200);assert(String(sent.at(-1)?.html).includes('lang="en"'));assert(String(sent.at(-1)?.subject).includes('Your test email'));
@@ -55,6 +57,7 @@ Deno.test('email authenticates callers, restricts recipients, rate limits tests 
   language='ro';digest='due';let count=sent.length;
   const result=await (await request({action:'dispatch'},cron)).json();assert.equal(result.digests.accepted,1);assert.equal(digestResults.at(-1),200);
   const mail=sent.at(-1)!;assert.equal(sent.length,count+2);assert.equal(mail.to,'owner@example.test');
+  assert.equal(mail.messageId,'<digest@rivse.com>');
   assert(String(mail.subject).includes('2 scadențe'));assert(String(mail.html).includes('Ion &lt;Pop&gt;'),'client names are escaped');
   assert(String(mail.html).includes('B 123 ABC'));assert(String(mail.html).includes('Schimb anvelope'));assert(String(mail.html).includes('1 scadență depășită'));
   digest='nothing';await request({action:'dispatch'},cron);assert.equal(digestResults.at(-1),409,'no item on a lead day cancels the digest');

@@ -32,7 +32,7 @@ export default function Contact({signedIn}:{signedIn:boolean}){
      {(copyError||copied)&&<p className="du-contact-copy-status" role="status">{copyError?tr('Poți selecta și copia adresa de mai sus.'):tr('Adresa de email a fost copiată.')}</p>}
     </section>
     <section className="du-contact-card du-contact-social" aria-labelledby="contact-tiktok">
-     <div className="du-contact-row"><span className="du-contact-icon"><Music2 size={21}/></span><div><h2 id="contact-tiktok">TikTok</h2><strong className="du-contact-handle">@duevo8</strong></div></div>
+     <div className="du-contact-row"><span className="du-contact-icon"><Music2 size={21}/></span><div><h2 id="contact-tiktok">TikTok</h2><strong className="du-contact-handle">Rivse</strong></div></div>
      <p className="du-contact-description">{tr('Noutăți și idei pentru actele tale, la timp.')}</p>
      <a className="ep-secondary" href="https://www.tiktok.com/@duevo8" target="_blank" rel="noopener noreferrer">{tr('Vezi profilul TikTok')}</a>
     </section>

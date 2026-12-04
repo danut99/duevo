@@ -11,12 +11,25 @@ if (site.protocol !== 'https:' || site.pathname !== '/' || site.search || site.h
 const origin = site.origin;
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const outputFile = path => join('dist', path.slice(1), 'index.html');
+const websiteId = origin + '/#website';
+const logoUrl = origin + '/rivse-icon-512.png';
 const organization = {
   '@type': 'Organization',
   '@id': origin + '/#organization',
   name: 'Rivse',
   url: origin + '/',
-  logo: origin + '/rivse-icon-512.png',
+  description: publicContent.root.description,
+  logo: { '@type': 'ImageObject', url: logoUrl, width: 512, height: 512 },
+};
+const application = {
+  '@type': 'WebApplication',
+  '@id': origin + '/#app',
+  name: organization.name,
+  url: origin + '/',
+  description: publicContent.root.description,
+  inLanguage: ['ro', 'en'],
+  applicationCategory: 'UtilitiesApplication',
+  publisher: { '@id': organization['@id'] },
 };
 
 async function writePage(path, html) {
@@ -62,7 +75,8 @@ function addMetadata(html, path, extra = '') {
   const keywords = html.match(/<meta name="keywords" content="([^"]*)"/i)?.[1];
   if (!title || !description || !keywords) throw new Error(`Missing title, description or keywords: ${path}`);
   const url = escape(origin + path);
-  const metadata = `<link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Rivse"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:url" content="${url}"><meta property="og:image" content="${escape(origin + '/rivse-icon-512.png')}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="${escape(organization.logo)}">`;
+  const image = escape(logoUrl);
+  const metadata = `<link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Rivse"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="Rivse"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="${image}">`;
   return html.replace('</head>', metadata + extra + '</head>');
 }
 
@@ -92,17 +106,20 @@ for (const [language, path] of Object.entries(landingPaths)) {
     `<li><a href="${escape(path)}">${escape(title)}</a><p>${escape(description)}</p></li>`).join('');
   const body = `<section><h2>${escape(guidesHeading)}</h2><ul>${guideItems}</ul><a href="${escape(guidesPath)}">${escape(guidesLabel)}</a></section>`;
   const content = { language, title, heading: heading.join(' · '), description, keywords, action };
-  const application = structuredData({
-    '@type': 'WebApplication', name: 'Rivse', url: origin + path, description, inLanguage: language,
-    applicationCategory: 'UtilitiesApplication', publisher: { '@id': organization['@id'] },
+  const page = structuredData({
+    '@type': 'WebPage', name: title, url: origin + path, description, inLanguage: language,
+    isPartOf: { '@id': websiteId }, mainEntity: { '@id': application['@id'] },
   });
-  await writePage(path, renderLanding(path, content, alternates + application, languageLinks, body));
+  await writePage(path, renderLanding(path, content, alternates + page + structuredData(application), languageLinks, body));
 }
 const website = structuredData({
-  '@type': 'WebSite', name: 'Rivse', url: origin + '/', publisher: { '@id': organization['@id'] },
+  '@type': 'WebSite', '@id': websiteId, name: organization.name, url: origin + '/',
+  inLanguage: application.inLanguage, description: publicContent.root.description,
+  publisher: { '@id': organization['@id'] }, mainEntity: { '@id': application['@id'] },
 });
 await writePage('/', renderLanding('/', { language: 'en', ...publicContent.root },
-  alternates + website + structuredData(organization), languageLinks, '<p><a href="/privacy/">Privacy policy</a></p>'));
+  alternates + website + structuredData(organization) + structuredData(application), languageLinks,
+  '<p><a href="/ro/ghiduri/verificare-rovinieta/" lang="ro">Verificare rovinietă la CNAIR</a></p><p><a href="/privacy/">Privacy policy</a></p>'));
 
 const publicAppPaths = [];
 for (const [page, content] of Object.entries(publicContent.appPages)) {
@@ -123,6 +140,7 @@ for (const [page, content] of Object.entries(publicContent.appPages)) {
 
 const guidePaths = [];
 const redirects = [];
+const guideUpdateDates = new Map();
 
 function guideMetadata(path, html, home, hub, hubTitle, language) {
   const heading = html.match(/<h1[^>]*>([^<]+)<\/h1>/i)?.[1];
@@ -137,10 +155,12 @@ function guideMetadata(path, html, home, hub, hubTitle, language) {
   const translations = Object.values(publicContent.guideTranslations).find(variants => Object.values(variants).includes(path));
   const url = origin + path;
   const description = descriptionOf(html);
+  const dateModified = html.match(/<time datetime="(\d{4}-\d{2}-\d{2})" data-reviewed>/)?.[1];
+  if (dateModified) guideUpdateDates.set(path, dateModified);
   const page = path === hub
     ? { '@type': 'CollectionPage', name: heading, description, url, inLanguage: language }
     : {
-      '@type': 'Article', headline: heading, description, url, inLanguage: language,
+      '@type': 'Article', headline: heading, description, url, inLanguage: language, dateModified,
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
       author: { '@type': 'Organization', name: organization.name, url: organization.url },
       publisher: { '@id': organization['@id'] },
@@ -158,8 +178,8 @@ for (const { oldPath, path, html } of guides) {
   let localized = compileHeader(localizeGuideHtml(html));
   if (path !== guideBase && !localized.includes('class="guide-related"')) {
     const related = guides.filter(guide => guide.path !== guideBase && guide.path !== path && guide.heading).slice(0, 4)
-      .map(guide => `<a href="${guide.path}">${escape(guide.heading)}</a>`).join(' · ');
-    localized = localized.replace('</main>', `<nav class="guide-related" aria-label="Alte ghiduri"><h2>Alte ghiduri utile</h2><p>${related} · <a href="${guideBase}">Toate ghidurile</a></p></nav></main>`);
+      .map(guide => `<a href="${guide.path}" target="_blank" rel="noopener noreferrer">${escape(guide.heading)}</a>`).join(' · ');
+    localized = localized.replace('</main>', `<nav class="guide-related" aria-label="Alte ghiduri"><h2>Alte ghiduri utile</h2><p>${related} · <a href="${guideBase}" target="_blank" rel="noopener noreferrer">Toate ghidurile</a></p></nav></main>`);
   }
   await writePage(path, addMetadata(localized, path, guideMetadata(path, html, '/ro/', guideBase, 'Ghiduri', 'ro')));
   // Keep a redirect page for static hosts without _redirects support.
@@ -201,7 +221,11 @@ for (const variants of Object.values(publicContent.guideTranslations)) {
   }
 }
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + paths.map(path => `  <url><loc>${escape(origin + path)}</loc></url>`).join('\n') + '\n</urlset>\n';
+  + paths.map(path => {
+    const updated = guideUpdateDates.get(path);
+    const lastmod = updated ? `<lastmod>${updated}</lastmod>` : '';
+    return `  <url><loc>${escape(origin + path)}</loc>${lastmod}</url>`;
+  }).join('\n') + '\n</urlset>\n';
 await writeFile('dist/sitemap.xml', sitemap, 'utf8');
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`, 'utf8');
 console.log(`SEO: ${paths.length} public pages, ${guidePaths.length} migrated guides for ${origin}`);

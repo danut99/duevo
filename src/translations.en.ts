@@ -2,6 +2,7 @@
 import creatorEnglish from './creator-translations.en.json';
 import businessEnglish from './business-translations.en.json';
 export const english:Record<string,string>={
+  "Valabil {0} {1}": "Valid for {0} {1}",
   "Ghidul nu este disponibil.": "This guide is unavailable.",
   "„{0}” a fost salvat.": "“{0}” saved.",
   "prin email și notificare push": "by email and push notification",
@@ -1157,7 +1158,7 @@ export const english:Record<string,string>={
   "Asociază actul unui profil înainte de pregătirea dosarului.": "Assign the document to a profile before preparing the pack.",
   "Pregătirea nu a putut fi salvată. Încearcă din nou.": "Could not save the preparation. Try again.",
   "Copii și informații selectate pentru pregătirea reînnoirii": "Selected copies and information for renewal preparation",
-  "DUEVO / DOSAR DE PREGĂTIRE": "DUEVO / PREPARATION PACK",
+  "RIVSE / DOSAR DE PREGĂTIRE": "RIVSE / PREPARATION PACK",
   "Generat la ": "Generated on ",
   "INFORMAȚII SELECTATE": "SELECTED INFORMATION",
   "DOCUMENTE PREGĂTITE": "PREPARED DOCUMENTS",

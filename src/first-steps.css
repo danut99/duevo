@@ -21,3 +21,90 @@
 .du-first-alerts [role=status],.du-first-alerts .ep-error{margin-top:14px}
 .pocket-app[data-theme=carbon] .du-first-icon{color:#a5370b}
 @media(max-width:650px){.pocket-app .du-first-steps{padding:20px}.pocket-app .du-first-steps h1{font-size:24px}.du-first-choices{grid-template-columns:1fr;gap:10px;margin-top:20px}.pocket-app .du-first-choices>button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;padding:16px}.du-first-icon{grid-row:1/4;width:40px;height:40px}.du-first-choices strong,.du-first-choices small,.du-first-choice-action{grid-column:2}.du-first-choice-action{padding-top:6px}.du-first-choices small{font-size:13px}.du-first-alert-options{grid-template-columns:1fr}.du-first-alerts{padding:16px}}
+.pocket-app .du-start.ep-screen {
+  display: grid;
+  gap: 30px;
+  margin: 12px auto 28px;
+  max-width: 860px;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid var(--ep-border);
+  border-radius: var(--ep-radius);
+  background: linear-gradient(150deg, #ff5d1f0c, transparent 50%), var(--ep-card);
+  box-shadow: var(--ep-shadow);
+}
+.pocket-app .du-start-intro h1 {
+  margin: 0 0 10px;
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.du-start-intro p { max-width: 52ch; color: var(--ep-sub); font-size: 15px; line-height: 1.65; }
+.pocket-app .du-start-tracking h2 { margin: 0 0 14px; font-size: 18px; letter-spacing: -.015em; }
+.du-start-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.pocket-app .du-start-choices button {
+  width: 100%;
+  height: 100%;
+  min-height: 88px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid var(--ep-border);
+  border-radius: 14px;
+  background: var(--ep-inner);
+  color: var(--ep-text);
+  text-align: left;
+  box-shadow: none;
+}
+.pocket-app .du-start-choices button:hover { border-color: var(--ep-accent); }
+.du-start-choices strong { display: block; font-size: 15px; line-height: 1.3; }
+.du-start-choices small { display: block; margin-top: 4px; color: var(--ep-sub); font-size: 13px; line-height: 1.45; }
+.du-start-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  color: #ff9165;
+  background: #ff5d1f1c;
+}
+.du-start-choices button > svg { color: var(--ep-sub); }
+.pocket-app[data-theme=carbon] .du-start-icon { color: #95310b; }
+.du-start > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  border-top: 1px solid var(--ep-border);
+  padding-top: 12px;
+}
+.pocket-app .du-start > footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 5px 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pocket-app .du-start-reminders { color: var(--ep-text); }
+.pocket-app .du-start-explore { color: var(--ep-sub); }
+.pocket-app .du-start > footer button:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) {
+  .pocket-app .du-start.ep-screen { gap: 22px; padding: 18px; }
+  .du-start-choices { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .pocket-app .du-start-choices button { min-height: 70px; padding: 11px; gap: 10px; }
+  .du-start-icon { width: 36px; height: 36px; }
+}

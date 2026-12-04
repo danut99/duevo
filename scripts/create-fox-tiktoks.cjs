@@ -7,9 +7,9 @@ const motionProof=process.argv.includes('--motion-proof');
 const version='-v3';
 const duration=motionProof?4:25;
 const clips=[
- {id:'01-memoria',lines:[['Parola Wi-Fi din 2014?','O știi pe de rost.'],['Când expiră ITP-ul?','Liniște în sală.'],['Eu zic să-l treci în Duevo.','Și să alegi o reamintire.'],['Tu ai alte lucruri de ținut minte.','De exemplu, unde ai pus cheile.']]},
- {id:'02-familia',lines:[['Două mașini în familie.','O singură memorie. A ta.'],['RCA, ITP, rovinietă…','Parcă dai examen din date.'],['Pune actele în dosarele Duevo.','Și setează reamintirile.'],['Mai puțin „parcă era luna asta”.','Mai mult „știu când”.']]},
- {id:'03-tin-eu-minte',lines:[['„Țin eu minte.”','Celebrul plan fără plan.'],['Apoi: muncă, cumpărături…','Și actul? A rămas pe ieri.'],['În Duevo, adaugi termenul.','Alegi când să fii anunțat.'],['Actele expiră.','Tu afli din timp.']]}
+ {id:'01-memoria',lines:[['Parola Wi-Fi din 2014?','O știi pe de rost.'],['Când expiră ITP-ul?','Liniște în sală.'],['Eu zic să-l treci în Rivse.','Și să alegi o reamintire.'],['Tu ai alte lucruri de ținut minte.','De exemplu, unde ai pus cheile.']]},
+ {id:'02-familia',lines:[['Două mașini în familie.','O singură memorie. A ta.'],['RCA, ITP, rovinietă…','Parcă dai examen din date.'],['Pune actele în dosarele Rivse.','Și setează reamintirile.'],['Mai puțin „parcă era luna asta”.','Mai mult „știu când”.']]},
+ {id:'03-tin-eu-minte',lines:[['„Țin eu minte.”','Celebrul plan fără plan.'],['Apoi: muncă, cumpărături…','Și actul? A rămas pe ieri.'],['În Rivse, adaugi termenul.','Alegi când să fii anunțat.'],['Actele expiră.','Tu afli din timp.']]}
 ];
 function data(path){return 'data:image/png;base64,'+fs.readFileSync(path).toString('base64')}
 async function render(){
@@ -45,16 +45,16 @@ async function render(){
  }
  window.draw=(t)=>{c.fillStyle='#101013';c.fillRect(0,0,720,1280);
  const glow=c.createRadialGradient(100,1050,10,100,1050,450);glow.addColorStop(0,'#ff641f19');glow.addColorStop(1,'#ff641f00');c.fillStyle=glow;c.fillRect(0,0,720,1280);
- c.drawImage(im.logo,48,66,42,42);text('duevo.',102,99,34);text('ACTELE TALE. LA TIMP.',48,145,15,'#aaa9b6');
+ c.drawImage(im.logo,48,66,42,42);text('Rivse.',102,99,34);text('ACTELE TALE. LA TIMP.',48,145,15,'#aaa9b6');
  const scene=Math.min(4,Math.floor(t/5)),local=t%5;
  c.save();c.globalAlpha=Math.min(1,local/.18);c.translate(0,8*(1-c.globalAlpha));
  if(scene<4){text(clip.lines[scene][0],48,237,41);text(clip.lines[scene][1],48,295,41,'#ff641f');
  panel(scene===0?'hero':scene===1?'date':scene===2?'reminders':'folders',365);
- }else{text('Actele expiră.',48,242,58);text('Tu afli din timp.',48,313,55,'#ff641f');panel('folders',380);box(48,632,624,86,24,'#ff641f');text('Adaugă primul tău act.',85,686,37);text('Descoperă Duevo · link în bio',48,764,25,'#c6c4cd');}
+ }else{text('Actele expiră.',48,242,58);text('Tu afli din timp.',48,313,55,'#ff641f');panel('folders',380);box(48,632,624,86,24,'#ff641f');text('Adaugă primul tău act.',85,686,37);text('Descoperă Rivse · link în bio',48,764,25,'#c6c4cd');}
  c.restore();
  fox(t);
- box(294,865,376,180,24,'#24242a');text(scene===4?'Ne vedem în Duevo!':scene===2?'Tu alegi termenul.':'Eu sunt cu reamintirile.',316,913,25,'#fff',330);
- text(scene===4?'Mai puține griji.':scene===2?'Duevo îți amintește.':'Tu vezi-ți de ziua ta.',316,952,24,'#ff915e',330);
+ box(294,865,376,180,24,'#24242a');text(scene===4?'Ne vedem în Rivse!':scene===2?'Tu alegi termenul.':'Eu sunt cu reamintirile.',316,913,25,'#fff',330);
+ text(scene===4?'Mai puține griji.':scene===2?'Rivse îți amintește.':'Tu vezi-ți de ziua ta.',316,952,24,'#ff915e',330);
  text('DEMONSTRAȚIE · DATE FICTIVE',48,1186,14,'#96939f');box(48,1214,624,4,2,'#333039');box(48,1214,624*t/25,4,2,'#ff641f');
  };
  window.drawFoxProof=()=>{cv.width=1200;cv.height=800;c.fillStyle='#17171b';c.fillRect(0,0,1200,800);const times=[.02,.20,.25,.35,.42,4.7];times.forEach((t,i)=>{const x=i%3*400,y=Math.floor(i/3)*400;c.save();c.translate(x+200-130*1.2,y+205-1010*1.2);c.scale(1.2,1.2);fox(t);c.restore();text(t+'s',x+24,y+375,23,'#ddd',350)})};

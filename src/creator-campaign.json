@@ -1,102 +1,86 @@
-[
+﻿[
   {
-    "id": "01-adauga-act",
-    "day": 1,
-    "title": "Adaugă primul act",
-    "description": "RCA-ul expiră. Întrebarea e: tu când afli? Adaugă termenul în Rivse și alege reamintirile. Tu ce act ai adăuga primul?",
-    "hashtags": "#RCA #ActeAuto #Soferi #CarTok #Rivse",
-    "seconds": 18,
-    "collection": "week",
-    "folder": "week-1"
+    "id": "acte-auto-expirate",
+    "language": "ro",
+    "title": "Acte auto expirate",
+    "description": "Ești gata să pleci. Dar actele mașinii? Dacă circuli cu un document obligatoriu expirat, poți primi amendă. Verifică ce acte îți trebuie și salvează termenele în Rivse. Tu când le-ai verificat ultima oară?",
+    "hashtags": "#ActeAuto #Soferi #Reamintiri #Rivse"
   },
   {
-    "id": "02-seteaza-notificari",
-    "day": 2,
-    "title": "Setează reamintirile",
-    "description": "„Țin eu minte” nu este o reamintire. În Rivse alegi zilele de alertă și configurezi notificările pe dispozitiv.",
-    "hashtags": "#Organizare #Productivitate #InvataPeTikTok #Rivse",
-    "seconds": 18,
-    "collection": "week",
-    "folder": "week-1"
+    "id": "acte-pentru-calatorie",
+    "language": "ro",
+    "title": "Acte pentru călătorie",
+    "description": "Ai luat biletele. Ai verificat și actele? Unele destinații cer ca documentul de călătorie să mai fie valabil o perioadă după plecare. Verifică regulile destinației și pune-ți o reamintire din timp în Rivse.",
+    "hashtags": "#Calatorii #Acte #Reamintiri #Rivse"
   },
   {
-    "id": "03-adauga-masina",
-    "day": 3,
-    "title": "Adaugă mașina",
-    "description": "Două mașini. Mai multe acte. O singură memorie? În Rivse adaugi mașina și îi grupezi actele. VIN-ul este opțional.",
-    "hashtags": "#Masini #Soferi #CarTok #Rivse",
-    "seconds": 18,
-    "collection": "week",
-    "folder": "week-1"
+    "id": "perioada-de-proba",
+    "language": "ro",
+    "title": "YouTube Premium: sfârșitul perioadei de probă",
+    "description": "Ai activat perioada de probă pentru YouTube Premium ca să scapi de reclame? Verifică în cont când se termină. Abonamentul devine plătit dacă nu îl anulezi la timp. Pune o reamintire în Rivse cu câteva zile înainte.",
+    "hashtags": "#YouTubePremium #Abonamente #Reamintiri #Rivse"
   },
   {
-    "id": "04-dosare-auto-personal",
-    "day": 4,
-    "title": "Organizează Auto și Personal",
-    "description": "RCA-ul și buletinul n-au nevoie să stea în același haos. Dosare Auto și Personal, în același Rivse. Ce termen uiți cel mai des?",
-    "hashtags": "#Acte #Organizare #InvataPeTikTok #Rivse",
-    "seconds": 18,
-    "collection": "week",
-    "folder": "week-1"
+    "id": "reinnoire-chatgpt-plus",
+    "language": "ro",
+    "title": "ChatGPT Plus după ce ai terminat proiectul",
+    "description": "Ai luat ChatGPT Plus pentru un proiect și l-ai terminat? Abonamentul se reînnoiește lunar. Setează o reamintire cu câteva zile înainte de plată. Dacă vrei să anulezi, fă-o prin platforma de unde ai cumpărat abonamentul, cu cel puțin 24 de ore înainte de facturare.",
+    "hashtags": "#ChatGPTPlus #Abonamente #Reamintiri #Rivse"
   },
   {
-    "id": "05-copii-documente",
-    "day": 5,
-    "title": "Păstrează copii și caută",
-    "description": "Ai poza talonului. Dar unde? În Rivse păstrezi copii cu nume clare și le găsești prin căutare. Copiile nu înlocuiesc actele originale.",
-    "hashtags": "#Documente #Organizare #InvataPeTikTok #Rivse",
-    "seconds": 18,
-    "collection": "week",
-    "folder": "week-1"
+    "id": "spotify-dupa-dezinstalare",
+    "language": "ro",
+    "title": "Ai șters Spotify. De ce mai plătești?",
+    "description": "Ai dezinstalat Spotify și tot vezi o plată? Abonamentul rămâne activ până îl anulezi. Verifică cine te facturează și anulează acolo. În Rivse poți marca abonamentul ca anulat după ce primești confirmarea.",
+    "hashtags": "#SpotifyPremium #Abonamente #Reamintiri #Rivse"
   },
   {
-    "id": "06-ce-urmeaza",
-    "day": 6,
-    "title": "Vezi ce urmează",
-    "description": "Ce act îți expiră primul? În Rivse vezi termenele pe care le-ai salvat, într-o privire. Fără să deschizi fiecare PDF.",
-    "hashtags": "#ActeAuto #Rovinieta #Organizare #Rivse",
-    "seconds": 18,
-    "collection": "week",
-    "folder": "week-1"
+    "id": "duolingo-abonament-anual",
+    "language": "ro",
+    "title": "Super Duolingo: plata anuală de care ai uitat",
+    "description": "Ai plătit Super Duolingo pe un an? Un plan cu reînnoire automată se poate factura din nou după 12 luni. Verifică data și suma în cont, apoi adaugă-le în Rivse ca să vezi când urmează plata.",
+    "hashtags": "#SuperDuolingo #Abonamente #Buget #Rivse"
   },
   {
-    "id": "07-incepe-cu-un-act",
-    "day": 7,
-    "title": "Demonstrație rapidă",
-    "description": "Nu trebuie să organizezi totul azi. Începe cu un act: alegi tipul, completezi data și setezi reamintirile. Care e primul?",
-    "hashtags": "#RCA #ActeAuto #InvataPeTikTok #Rivse",
-    "seconds": 18,
-    "collection": "week",
-    "folder": "week-1"
+    "id": "expired-car-documents",
+    "language": "en",
+    "title": "Expired car documents",
+    "description": "Ready to drive? Check the paperwork first. Driving with a required document that has expired can lead to a fine. Check the rules where you drive and save your renewal dates in Rivse.",
+    "hashtags": "#Driving #CarDocuments #Reminders #Rivse"
   },
   {
-    "id": "funny-01-pdf-ul-nu-vorbeste",
-    "day": 1,
-    "title": "PDF-ul nu vorbește",
-    "description": "Eu: playlistul e gata. Rovinieta: am expirat deja. 😅 PDF-ul n-are voce. În Rivse adaugi termenul și alegi reamintirile.",
-    "hashtags": "#Rovinieta #Soferi #CarTok #Rivse",
-    "seconds": 12,
-    "collection": "funny",
-    "folder": "funny-1"
+    "id": "travel-documents",
+    "language": "en",
+    "title": "Travel documents",
+    "description": "Flight booked. Documents checked? Some destinations require your travel document to be valid for a period beyond your trip. Check the entry rules and set an early reminder in Rivse.",
+    "hashtags": "#TravelPlanning #TravelDocuments #Reminders #Rivse"
   },
   {
-    "id": "funny-02-tin-eu-minte",
-    "day": 2,
-    "title": "Memoria mea, campioană",
-    "description": "„Țin eu minte.” — eu, înainte să uit. 😅 Pentru RCA, ITP și celelalte termene, îmi setez reamintiri în Rivse. Cheile tot eu trebuie să le caut.",
-    "hashtags": "#RCA #ActeAuto #Soferi #Rivse",
-    "seconds": 12,
-    "collection": "funny",
-    "folder": "funny-1"
+    "id": "free-trial-renewal",
+    "language": "en",
+    "title": "When your YouTube Premium trial ends",
+    "description": "Started a YouTube Premium trial to skip the ads? Check the end date in your account. The membership becomes paid unless you cancel in time. Set a Rivse reminder a few days before it ends.",
+    "hashtags": "#YouTubePremium #FreeTrial #Reminders #Rivse"
   },
   {
-    "id": "funny-03-creierul-in-concediu",
-    "day": 3,
-    "title": "Creierul e în concediu",
-    "description": "Două mașini. RCA, ITP, rovinietă. Creierul meu cere concediu. 🦊 În Rivse grupez actele pe mașini și salvez termenele.",
-    "hashtags": "#Masini #Soferi #CarTok #Rivse",
-    "seconds": 12,
-    "collection": "funny",
-    "folder": "funny-1"
+    "id": "chatgpt-plus-renewal",
+    "language": "en",
+    "title": "ChatGPT Plus after the project is done",
+    "description": "Bought ChatGPT Plus for one project? It renews monthly. Set a reminder a few days before your next payment. If you want to cancel, do it through the platform where you subscribed at least 24 hours before billing.",
+    "hashtags": "#ChatGPTPlus #Subscriptions #Reminders #Rivse"
+  },
+  {
+    "id": "spotify-after-uninstalling",
+    "language": "en",
+    "title": "Deleted Spotify? You might still be paying",
+    "description": "Uninstalled Spotify and still seeing a charge? The subscription stays active until you cancel. Check who bills you and cancel there. Once you get confirmation, you can mark it as cancelled in Rivse.",
+    "hashtags": "#SpotifyPremium #Subscriptions #Reminders #Rivse"
+  },
+  {
+    "id": "duolingo-annual-renewal",
+    "language": "en",
+    "title": "The annual Super Duolingo charge you forgot",
+    "description": "Paid for a year of Super Duolingo? An auto-renewing plan can bill you again after 12 months. Check the date and amount in your account, then add them to Rivse to see when the payment is due.",
+    "hashtags": "#SuperDuolingo #Subscriptions #Budgeting #Rivse"
   }
 ]

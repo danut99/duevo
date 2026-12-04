@@ -410,6 +410,37 @@
  .pocket-app.ep-welcome .ep-hero-preview .ep-sample-notice>span{font-size:10px}
  .pocket-app.ep-welcome .ep-hero-preview .ep-sample-notice small{font-size:8px}
 }
+.ep-hero-situations {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ep-hero-situations li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--ep-sub);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ep-hero-situations strong { color: var(--ep-text); }
+.ep-hero-situations svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--ep-intro-accent, #ff8659);
+}
+
+.ep-welcome-ro .ep-benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media(max-width:999px) {
+  .pocket-app.ep-welcome-ro .ep-hero-content > .ep-intro-hero > div:first-child { grid-row: 1; }
+  .pocket-app.ep-welcome-ro .ep-hero-content > .ep-intro-hero > .ep-hero-preview { grid-row: 2; }
+}
+
 /* Mobile welcome: balanced header, compact artwork, concise copy and an earlier CTA. */
 .pocket-app.ep-welcome .ep-hero-description-mobile{display:none}
 @media(max-width:599px){

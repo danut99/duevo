@@ -5,7 +5,7 @@ import type {ReminderSchedule} from './next-reminder';
 import {supabase} from './supabase';
 
 type ChannelStatus = 'active' | 'off' | 'unconfirmed';
-type ReminderDelivery = {
+export type ReminderDelivery = {
  email: ChannelStatus;
  push: ChannelStatus;
  schedules: ReminderSchedule[];
@@ -43,7 +43,7 @@ async function reminderDelivery(): Promise<ReminderDelivery> {
  return result;
 }
 
-export function useReminderDelivery(enabled=true) {
+export function useReminderDelivery(enabled=true,refreshKey=0) {
  const [delivery,setDelivery] = useState<ReminderDelivery>();
  useEffect(()=>{
   if (!enabled) return;
@@ -59,6 +59,6 @@ export function useReminderDelivery(enabled=true) {
    window.removeEventListener('focus',refresh);
    request++;
   };
- },[enabled]);
+ },[enabled,refreshKey]);
  return delivery;
 }

@@ -9,11 +9,6 @@ export type Revision={id:string;expires:string;renewed_at:string;file_name:strin
 const map=(d:any):Doc=>({...d,profileId:d.profile_id,completedAt:d.completed_at||undefined,eventReminderMinutes:d.event_reminder_minutes||[],eventTimezone:d.event_timezone||undefined,vehicleId:d.vehicle_id||undefined,documentKind:d.document_kind||undefined,entryType:d.entry_type||'document',eventTime:d.event_time?.slice(0,5)||undefined,issuedOn:d.issued_on||undefined,reminderDays:normalizeReminders(d.reminder_days,d.days),days:Math.max(...normalizeReminders(d.reminder_days,d.days)),fileName:d.file_name,fileKey:d.file_key});
 function client(){if(!supabase)throw Error(tr("Conexiunea la baza de date nu este configurată."));return supabase}
 export async function listDocuments(){const {data,error}=await client().from('documents').select('*').order('expires');if(error)throw error;return (data||[]).map(map)}
-export async function hasSavedSubscriptions(profileId:string){
- const {data,error}=await client().from('subscriptions').select('id').eq('profile_id',profileId).limit(1);
- if(error)throw error;
- return !!data?.length;
-}
 export async function subscriptionProfile(id:string){
  const {data,error}=await client().from('subscriptions').select('profile_id').eq('id',id).maybeSingle();
  if(error)throw error;

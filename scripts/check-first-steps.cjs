@@ -15,7 +15,7 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
  const expiry=Math.floor(Date.now()/1000)+3600;
  const token=['{"alg":"HS256","typ":"JWT"}',JSON.stringify({sub:uid,role:'authenticated',exp:expiry})].map(value=>Buffer.from(value).toString('base64url')).join('.')+'.fixture';
  const session={access_token:token,refresh_token:'fixture',expires_at:expiry,expires_in:3600,token_type:'bearer',user};
- const state={docs,errors,subscriptions,tests:0,signups:0};
+ const state={docs,errors,subscriptions,tests:0,signups:0,emailEnabled:true};
  page.setDefaultTimeout(12000);
  page.on('pageerror',error=>errors.push(error.message));
  await page.route('https://fonts.googleapis.com/**',route=>route.abort());
@@ -47,12 +47,14 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
     response=subscriptions.find(item=>item.id===id);
     Object.assign(response,request.postDataJSON());
    }else response=id?subscriptions.filter(item=>item.id===id):subscriptions;
+  }else if(url.pathname.endsWith('/rpc/save_email_preferences')){
+   state.emailEnabled=request.postDataJSON().want_enabled;
   }else if(url.pathname==='/functions/v1/email'){
    if(request.postDataJSON().action==='test'){
     state.tests++;
     state.testRetryAt=new Date(Date.now()+15*60000).toISOString();
     response={accepted:true,retryAt:state.testRetryAt};
-   }else response={configured:true,verified:true,email:user.email,lastRun:new Date().toISOString(),preferences:{enabled:true,hour:9,timezone:'UTC'},testRetryAt:state.testRetryAt||null};
+   }else response={configured:true,verified:true,email:user.email,lastRun:new Date().toISOString(),preferences:{enabled:state.emailEnabled,hour:9,timezone:'UTC'},testRetryAt:state.testRetryAt||null};
   }else if(url.pathname==='/functions/v1/push')response={configured:false,scheduleReady:false,publicKey:null};
   await route.fulfill({json:response});
  });
@@ -214,8 +216,61 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   assert.equal(trial.next_date,due.toLocaleDateString('sv-SE'));
   await subscriptions.locator('.du-sub-upcoming').getByRole('button',{name:'7 days',exact:true}).click();
   await subscriptions.locator('.du-sub-upcoming').getByText('Demo trial',{exact:false}).waitFor();
-  await subscriptions.goto(base+'/documents?category=Subscriptions&subscription='+trial.id);
   const trialCard=subscriptions.locator('#subscription-'+trial.id);
+  const recurringCard=subscriptions.locator('.du-sub-list article').filter({hasText:'YOXO'});
+  const trialCharge=subscriptions.locator('.du-sub-upcoming li').filter({hasText:'Demo trial'});
+  const walletAttention=subscriptions.locator('.ep-documents-priority');
+  await trialCard.getByText('Free trial',{exact:true}).waitFor();
+  await trialCard.getByText('Reminder set · 3 days and 1 day before',{exact:true}).waitFor();
+  await trialCard.getByText(/Next reminder:.*by email/).waitFor();
+  await trialCharge.getByText('Free trial',{exact:true}).waitFor();
+  await trialCharge.getByText('First charge',{exact:true}).waitFor();
+  assert.equal(await trialCard.locator('.du-sub-trial-deadline time').getAttribute('datetime'),trial.cancel_by);
+  assert.equal(await recurringCard.locator('.du-trial-badge').count(),0);
+  await subscriptions.getByRole('heading',{name:'My documents',exact:true}).waitFor();
+  await subscriptions.getByRole('heading',{name:'Your folders',exact:true}).waitFor();
+  await walletAttention.getByRole('heading',{name:'Needs attention now',exact:true}).waitFor();
+  const height=card=>card.evaluate(element=>element.getBoundingClientRect().height);
+  const collapsedTrialHeight=await height(trialCard);
+  const recurringHeight=await height(recurringCard);
+  await trialCard.locator('.du-sub-manage summary').click();
+  assert((await height(trialCard))>collapsedTrialHeight);
+  assert.equal(await height(recurringCard),recurringHeight,'opening a trial must not stretch the adjacent card');
+  await subscriptions.getByRole('link',{name:'My documents',exact:true}).click();
+  await walletAttention.getByRole('heading',{name:'Needs attention now',exact:true}).waitFor();
+  await walletAttention.getByText('Demo trial',{exact:true}).waitFor();
+  await walletAttention.getByText(/Next reminder:.*by email/).waitFor();
+  assert.equal(await walletAttention.locator('time').getAttribute('datetime'),trial.cancel_by);
+  await walletAttention.getByRole('button',{name:'View subscription',exact:true}).click();
+  await trialCard.locator('.du-sub-manage[open]').waitFor();
+  const futureDeadline=new Date(due);
+  futureDeadline.setDate(futureDeadline.getDate()+3);
+  subscriptionState.docs.push({
+   id:randomUUID(),user_id:uid,profile_id:wallet,name:'Upcoming appointment',category:'Personal',entry_type:'other',
+   expires:futureDeadline.toLocaleDateString('sv-SE'),reference:'',days:1,reminder_days:[1],notes:'',
+  });
+  await subscriptions.goto(base+'/overview');
+  const dashboardAttention=subscriptions.locator('.ov-attention');
+  await dashboardAttention.getByRole('heading',{name:'Needs attention now',exact:true}).waitFor();
+  await dashboardAttention.getByRole('heading',{name:'Demo trial',exact:true}).waitFor();
+  assert.equal(await dashboardAttention.locator('time').getAttribute('datetime'),trial.cancel_by);
+  const dashboardTrial=dashboardAttention.locator('.du-trial-card');
+  await dashboardTrial.getByText(/Next reminder:.*by email/).waitFor();
+  const nextDeadline=subscriptions.locator('.ov-next .ov-next-card');
+  assert(Math.abs(await height(dashboardTrial)-await height(nextDeadline))<=1,'side-by-side dashboard cards must have equal height');
+  await subscriptions.setViewportSize({width:390,height:900});
+  assert(await height(dashboardTrial)<await height(nextDeadline),'the trial card should stay compact on mobile');
+  await dashboardAttention.getByRole('button',{name:'View subscription',exact:true}).click();
+  await subscriptions.getByRole('link',{name:'Reminders',exact:true}).click();
+  await subscriptions.getByRole('heading',{name:'Subscription reminders',exact:true}).waitFor();
+  const trialReminder=subscriptions.locator('.du-alert-subscription').filter({hasText:'Demo trial'});
+  await trialReminder.getByText(/Next reminder:.*by email/).waitFor();
+  const emailSwitch=subscriptions.getByRole('switch',{name:'Email alerts',exact:true});
+  await emailSwitch.click();
+  await trialReminder.getByText('Turn on email or push notifications to receive your reminder.',{exact:true}).waitFor();
+  await emailSwitch.click();
+  await trialReminder.getByText(/Next reminder:.*by email/).waitFor();
+  await trialReminder.getByRole('button',{name:'View subscription',exact:true}).click();
   const apple=trialCard.getByRole('link',{name:'Apple App Store',exact:true});
   await apple.waitFor();
   assert.equal(await apple.getAttribute('href'),'https://account.apple.com/account/manage/section/subscriptions');
@@ -223,7 +278,17 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await trialCard.getByRole('button',{name:'I cancelled with the provider',exact:true}).click();
   await trialCard.getByText('Marked cancelled in Rivse',{exact:true}).waitFor();
   assert(trial.cancelled_at);
+  assert.equal(await trialCard.locator('.du-trial-badge').count(),0);
   assert.equal(await subscriptions.locator('.du-sub-upcoming').getByText('Demo trial',{exact:false}).count(),0);
+  await subscriptions.getByRole('link',{name:'Dashboard',exact:true}).click();
+  await subscriptions.locator('.ov-next').getByRole('heading',{name:'Upcoming appointment',exact:true}).waitFor();
+  assert.equal(await subscriptions.locator('.ov-trial-list').count(),0);
+  await subscriptions.getByRole('link',{name:'My documents',exact:true}).click();
+  await subscriptions.getByRole('heading',{name:'My documents',exact:true}).waitFor();
+  assert.equal(await walletAttention.locator('.du-trial-card').count(),0);
+  await subscriptions.getByRole('link',{name:'Reminders',exact:true}).click();
+  await subscriptions.getByRole('heading',{name:'Subscription reminders',exact:true}).waitFor();
+  assert.equal(await trialReminder.count(),0);
   assert.deepEqual(subscriptionState.errors,[]);
 
   const skipped=await browser.newPage({serviceWorkers:'block'});
@@ -291,6 +356,17 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await roForm.getByRole('button',{name:'Salvează',exact:true}).click();
   await romanian.locator('.du-sub-saved').getByText(/Prima reamintire:/).waitFor();
   assert.equal(ro.subscriptions.length,1);
+  await romanian.getByRole('link',{name:'Actele mele',exact:true}).click();
+  const roPriority=romanian.locator('.ep-documents-priority');
+  await roPriority.getByRole('button',{name:'Arată Probă demo',exact:true}).click();
+  const roTrialSlide=roPriority.locator('.ep-expiry-slide[aria-hidden=false]');
+  await roTrialSlide.getByText('Probă demo',{exact:true}).waitFor();
+  assert.equal(await roTrialSlide.locator('time').getAttribute('datetime'),ro.subscriptions[0].trial_ends_on);
+  await romanian.getByRole('link',{name:'Rezumat',exact:true}).click();
+  const roAttention=romanian.locator('.ov-attention');
+  await roAttention.getByRole('heading',{name:'De urmărit acum',exact:true}).waitFor();
+  await roAttention.getByRole('heading',{name:'Probă demo',exact:true}).waitFor();
+  assert.equal(await roAttention.locator('.ov-trial-list time').getAttribute('datetime'),ro.subscriptions[0].trial_ends_on);
   assert.deepEqual(ro.errors,[]);
 
   console.log('PASS: English signup, navigation, four starter actions, real-date entry, first-save reminder status, subscription-only and skipped wallets, both themes at three widths, and Romanian first steps.');

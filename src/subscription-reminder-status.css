@@ -1,0 +1,37 @@
+.du-sub-reminder {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ep-sub);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.du-sub-reminder > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--trial-ink, var(--ep-sub));
+}
+.du-sub-reminder > div { min-width: 0; }
+.pocket-app .du-sub-reminder strong {
+  display: block;
+  color: var(--ep-text);
+  font-size: 12px;
+  font-weight: 680;
+}
+.du-sub-reminder span { display: block; overflow-wrap: anywhere; }
+.du-sub-list article > .du-sub-reminder { flex-basis:100%; padding: 3px 0 0; }
+.du-trial-card .du-sub-reminder { grid-column:1/-1; }
+.du-alert-subscription-list { display:grid; gap:10px; }
+.pocket-app .du-alert-subscription {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:15px;
+}
+.du-alert-subscription > div { flex:1 1 190px; min-width:0; }
+.du-alert-subscription h3 { font-size:16px; overflow-wrap:anywhere; }
+.du-alert-subscription .du-sub-reminder { margin-top:7px; }
+.du-alert-subscription-date { color:var(--ep-sub); font-size:12px; }

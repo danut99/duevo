@@ -8,6 +8,7 @@ import AddressHelp from './AddressHelp';
 import ActListGroup from './ActListGroup';
 import VehicleGroups from './VehicleGroups';
 import Subscriptions from './Subscriptions';
+import {trialsNeedingAttention,useSubscriptions} from './subscription-data';
 import BrandMark from './BrandMark';
 import CalendarExportCard from './CalendarExportCard';
 import Overview from './Overview';
@@ -16,7 +17,7 @@ import ThemeSwitch from './ThemeSwitch';
 import ProfilePicker from './ProfilePicker';
 ﻿import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Bell,BriefcaseBusiness,Clapperboard,MessageCircle,Check,ChevronLeft,Folder,Home,LogOut,Plus,Trash2,X,ShieldCheck,Search} from 'lucide-react';
-import {createDocument,deleteDocument,hasReminderSchema,hasSavedSubscriptions,subscriptionProfile,hasTermActions,listDocuments,updateDocument,listWalletProfiles,listVehicles,createVehicle,deleteVehicle,updateVehicle} from './supabase';
+import {createDocument,deleteDocument,hasReminderSchema,subscriptionProfile,hasTermActions,listDocuments,updateDocument,listWalletProfiles,listVehicles,createVehicle,deleteVehicle,updateVehicle} from './supabase';
 import type {Doc,WalletProfile,Vehicle} from './supabase';
 import DocumentEditor from './DocumentEditor';
 import DocumentDetail from './DocumentDetail';
@@ -24,6 +25,7 @@ import DocumentSaved from './DocumentSaved';
 import DocumentPanel from './DocumentPanel';
 import NextExpiry from './NextExpiry';
 import AlertCenter from './AlertCenter';
+import {useReminderDelivery} from './reminder-delivery';
 import {Ambient,DocumentCard,Folders,metrics,docType} from './PocketUI';
 import './pocket.css';
 
@@ -35,11 +37,12 @@ export default function Dashboard({displayName,avatarUrl,onSignOut,canCreate=fal
  const [avatarFailed,setAvatarFailed]=useState(false);
  const [initialReady,setInitialReady]=useState(false);
  const [skippedFirstSteps,setSkippedFirstSteps]=useState(''),[firstSaved,setFirstSaved]=useState('');
- const [subscriptionCheck,setSubscriptionCheck]=useState<{profileId:string;found:boolean}|null>(null);
  const [savedDocumentId,setSavedDocumentId]=useState('');
  const [path,setPath]=useState(location.pathname),[allDocs,setDocs]=useState<Doc[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[saving,setSaving]=useState(false),[query,setQuery]=useState(history.state?.epUI?.query||''),[filter,setFilter]=useState(history.state?.epUI?.filter||'all'),[category,setCategory]=useState(folderCategory(new URLSearchParams(location.search||history.state?.epOrigin?.url?.split('?')[1]).get('category'))),[multiple,setMultiple]=useState(false);
  const [alertState,setAlertState]=useState({filter:'all'});
  const [profiles,setProfiles]=useState<WalletProfile[]>([]),[profileId,setProfileId]=useState('');
+ const subscriptions=useSubscriptions(profileId);
+ const trials=trialsNeedingAttention(subscriptions.items);
  const [termActions,setTermActions]=useState(false);
  const walletDocs=allDocs.filter(d=>profileId==='legacy'?!d.profileId:d.profileId===profileId);
  const docs=walletDocs.filter(d=>!d.completedAt),archived=walletDocs.filter(d=>!!d.completedAt);
@@ -89,23 +92,17 @@ export default function Dashboard({displayName,avatarUrl,onSignOut,canCreate=fal
  const firstStepsKey='duevo-first-steps-'+(activeProfile?.user_id||'')+'-'+profileId;
  let skippedBefore=false;try{skippedBefore=localStorage.getItem(firstStepsKey)==='skipped'}catch{}
  const subscriptionsFolder=category==='Subscriptions';
+ const [deliveryRevision,setDeliveryRevision]=useState(0);
+ const hasSubscriptionReminders=subscriptions.items.some(item=>!item.cancelled_at&&item.reminder_days?.length);
+ const delivery=useReminderDelivery(!!hasSubscriptionReminders&&(home||list||reminders),deliveryRevision);
  const subscriptionId=subscriptionsFolder?new URLSearchParams(location.search).get('subscription')||undefined:undefined;
  const startSubscription=subscriptionsFolder&&new URLSearchParams(location.search).get('add')==='1';
  const canShowFirstSteps=!loading&&!error&&!!profileId&&!walletDocs.length&&(home||(!english&&list))
   &&(english||(!subscriptionsFolder&&!walletVehicles?.length))&&skippedFirstSteps!==profileId&&!skippedBefore;
  const emptyEnglishWallet=english&&!loading&&!error&&!walletDocs.length;
- const showDocumentSummary=!subscriptionsFolder&&!emptyEnglishWallet;
- const checkSubscriptions=canShowFirstSteps&&profileId!=='legacy';
- const checkingSubscriptions=checkSubscriptions&&subscriptionCheck?.profileId!==profileId;
- const showFirstSteps=canShowFirstSteps&&!checkingSubscriptions&&(!checkSubscriptions||!subscriptionCheck?.found);
- useEffect(()=>{
-  if(!checkSubscriptions)return;
-  let active=true;
-  void hasSavedSubscriptions(profileId).catch(()=>false).then(found=>{
-   if(active)setSubscriptionCheck({profileId,found});
-  });
-  return()=>{active=false};
- },[checkSubscriptions,profileId]);
+ const showDocumentSummary=!emptyEnglishWallet&&(!subscriptionsFolder||docs.length>0);
+ const checkingSubscriptions=canShowFirstSteps&&subscriptions.loading;
+ const showFirstSteps=canShowFirstSteps&&!checkingSubscriptions&&!subscriptions.items.length;
  function skipFirstSteps(){setSkippedFirstSteps(profileId);try{localStorage.setItem(firstStepsKey,'skipped')}catch{}}
  const restoreScroll=useRef<number|null>(null); const pendingNotice=useRef('');
  const urgent=docs.filter(d=>metrics(d).status!=='valid').sort((a,b)=>a.expires.localeCompare(b.expires));
@@ -155,7 +152,7 @@ export default function Dashboard({displayName,avatarUrl,onSignOut,canCreate=fal
   <div className="ep-header-actions"><LanguageButton/>{(english||(!showFirstSteps&&!checkingSubscriptions&&!(list&&subscriptionsFolder)))&&<button className="ep-primary ep-global-add" aria-label={tr("Adaugă document")} onClick={()=>go(newDocumentPath)}><Plus size={18}/><span>{tr("Adaugă document")}</span></button>}<ThemeSwitch theme={theme} onToggle={()=>chooseTheme(theme==='carbon'?'obsidian':'carbon')}/></div></header>
   <main ref={main} className="ep-main" inert={selected?true:undefined}>{profiles.length>1&&<div className="ep-active-wallet"><span>{tr("Portofel:")} <strong>{activeProfile?.name||'…'}</strong></span><button onClick={()=>{if(accountMenu.current){accountMenu.current.open=true;accountMenu.current.querySelector('summary')?.focus()}}}>{tr("Schimbă profilul")}</button></div>}{notice&&<div className="ep-toast" role="status"><Check size={16}/>{notice}<button aria-label={tr("Închide")} onClick={()=>setNotice('')}><X size={16}/></button></div>}{error&&<div className="ep-error" role="alert">{error}<button onClick={load}>{tr("Încearcă din nou")}</button></div>}
   <PushReminder hidden={!(home||list)||!!selected||showFirstSteps||checkingSubscriptions}/>
-  {checkingSubscriptions?<div className="ep-screen ep-overview"><OverviewSkeleton/></div>:showFirstSteps?<FirstSteps open={go} onSkip={skipFirstSteps} subscriptionsAvailable={profileId!=='legacy'}/>:home?<Overview profileId={profileId} docs={docs} loading={loading} failed={!!error} open={go} onChanged={updated=>setDocs(prev=>prev.map(doc=>doc.id===updated.id?updated:doc))}/>:adding||editing?<DocumentEditor initialVehicleId={new URLSearchParams(location.search).get('vehicle')||undefined} initialKind={new URLSearchParams(location.search).get('kind')||undefined} onboarding={new URLSearchParams(location.search).get('onboarding')==='1'} termActions={termActions} key={editing?.id||"new-"+profileId} doc={editing} vehicles={walletVehicles} onCreateVehicle={addVehicle} multiple={multiple} initialCategory={category} onCancel={back} onSave={async form=>{const updated=editing?await updateDocument(editing,form,multiple):await createDocument(form,multiple,profileId==='legacy'?undefined:profileId);if(!editing&&!walletDocs.length)setFirstSaved(updated.id);setDocs(prev=>editing?prev.map(d=>d.id===updated.id?updated:d):[...prev,updated]);if(editing&&history.state?.epParent===`/documents/${updated.id}`){pendingNotice.current=tr("Modificările au fost salvate.");back()}else{go(`/documents/${updated.id}`,true);if(editing)setNotice(tr("Modificările au fost salvate."));else setSavedDocumentId(updated.id)}}}/>:reminders?<AlertCenter settingsFirst={new URLSearchParams(location.search).get('settings')==='1'} docs={docs} multiple={multiple} open={go} state={alertState} onStateChange={setAlertState} onChanged={updated=>setDocs(prev=>prev.map(d=>d.id===updated.id?updated:d))}/>:list?<div className="ep-screen ep-documents">
+  {checkingSubscriptions?<div className="ep-screen ep-overview"><OverviewSkeleton/></div>:showFirstSteps?<FirstSteps open={go} onSkip={skipFirstSteps} subscriptionsAvailable={profileId!=='legacy'}/>:home?<Overview profileId={profileId} subscriptions={subscriptions} trials={trials} delivery={delivery} docs={docs} loading={loading} failed={!!error} open={go} onChanged={updated=>setDocs(prev=>prev.map(doc=>doc.id===updated.id?updated:doc))}/>:adding||editing?<DocumentEditor initialVehicleId={new URLSearchParams(location.search).get('vehicle')||undefined} initialKind={new URLSearchParams(location.search).get('kind')||undefined} onboarding={new URLSearchParams(location.search).get('onboarding')==='1'} termActions={termActions} key={editing?.id||"new-"+profileId} doc={editing} vehicles={walletVehicles} onCreateVehicle={addVehicle} multiple={multiple} initialCategory={category} onCancel={back} onSave={async form=>{const updated=editing?await updateDocument(editing,form,multiple):await createDocument(form,multiple,profileId==='legacy'?undefined:profileId);if(!editing&&!walletDocs.length)setFirstSaved(updated.id);setDocs(prev=>editing?prev.map(d=>d.id===updated.id?updated:d):[...prev,updated]);if(editing&&history.state?.epParent===`/documents/${updated.id}`){pendingNotice.current=tr("Modificările au fost salvate.");back()}else{go(`/documents/${updated.id}`,true);if(editing)setNotice(tr("Modificările au fost salvate."));else setSavedDocumentId(updated.id)}}}/>:reminders?<AlertCenter subscriptions={subscriptions.items} delivery={delivery} onDeliveryChange={()=>setDeliveryRevision(value=>value+1)} settingsFirst={new URLSearchParams(location.search).get('settings')==='1'} docs={docs} multiple={multiple} open={go} state={alertState} onStateChange={setAlertState} onChanged={updated=>setDocs(prev=>prev.map(d=>d.id===updated.id?updated:d))}/>:list?<div className="ep-screen ep-documents">
    <div className="ep-screen-heading">
     <div><h1 tabIndex={-1}>{tr("Actele mele")}</h1>
     <p>{!english
@@ -165,9 +162,9 @@ export default function Dashboard({displayName,avatarUrl,onSignOut,canCreate=fal
    </div>
 
    {english&&showDocumentSummary&&<CalendarExportCard docs={docs} loading={loading}/>}
-   {!loading&&showDocumentSummary&&<NextExpiry docs={docs} open={go}/>}
+   {!loading&&<NextExpiry docs={docs} trials={trials} delivery={delivery} open={go}/>}
    <section className="ep-list-folders"><div className="ep-section-heading"><h2>{tr("Dosarele tale")}</h2></div><Folders docs={docs} open={openCategory} selectedCategory={category}/></section>
-   {subscriptionsFolder&&profileId&&<Subscriptions key={profileId} profileId={profileId} startAdding={startSubscription} focusId={subscriptionId} openSettings={()=>go('/reminders?settings=1')} onSaved={()=>setSubscriptionCheck({profileId,found:true})}/>}
+   {subscriptionsFolder&&profileId&&<Subscriptions key={profileId} profileId={profileId} data={subscriptions} delivery={delivery} startAdding={startSubscription} focusId={subscriptionId} openSettings={()=>go('/reminders?settings=1')}/>}
    {category==='Subscriptions'?null:<><section className="ep-list-section"><div className="ep-section-heading ep-list-add-heading"><h2>{category==='Vehicles'?tr("Acte auto"):category==='Personal'?tr("Acte personale"):tr("Toate actele")}</h2>{!emptyEnglishWallet&&(filter!=='all'||(english?category!=='all':!!query.trim()))&&<button className="ep-muted" onClick={resetFilters}>{tr("Resetează")}</button>}{!emptyEnglishWallet&&category!=='Vehicles'&&<button type="button" className="ep-primary ep-local-add" onClick={()=>go('/documents/new?category='+category)}><Plus size={16}/>{tr("Adaugă document")}</button>}</div>{!emptyEnglishWallet&&<><label className="ep-search-field"><Search size={18}/><input type="search" aria-label={tr("Caută acte și termene")} placeholder={tr("Caută după nume, număr auto sau mențiuni")} value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button type="button" aria-label={tr("Șterge căutarea")} onClick={()=>setQuery('')}><X size={18}/></button>}</label><div className="ep-filter-tabs" aria-label={tr("Filtrează actele")}>{[['all',tr("Toate")],['expiring',tr("Expiră curând")],['valid',tr("Valide")],['expired',tr("Expirate")],['archived',tr("Finalizate")]].map(([key,label])=><button key={key} className="ep-pill" aria-pressed={filter===key} onClick={()=>setFilter(key)}>{tr(label)}<span>{key==='archived'?archived.filter(d=>category==='all'||d.category===category).length:key==='all'?docs.filter(d=>category==='all'||d.category===category).length:docs.filter(d=>category==='all'||d.category===category).filter(d=>metrics(d).status===key).length}</span></button>)}</div></>}<ActListGroup enabled={!emptyEnglishWallet&&!(category==='Vehicles'&&walletVehicles)} open={listOpen} onToggle={open=>updateList({open})} title={category==='Personal'?tr("Acte personale"):tr("Toate actele")} count={visible.length}>{listOpen&&<>{category==='Vehicles'&&walletVehicles&&<VehicleGroups onAddDocument={vehicleId=>go('/documents/new?category=Vehicles'+(vehicleId?'&vehicle='+encodeURIComponent(vehicleId):''))} onUpdate={editVehicle} onDelete={removeVehicle} vehicles={walletVehicles} docs={visible} onCreate={addVehicle} open={id=>go(`/documents/${id}`)}/>}<div className="ep-document-list">{loading?<div className="ep-card ep-empty" role="status">{tr("Se încarcă actele…")}</div>:category==='Vehicles'&&walletVehicles?null:visible.slice(0,listLimit).map(doc=><div key={doc.id} className="du-document-card-wrap"><DocumentCard doc={doc} open={()=>go(`/documents/${doc.id}`)}/>{getCountry()==='RO'&&doc.entryType!=='other'&&docType(doc).code==='CI'&&<details className="du-identity-help"><summary>{tr("Dovada adresei · pași și surse")}</summary><AddressHelp/></details>}</div>)}{emptyEnglishWallet?<div className="ep-card ep-empty"><Folder size={24} aria-hidden="true"/><p>No documents or deadlines saved yet.</p><button type="button" className="ep-primary ep-empty-add" onClick={()=>go(newDocumentPath)}><Plus size={16} aria-hidden="true"/>{tr("Adaugă document")}</button></div>:!loading&&!visible.length&&<div className="ep-card ep-empty"><Folder size={24}/><p>{query.trim()?tr("Niciun rezultat pentru această căutare"):filter==='archived'?tr("Niciun termen finalizat"):!english&&filter==='all'?'Nu ai încă acte sau termene în acest dosar.':tr("Niciun document în acest filtru")}</p>{(english||filter!=='all'||!!query.trim())&&<button className="ep-secondary" onClick={resetFilters}>{english?tr("Arată toate actele"):'Resetează filtrele'}</button>}{!docs.length&&<button className="ep-primary ep-add-action" onClick={()=>go(newDocumentPath)}>{tr("Adaugă primul act")}</button>}</div>}</div>{!loading&&!(category==='Vehicles'&&walletVehicles)&&visible.length>10&&<div className="ep-list-more"><p role="status">{tr("Afișate")} {Math.min(listLimit,visible.length)} {tr("din")} {visible.length} {tr("acte")}</p>{listLimit<visible.length&&<button type="button" className="ep-secondary" onClick={()=>updateList({limit:listLimit+10})}>{tr("Arată mai multe (")}{Math.min(10,visible.length-listLimit)})</button>}</div>}</>}</ActListGroup></section>
    </>}
    {!english&&showDocumentSummary&&<CalendarExportCard docs={docs} loading={loading}/>}

@@ -1,13 +1,17 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
-import {ChevronDown,CreditCard,Plus,Pencil,Settings2,Trash2} from 'lucide-react';
+import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {CalendarDays,ChevronDown,CreditCard,Plus,Pencil,Settings2,Trash2} from 'lucide-react';
 import {supabase} from './supabase';
 import {getCountry,getLanguage,tr,locale} from './i18n';
 import DocumentSaved from './DocumentSaved';
 import ReminderDelivery from './ReminderDelivery';
-import type {ReminderItem} from './next-reminder';
+import SubscriptionReminderStatus from './SubscriptionReminderStatus';
+import type {ReminderDelivery as DeliveryStatus} from './reminder-delivery';
 import {dateOnly} from './reminder-utils';
 import {daysUntil} from './PocketUI';
+import {subscriptionReminder} from './subscription-data';
+import type {BillingChannel,Subscription,SubscriptionData} from './subscription-data';
 import './subscriptions.css';
+import './trial-attention-card.css';
 
 const internationalServices=[
  {name:'Netflix',mark:'N',color:'#e50914'},
@@ -33,22 +37,7 @@ function ServiceIcon({name}:{name:string}){
  return <span className="du-sub-avatar" aria-hidden="true" style={service?{background:service.color,color:'#fff'}:undefined}>{service?.mark||Array.from(name.trim())[0]?.toLocaleUpperCase(locale())}</span>;
 }
 const management:Record<string,string>={'netflix':'https://help.netflix.com/en/node/407','spotify':'https://support.spotify.com/us/article/cancel-premium/','chatgpt':'https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription'};
-type BillingChannel='direct'|'apple'|'google'|'other';
 type Mode='renewal'|'trial';
-type Subscription={
- id:string;
- name:string;
- amount:number;
- currency:string;
- interval_months:number;
- next_date:string;
- cancelled_at?:string|null;
- trial_ends_on?:string|null;
- cancel_by?:string|null;
- billing_channel?:BillingChannel;
- management_url?:string|null;
- reminder_days?:number[];
-};
 const channels:Record<BillingChannel,string>={
  other:'Necunoscut sau alt furnizor',direct:'Direct la furnizor',apple:'Apple App Store',google:'Google Play',
 };
@@ -85,17 +74,11 @@ function billingLink(item:Subscription){
  return null;
 }
 
-function subscriptionReminder(item:Subscription):ReminderItem|null{
- const days=item.reminder_days||[];
- if(item.cancelled_at||!days.length)return null;
- return {name:item.name,expires:item.cancel_by||item.trial_ends_on||item.next_date,days:Math.max(...days),reminderDays:days};
-}
-
-export default function Subscriptions({profileId,summary=false,onOpen,startAdding=false,focusId,openSettings,onSaved}:{
- profileId:string;summary?:boolean;onOpen?:()=>void;startAdding?:boolean;focusId?:string;openSettings?:()=>void;onSaved?:()=>void;
+export default function Subscriptions({profileId,data,delivery,summary=false,onOpen,startAdding=false,focusId,openSettings}:{
+ profileId:string;data:SubscriptionData;delivery?:DeliveryStatus;summary?:boolean;onOpen?:()=>void;startAdding?:boolean;focusId?:string;openSettings?:()=>void;
 }){
  const suggestions=getLanguage()==='en'?internationalServices:services;
- const [items,setItems]=useState<Subscription[]>([]);
+ const {items,loading,failed,update:setItems}=data;
  const [editing,setEditing]=useState<Subscription|null>(null);
  const [mode,setMode]=useState<Mode|null>(startAdding?'renewal':null);
  const [serviceName,setServiceName]=useState('');
@@ -103,6 +86,7 @@ export default function Subscriptions({profileId,summary=false,onOpen,startAddin
  const [reminderDays,setReminderDays]=useState(defaults.renewal);
  const formHeading=useRef<HTMLHeadingElement>(null);
  const savedNotice=useRef<HTMLDivElement>(null);
+ const subscriptionList=useRef<HTMLDivElement>(null);
  const [paymentChannel,setPaymentChannel]=useState<BillingChannel>('other');
  const [upcomingDays,setUpcomingDays]=useState(30);
  const [saved,setSaved]=useState<Subscription|null>(null);
@@ -110,16 +94,30 @@ export default function Subscriptions({profileId,summary=false,onOpen,startAddin
  const [busy,setBusy]=useState(false);
  const savedReminder=useMemo(()=>saved?subscriptionReminder(saved):null,[saved]);
 
- useEffect(()=>{
-  let active=true;
-  if(!supabase||!profileId||profileId==='legacy')return;
-  void supabase.from('subscriptions').select('*').eq('profile_id',profileId).order('next_date').then(({data,error})=>{
-   if(!active)return;
-   if(error)setError(tr('Abonamentele nu sunt disponibile. Actualizează baza de date și încearcă din nou.'));
-   else setItems(data||[]);
-  });
-  return()=>{active=false;};
- },[profileId]);
+ useLayoutEffect(()=>{
+  const list=subscriptionList.current;
+  if(!list)return;
+  const cards=Array.from(list.querySelectorAll('article'));
+
+  // Keep the row-by-row reading order while each desktop column stacks independently.
+  const positionCards=()=>{
+   const gap=parseFloat(getComputedStyle(list).columnGap);
+   const heights=cards.map(card=>card.getBoundingClientRect().height);
+   const columnHeights=[0,0];
+   cards.forEach((card,index)=>{
+    const column=index%2;
+    card.style.setProperty('--du-sub-card-top',`${columnHeights[column]}px`);
+    columnHeights[column]+=heights[index]+gap;
+   });
+   const height=cards.length?Math.max(...columnHeights)-gap:0;
+   list.style.setProperty('--du-sub-list-height',`${height}px`);
+  };
+
+  positionCards();
+  const observer=new ResizeObserver(positionCards);
+  cards.forEach(card=>observer.observe(card,{box:'border-box'}));
+  return ()=>observer.disconnect();
+ },[items,summary]);
 
  useEffect(()=>{
   if(!mode)return;
@@ -155,7 +153,7 @@ export default function Subscriptions({profileId,summary=false,onOpen,startAddin
  }
  async function save(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault();
-  if(!supabase||busy||!mode)return;
+  if(!supabase||loading||busy||!mode)return;
   const form=new FormData(event.currentTarget);
   const name=String(form.get('name')).trim(),amount=Number(form.get('amount'));
   const months=Number(form.get('months'));
@@ -190,7 +188,6 @@ export default function Subscriptions({profileId,summary=false,onOpen,startAddin
    setSaved(data);
    setMode(null);
    setEditing(null);
-   onSaved?.();
   }catch{setError(tr('Nu am putut salva abonamentul. Încearcă din nou.'));}
   finally{setBusy(false);}
  }
@@ -237,7 +234,7 @@ export default function Subscriptions({profileId,summary=false,onOpen,startAddin
  if(summary)return <section className="ep-card du-subscriptions du-sub-summary">
   <div className="du-sub-heading">
    <div><span className="du-sub-icon"><CreditCard size={20}/></span><div><h2>{tr('Abonamente')}</h2>
-    <p>{error?tr('Abonamentele nu au putut fi încărcate.'):active.length?tr('{0} abonamente urmărite',active.length):tr('Urmărește plățile recurente într-un singur loc.')}</p>
+    <p>{error||failed?tr('Abonamentele nu au putut fi încărcate.'):active.length?tr('{0} abonamente urmărite',active.length):tr('Urmărește plățile recurente într-un singur loc.')}</p>
    </div></div>
    <button type="button" className="ep-secondary" onClick={onOpen}>{tr('Vezi abonamentele')}</button>
   </div>
@@ -251,26 +248,26 @@ export default function Subscriptions({profileId,summary=false,onOpen,startAddin
   <div className="du-sub-heading">
    <div><span className="du-sub-icon"><CreditCard size={20}/></span><div><h2>{tr('Abonamentele mele')}</h2><p>{tr('Tot ce plătești regulat, într-un singur loc.')}</p></div></div>
    {profileId!=='legacy'&&!mode&&<div className="du-sub-actions">
-    <button type="button" className="ep-primary" disabled={busy} onClick={()=>startForm('trial')}><Plus size={16}/>{tr('Adaugă perioadă de probă')}</button>
-    <button type="button" className="ep-secondary" disabled={busy} onClick={()=>startForm('renewal')}><Plus size={16}/>{tr('Adaugă abonament')}</button>
+    <button type="button" className="ep-primary" disabled={busy||loading} onClick={()=>startForm('trial')}><Plus size={16}/>{tr('Adaugă perioadă de probă')}</button>
+    <button type="button" className="ep-secondary" disabled={busy||loading} onClick={()=>startForm('renewal')}><Plus size={16}/>{tr('Adaugă abonament')}</button>
    </div>}
   </div>
 
-  {error&&<p className="ep-error" role="alert">{error}</p>}
+  {(error||failed)&&<p className="ep-error" role="alert">{error||tr('Abonamentele nu au putut fi încărcate.')}</p>}
   {profileId==='legacy'&&<p>{tr('Actualizează baza de date pentru a folosi abonamentele.')}</p>}
   {saved&&<div className="du-sub-saved" ref={savedNotice} tabIndex={-1}>
-   {savedReminder&&openSettings?<DocumentSaved doc={savedReminder} openSettings={openSettings} subscription/>
+   {savedReminder&&openSettings?<DocumentSaved doc={savedReminder} openSettings={openSettings} subscription delivery={delivery}/>
     :<p role="status">{tr('„{0}” a fost salvat.',saved.name)} {tr('Reamintirile sunt oprite pentru acest abonament.')}</p>}
   </div>}
 
   {mode&&profileId!=='legacy'&&<form className="du-sub-form" key={(editing?.id||'new')+'-'+mode} onSubmit={save}>
    <div className="du-sub-form-title">
     <h3 ref={formHeading} tabIndex={-1}>{tr(editing?'Editează abonamentul':mode==='trial'?'Perioadă de probă nouă':'Abonament nou')}</h3>
-    {!editing&&<button type="button" className="ep-secondary" disabled={busy} onClick={()=>startForm(mode==='trial'?'renewal':'trial')}>
+    {!editing&&<button type="button" className="ep-secondary" disabled={busy||loading} onClick={()=>startForm(mode==='trial'?'renewal':'trial')}>
      {tr(mode==='trial'?'Adaugă abonament':'Adaugă perioadă de probă')}
     </button>}
    </div>
-   <fieldset className="du-sub-inputs" disabled={busy}>
+   <fieldset className="du-sub-inputs" disabled={busy||loading}>
     <label>{tr('Serviciu')}<input name="name" required maxLength={120} value={serviceName} onChange={event=>setServiceName(event.target.value)} placeholder="Netflix, Spotify…"/></label>
     {!editing&&<div className="du-service-suggestions">
      <span>{tr('Alege un serviciu sau scrie alt nume')}</span>
@@ -330,26 +327,47 @@ export default function Subscriptions({profileId,summary=false,onOpen,startAddin
     </div>
    </div>
    {upcoming.length===0?<p>{tr('Nicio plată în acest interval.')}</p>:<ul>
-    {upcoming.map(item=><li key={item.id}><span>{item.name} <small>{item.trial_ends_on&&tr('Prima plată')}</small></span><time dateTime={item.next_date}>{formatDate(item.next_date)}</time><strong>{formatAmount(item)}</strong></li>)}
+    {upcoming.map(item=><li key={item.id} className={item.trial_ends_on?'du-sub-charge-trial du-trial-accent':undefined}>
+     <div className="du-sub-service">
+      <span>{item.name}</span>
+      {item.trial_ends_on&&<span className="du-trial-badge">{tr('Perioadă de probă')}</span>}
+     </div>
+     <time dateTime={item.next_date}>{formatDate(item.next_date)}</time>
+     <div className="du-sub-charge-amount">
+      <strong>{formatAmount(item)}</strong>
+      {item.trial_ends_on&&<small>{tr('Prima plată')}</small>}
+     </div>
+    </li>)}
    </ul>}
    <small>{tr('Datele plăților se actualizează manual.')}</small>
   </section>}
-  {items.length===0&&!mode&&!error&&<p className="du-sub-empty">{tr('Adaugă primul abonament și vezi cât te costă lunar.')}</p>}
+  {items.length===0&&!mode&&!error&&!failed&&!loading&&<p className="du-sub-empty">{tr('Adaugă primul abonament și vezi cât te costă lunar.')}</p>}
 
-  <div className="du-sub-list">{items.map(item=>{
+  <div className="du-sub-list" ref={subscriptionList}>{items.map(item=>{
    const link=billingLink(item);
-   const label=item.cancelled_at?'Ultima dată salvată:':item.trial_ends_on?'Prima plată:':'Următoarea plată:';
-   return <article id={'subscription-'+item.id} key={item.id}>
+   const deadline=!item.cancelled_at&&item.trial_ends_on?(item.cancel_by||item.trial_ends_on):null;
+   return <article id={'subscription-'+item.id} key={item.id} className={deadline?'du-sub-trial du-trial-accent':undefined}>
     <ServiceIcon name={item.name}/>
     <div className="du-sub-name">
-     <strong>{item.name} {item.cancelled_at?<em className="du-sub-cancelled">{tr('Anulat în Rivse')}</em>:item.trial_ends_on&&<em className="du-sub-cancelled">{tr('Perioadă de probă')}</em>}</strong>
-     <small>{tr(label)} {formatDate(item.next_date)}</small>
-     {item.trial_ends_on&&<small>{tr('Sfârșitul perioadei de probă:')} {formatDate(item.trial_ends_on)}</small>}
-     {item.cancel_by&&!item.cancelled_at&&<small>{tr('Anulează până la:')} {formatDate(item.cancel_by)}</small>}
+     <div className="du-sub-service">
+      <strong>{item.name}</strong>
+      {deadline&&<span className="du-trial-badge">{tr('Perioadă de probă')}</span>}
+      {item.cancelled_at&&<em className="du-sub-cancelled">{tr('Anulat în Rivse')}</em>}
+     </div>
+     {deadline?<div className="du-sub-trial-deadline">
+      <CalendarDays size={15} aria-hidden="true"/>
+      <small>{tr(item.cancel_by?'Anulează până la:':'Sfârșitul perioadei de probă:')} <time dateTime={deadline}>{formatDate(deadline)}</time></small>
+     </div>:<small>{tr(item.cancelled_at?'Ultima dată salvată:':'Următoarea plată:')} {formatDate(item.next_date)}</small>}
+     {deadline&&item.trial_ends_on&&deadline!==item.trial_ends_on&&<small>{tr('Sfârșitul perioadei de probă:')} {formatDate(item.trial_ends_on)}</small>}
     </div>
-    <div className="du-sub-amount"><strong>{formatAmount(item)}</strong><small>{tr(item.interval_months===1?'lunar':item.interval_months===12?'anual':'la {0} luni',item.interval_months)}</small></div>
+    <div className="du-sub-amount">
+     {deadline&&<small>{tr('Prima plată')}</small>}
+     <strong>{formatAmount(item)}</strong>
+     <small>{deadline?<time dateTime={item.next_date}>{formatDate(item.next_date)}</time>:tr(item.interval_months===1?'lunar':item.interval_months===12?'anual':'la {0} luni',item.interval_months)}</small>
+    </div>
     <button type="button" className="ep-icon-button" disabled={busy} aria-label={tr('Editează')+' '+item.name} onClick={()=>startForm(item.trial_ends_on?'trial':'renewal',item)}><Pencil size={16}/></button>
     <button type="button" className="ep-icon-button" disabled={busy} aria-label={tr('Șterge')+' '+item.name} onClick={()=>void remove(item)}><Trash2 size={16}/></button>
+    {!item.cancelled_at&&<SubscriptionReminderStatus item={subscriptionReminder(item)} delivery={delivery}/>}
     <details className="du-sub-manage" open={item.id===focusId||undefined}>
      <summary><span className="du-manage-icon"><Settings2 size={16}/></span><span><strong>{tr('Gestionează abonamentul')}</strong><small>{tr(channels[item.billing_channel||'other'])}</small></span><ChevronDown className="du-manage-chevron" size={17}/></summary>
      <p>{tr('Anulează la furnizorul care te facturează. Rivse nu poate anula abonamentul pentru tine.')}</p>
@@ -357,7 +375,7 @@ export default function Subscriptions({profileId,summary=false,onOpen,startAddin
      {!link&&<p>{tr('Verifică ultima chitanță ca să găsești contul sau furnizorul care te facturează.')}</p>}
      <div className="du-sub-actions">
       <button type="button" className="ep-secondary" disabled={busy} onClick={()=>void setCancelled(item,!item.cancelled_at)}>{tr(item.cancelled_at?'Marchează activ':'Am anulat la furnizor')}</button>
-      {item.trial_ends_on&&!item.cancelled_at&&<button type="button" className="ep-secondary" disabled={busy} onClick={()=>startForm('renewal',item)}>{tr('Continuă ca abonament recurent')}</button>}
+      {item.trial_ends_on&&!item.cancelled_at&&<button type="button" className="ep-secondary" disabled={busy||loading} onClick={()=>startForm('renewal',item)}>{tr('Continuă ca abonament recurent')}</button>}
      </div>
     </details>
    </article>;

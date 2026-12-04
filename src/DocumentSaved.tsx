@@ -3,10 +3,12 @@ import {locale,tr} from './i18n';
 import {nextReminder} from './next-reminder';
 import type {ReminderItem} from './next-reminder';
 import {useReminderDelivery} from './reminder-delivery';
+import type {ReminderDelivery} from './reminder-delivery';
 import './document-saved.css';
 
-export default function DocumentSaved({doc,openSettings,firstItem=false,subscription=false}:{doc:ReminderItem;openSettings:()=>void;firstItem?:boolean;subscription?:boolean}) {
- const delivery = useReminderDelivery();
+export default function DocumentSaved({doc,openSettings,firstItem=false,subscription=false,delivery:subscriptionDelivery}:{doc:ReminderItem;openSettings:()=>void;firstItem?:boolean;subscription?:boolean;delivery?:ReminderDelivery}) {
+ const documentDelivery = useReminderDelivery(!subscription);
+ const delivery = subscription?subscriptionDelivery:documentDelivery;
  let uncertain = delivery?.email==='unconfirmed' || delivery?.push==='unconfirmed';
  let next: ReturnType<typeof nextReminder> = null;
  if (delivery) {

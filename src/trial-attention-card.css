@@ -1,0 +1,103 @@
+.pocket-app.ep-workspace .du-trial-accent {
+  --trial-ink: #f2bf75;
+  --trial-wash: #f5aa3518;
+  --trial-border: #f5aa3546;
+  --trial-urgent: #ff9a9f;
+  --trial-urgent-bg: #f261651c;
+}
+.pocket-app.ep-workspace[data-theme=carbon] .du-trial-accent {
+  --trial-ink: #7d4906;
+  --trial-wash: #f5aa3520;
+  --trial-border: #9c691d;
+  --trial-urgent: #952235;
+  --trial-urgent-bg: #fde4e8;
+}
+.pocket-app.ep-workspace .ep-card.du-trial-card {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(14px, 2.4vw, 22px);
+  border-color: var(--trial-border);
+  border-radius: 20px;
+  background: linear-gradient(120deg, var(--trial-wash), transparent 68%), var(--ep-card);
+}
+.du-trial-badge {
+  display: inline-flex;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--trial-wash);
+  color: var(--trial-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.du-trial-card.ep-expiry-slide { flex: 0 0 100%; width: 100%; }
+.du-trial-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.du-trial-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--trial-border);
+  border-radius: 13px;
+  background: var(--trial-wash);
+  color: var(--trial-ink);
+}
+.du-trial-title > span {
+  color: var(--trial-ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+.pocket-app .du-trial-title h3 {
+  margin: 2px 0 0;
+  font-size: clamp(17px, 2vw, 22px);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.du-trial-status {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--trial-wash);
+  color: var(--trial-ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.du-trial-card:is([data-timing=today],[data-timing=overdue]) .du-trial-status {
+  color: var(--trial-urgent);
+  background: var(--trial-urgent-bg);
+}
+.du-trial-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--trial-border);
+  padding-top: 14px;
+}
+.du-trial-date { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.du-trial-date svg { flex: none; color: var(--trial-ink); }
+.du-trial-date span { display: block; color: var(--ep-sub); font-size: 12px; }
+.du-trial-date time { display: block; font-size: 15px; font-weight: 750; line-height: 1.35; }
+.pocket-app .du-trial-open {
+  min-height: 44px;
+  gap: 8px;
+  padding-inline: 12px;
+  text-align: left;
+  white-space: normal;
+}
+.du-trial-open svg { flex: none; color: var(--trial-ink); }
+@media (max-width: 420px) {
+  .du-trial-heading { gap: 9px; }
+  .du-trial-icon { width: 36px; height: 36px; }
+  .du-trial-icon svg { width: 18px; }
+  .du-trial-status { max-width: 92px; padding-inline: 7px; }
+}

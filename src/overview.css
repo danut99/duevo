@@ -29,6 +29,12 @@
 .ov-timing{font-size:12px;line-height:1.5;color:var(--ep-sub);display:inline-block}.ov-timing.overdue{color:#ff9da6}.ov-timing.near{color:#ffb67f}
 .ov-link{display:flex;align-items:center;gap:4px;font-size:12px;line-height:1.7;background:none;color:#ff986e;padding:7px 0 0;text-align:left}
 .ov-link:hover{text-decoration:underline;text-underline-offset:3px}
+.ov-trial-list{display:grid;gap:12px}
+.ov-trial-list:has(+.ov-attention-card){margin-bottom:14px}
+@media(min-width:1000px){
+ .ov-columns .ov-trial-list:last-child{flex:1}
+ .pocket-app.ep-workspace .ov-columns .ov-trial-list:last-child>.du-trial-card:only-child{align-content:space-between}
+}
 .ep-overview .ov-action .ep-icon-button{width:36px;height:36px}
 .ov-list-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;min-height:48px;width:100%;padding:16px 0;background:none;color:var(--ep-text);border-top:1px solid var(--ep-border)}
 .ov-caught-up{min-height:288px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 18px;gap:12px}.ov-caught-up>svg{color:#65cfa6}.ov-caught-up h3{font-size:17px;font-weight:650}.ov-caught-up p{font-size:14px;color:var(--ep-sub);line-height:1.8;max-width:300px}

@@ -10,3 +10,18 @@ export function notificationPayload(documentId:string,version:number,leadDays:nu
 }
 export function responseCode(error:unknown):number{const code=Number((error as {statusCode?:number})?.statusCode);return Number.isInteger(code)&&code>=400&&code<=599?code:503}
 
+
+export function subscriptionNotification(id:string,version:number,leadDays:number,name:string,trial:boolean,language:'ro'|'en'){
+ const en=language==='en';
+ const label=name.replace(/[\r\n]+/g,' ').slice(0,120);
+ const timing=en
+  ? (leadDays===1?'tomorrow':'in '+leadDays+' days')
+  : (leadDays===1?'mâine':'în '+leadDays+' zile');
+ const body=trial
+  ? (en?'Free trial deadline for ':'Termen pentru perioada de probă: ')+label+' '+timing+'.'
+  : (en?'Upcoming charge for ':'Urmează o plată pentru ')+label+' '+timing+'.';
+ return {
+  title:'Rivse',body,url:'/documents?category=Subscriptions&subscription='+encodeURIComponent(id),
+  tag:['subscription',id,version,leadDays].join('-'),
+ };
+}

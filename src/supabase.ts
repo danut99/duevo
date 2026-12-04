@@ -14,6 +14,11 @@ export async function hasSavedSubscriptions(profileId:string){
  if(error)throw error;
  return !!data?.length;
 }
+export async function subscriptionProfile(id:string){
+ const {data,error}=await client().from('subscriptions').select('profile_id').eq('id',id).maybeSingle();
+ if(error)throw error;
+ return data?.profile_id as string|undefined;
+}
 export async function hasReminderSchema(){const {error}=await client().from('documents').select('reminder_days,version').limit(0);return !error}
 let issuedDateSupport:Promise<boolean>|undefined;
 async function hasIssuedDate(){return issuedDateSupport??=Promise.resolve(client().from('documents').select('issued_on').limit(0)).then(({error})=>!error)}

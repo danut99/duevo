@@ -3,6 +3,7 @@ import {normalizeReminders} from './reminder-utils';
 
 export type ReminderChannel = 'email' | 'push';
 export type ReminderSchedule = {channel: ReminderChannel; timezone: string; hours: number[]};
+export type ReminderItem = Pick<Doc,'name'|'expires'|'days'|'reminderDays'|'completedAt'|'entryType'|'eventTime'|'eventTimezone'|'eventReminderMinutes'>;
 const dayMs = 86_400_000;
 
 function localTime(date: string, time: string, timezone: string): number {
@@ -21,7 +22,7 @@ function localTime(date: string, time: string, timezone: string): number {
  return Math.max(...(matching.length ? matching : candidates));
 }
 
-export function nextReminder(doc: Doc, schedules: ReminderSchedule[], now = Date.now()) {
+export function nextReminder(doc: ReminderItem, schedules: ReminderSchedule[], now = Date.now()) {
  const candidates: {at: number; channel: ReminderChannel; timezone: string}[] = [];
  const expiry = Date.parse(doc.expires + 'T00:00:00Z');
  if (!Number.isFinite(expiry) || doc.completedAt) return null;

@@ -31,7 +31,7 @@ const internationalSteps = [
   summary: 'Next payment and monthly total',
   title: 'You meant to cancel the free trial.',
   accent: 'Then the charge showed up.',
-  text: 'The trial ended and your card was charged 24 USD for a yearly plan. Save the trial in Subscriptions to see what it adds to your monthly total. Add the first payment as a separate deadline and Rivse will give you a heads-up before you’re billed.',
+  text: 'The trial ended and your card was charged 24 USD for a yearly plan. Save the trial in Subscriptions to see what it adds to your monthly total. Set a reminder in the subscription to get a heads-up before you’re billed.',
   Illustration: SubscriptionExample,
  },
  {
@@ -85,7 +85,7 @@ export default function IntroWalkthrough({signedIn, international = false}:{sign
    <div className="ep-walk-controls">
     {step>0&&<button type="button" className="ep-icon-button" aria-label={international ? 'Previous example' : tr("Pasul anterior")} onClick={()=>setStep(step-1)}><ArrowLeft size={18}/></button>}
     {step<visibleSteps.length-1 ? <button type="button" className="ep-secondary" onClick={()=>setStep(step+1)}>{international ? 'Next example' : tr("Pasul următor")} <ArrowRight size={17}/></button>
-     : <a className="ep-secondary" href={signedIn?'/app':'/register'}>{signedIn ? tr("Deschide portofelul") : international ? 'Create a free account' : tr("Creează cont")}<CheckCircle2 size={17}/></a>}
+     : <a className="ep-secondary" href={signedIn ? (international ? '/app' : '/documents') : '/register'}>{signedIn ? tr("Deschide portofelul") : international ? 'Create a free account' : tr("Creează cont")}<CheckCircle2 size={17}/></a>}
    </div>
   </div>
  <div className="ep-walk-visual" aria-label={`${tr("Exemplu")}: ${tr(current.label)}`}>
@@ -104,7 +104,7 @@ function SubscriptionExample() {
    <b>24 USD / year</b>
   </div>
   <dl className="rivse-en-payment-summary">
-   <div><dt>Separate reminder</dt><dd>16 March</dd></div>
+   <div><dt>Reminder before payment</dt><dd>16 March</dd></div>
    <div><dt>Estimated monthly total</dt><dd>2 USD</dd></div>
   </dl>
  </>;

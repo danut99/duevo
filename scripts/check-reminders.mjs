@@ -27,6 +27,13 @@ runInContext(readFileSync('public/sw.js','utf8').replace(/^\uFEFF/,''),context);
 handlers.push({data:{json:()=>({body:'Test',url:'https://evil.test/',tag:'x'})},waitUntil:promise=>pending=promise});await pending;assert.equal(shown[0][1].data.url,'/reminders');
 handlers.notificationclick({notification:{close:()=>{},data:{url:'//evil.test/'}},waitUntil:promise=>pending=promise});await pending;assert.equal(navigated[0],'https://example.test/reminders');
 handlers.notificationclick({notification:{close:()=>{},data:{url:'/documents/abc-123'}},waitUntil:promise=>pending=promise});await pending;assert.equal(navigated[1],'https://example.test/documents/abc-123');
+const subscriptionPath='/documents?category=Subscriptions&subscription=11111111-1111-4111-8111-111111111111';
+handlers.push({data:{json:()=>({url:subscriptionPath})},waitUntil:promise=>pending=promise});await pending;
+assert.equal(shown[1][1].data.url,subscriptionPath);
+handlers.notificationclick({notification:{close:()=>{},data:{url:subscriptionPath}},waitUntil:promise=>pending=promise});await pending;
+assert.equal(navigated[2],'https://example.test'+subscriptionPath);
+handlers.notificationclick({notification:{close:()=>{},data:{url:subscriptionPath+'&next=//evil.test'}},waitUntil:promise=>pending=promise});await pending;
+assert.equal(navigated[3],'https://example.test/reminders');
 console.log('PASS: calendar escaping/folding/date boundaries and multiple alarms; endpoint restrictions; generic push payload; notification clicks stay on the app origin.');
 
 assert(notificationPayload('id',2,14,'Eu','Asigurare RCA','document').body.includes('Asigurare RCA expir\u0103 \u00een 14 zile'));

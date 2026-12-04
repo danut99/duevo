@@ -3,7 +3,8 @@ import nodemailer from 'npm:nodemailer@10.6.1';
 Deno.test('email authenticates callers, restricts recipients, rate limits tests and cancels stale documents',async()=>{
  const originalServe=Deno.serve,originalFetch=globalThis.fetch,originalTransport=nodemailer.createTransport;
  for(const [key,value] of Object.entries({SUPABASE_URL:'https://supabase.test',SUPABASE_SERVICE_ROLE_KEY:'test-key',GMAIL_APP_PASSWORD:'test-password',EMAIL_CRON_SECRET:'a'.repeat(64)}))Deno.env.set(key,value);
- let handler:(req:Request)=>Promise<Response>,verified=true,rateLimited=false,stale=false,smtpFailure=false,language='ro',digest:'none'|'due'|'missing'|'nothing'='none';
+ let handler:(req:Request)=>Promise<Response>,verified=true,rateLimited=false,enabled=true,stale=false,smtpFailure=false,language='ro',digest:'none'|'due'|'missing'|'nothing'='none';
+ const retryAt='2026-12-04T10:15:00Z';
  const digestResults:number[]=[];
  const sent:Record<string,unknown>[]=[],results:number[]=[];
  Object.defineProperty(Deno,'serve',{configurable:true,value:(fn:typeof handler)=>{handler=fn;return {}}});
@@ -16,7 +17,11 @@ Deno.test('email authenticates callers, restricts recipients, rate limits tests 
   else if(url.pathname.startsWith('/auth/v1/admin/users/'))response={user:user()};
   else if(url.pathname==='/rest/v1/email_preferences'){
    assert.equal(url.searchParams.get('user_id'),'eq.'+user().id);
-   response=req.method==='PATCH'?(rateLimited?[]:[{user_id:user().id}]):{enabled:true,hour:9,timezone:'UTC'};
+   response={enabled,hour:9,timezone:'UTC'};
+  }
+  else if(url.pathname==='/rest/v1/rpc/email_test_status'){
+   assert.equal(body.account_id,user().id);
+   response={allowed:enabled&&!rateLimited,retryAt:enabled&&(rateLimited||body.reserve)?retryAt:null};
   }
   else if(url.pathname==='/rest/v1/rpc/email_health')response={lastRun:new Date().toISOString()};
   else if(url.pathname==='/rest/v1/rpc/claim_email_deliveries')response=[{id:'delivery',lease_token:'lease',document_id:'doc',user_id:user().id,document_version:2,lead:7}];
@@ -41,12 +46,22 @@ Deno.test('email authenticates callers, restricts recipients, rate limits tests 
   const auth={authorization:'Bearer valid-user'},cron={'x-cron-secret':'a'.repeat(64)};
   assert.equal((await (await request({action:'config'},auth)).json()).configured,true);
   verified=false;assert.equal((await request({action:'test'},auth)).status,403);assert.equal(sent.length,0);
-  verified=true;assert.equal((await request({action:'test',to:'attacker@example.test',text:'injected'},auth)).status,200);
+  verified=true;enabled=false;assert.equal((await request({action:'test'},auth)).status,403);assert.equal(sent.length,0);
+  enabled=true;const test=await request({action:'test',to:'attacker@example.test',text:'injected'},auth);
+  assert.equal(test.status,200);assert.deepEqual(await test.json(),{accepted:true,retryAt});
   assert.equal(sent[0].to,'owner@example.test');assert(!String(sent[0].text).includes('injected'));
   assert.deepEqual(sent[0].from,{name:'Rivse',address:'hello.rivse@gmail.com'});
   assert(String(sent[0].html).includes('A ajuns. Suntem conectați.'));
   assert(String(sent[0].text).includes('Emailul de test a ajuns.'));
-  rateLimited=true;assert.equal((await request({action:'test'},auth)).status,429);rateLimited=false;
+  rateLimited=true;
+  const limited=await request({action:'test'},auth);
+  assert.equal(limited.status,429);assert.equal((await limited.json()).retryAt,retryAt);assert.equal(sent.length,1);
+  assert.equal((await (await request({action:'config'},auth)).json()).testRetryAt,retryAt);
+  rateLimited=false;
+  smtpFailure=true;
+  const failedTest=await request({action:'test'},auth);
+  assert.equal(failedTest.status,502);assert.equal((await failedTest.json()).retryAt,retryAt);
+  smtpFailure=false;
   assert.equal((await (await request({action:'dispatch'},cron)).json()).accepted,1);assert.equal(results.at(-1),200);
   assert(String(sent[1].html).includes('RCA'));assert(String(sent[1].html).includes('01.12.2026'));
   assert.equal(sent[1].messageId,'<delivery@rivse.com>');

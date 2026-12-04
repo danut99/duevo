@@ -258,7 +258,7 @@ export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authEr
    </div>
    <HeroPreview international={international}/>
   </div>
-  {signedIn ? <a className="ep-intro-start" href="/app"><span className="ep-intro-start-icon"><ArrowRight size={22}/></span><span><strong>{tr("Deschide Portofelul")}</strong><small>{tr("Vezi ce expiră și ce urmează")}</small></span><ChevronRight size={18}/></a>
+  {signedIn ? <a className="ep-intro-start" href={international ? '/app' : '/documents'}><span className="ep-intro-start-icon"><ArrowRight size={22}/></span><span><strong>{tr("Deschide Portofelul")}</strong><small>{international ? tr("Vezi ce expiră și ce urmează") : 'Acte, mașini și abonamente'}</small></span><ChevronRight size={18}/></a>
    : international ? <div className="ep-auth-actions rivse-en-signup">
     <HeroGoogleSignIn onClick={onGoogleSignIn} busy={googleBusy} error={authError} emailHref="/register"/>
     <p>No payment card required.</p>

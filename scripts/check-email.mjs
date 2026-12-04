@@ -19,6 +19,32 @@ try{
  await asUser(b);assert.equal((await db.query('select * from public.email_preferences')).rows.length,0);
  await assert.rejects(()=>db.query("select public.save_email_preferences(true,0,'UTC')"));
  await db.exec('reset role');
+
+ // The migration retains the last test for existing users and adds a rolling quota.
+ await db.query('update public.email_preferences set last_test_at=now() where user_id=$1',[a]);
+ await db.exec(readFileSync('supabase/migrations/202612040003_email_test_limits.sql','utf8'));
+ const testStatus=async (reserve=false,id=a)=>(await db.query('select public.email_test_status($1,$2) status',[id,reserve])).rows[0].status;
+ await asUser(a);await assert.rejects(()=>testStatus(true));
+ await db.exec('reset role');await db.exec('set role service_role');
+ assert.deepEqual(await testStatus(true,b),{allowed:false,retryAt:null});
+ const previousTest=await testStatus();
+ assert.equal(previousTest.allowed,false);
+ assert(Date.parse(previousTest.retryAt)>Date.now()+14*60000);
+ await db.query("update public.email_preferences set last_test_at=now()-interval '16 minutes' where user_id=$1",[a]);
+ assert.deepEqual(await testStatus(),{allowed:true,retryAt:null});
+ const reservations=await Promise.all([testStatus(true),testStatus(true)]);
+ assert.deepEqual(reservations.map(status=>status.allowed),[true,false]);
+ assert.equal(reservations[0].retryAt,reservations[1].retryAt);
+ await db.query("update public.email_preferences set last_test_at=now()-interval '16 minutes' where user_id=$1",[a]);
+ assert.deepEqual(await testStatus(true),{allowed:false,retryAt:reservations[0].retryAt});
+ await asUser(a);
+ await db.query("select public.save_email_preferences(false,0,'UTC')");
+ await db.query("select public.save_email_preferences(true,0,'UTC')");
+ await db.exec('reset role');
+ assert.deepEqual(await testStatus(),{allowed:false,retryAt:reservations[0].retryAt});
+ await db.query("update public.email_preferences set previous_test_at=now()-interval '24 hours' where user_id=$1",[a]);
+ assert.deepEqual(await testStatus(),{allowed:true,retryAt:null});
+
  const doc=(await db.query("insert into public.documents(user_id,name,expires,reminder_days) values($1,'RCA',current_date+7,array[7]) returning id",[a])).rows[0];
  let job=(await db.query('select * from public.claim_email_deliveries(5)')).rows[0];assert(job);
  assert.equal((await db.query('select * from public.claim_email_deliveries(5)')).rows.length,0);
@@ -40,5 +66,5 @@ try{
  assert.equal((await db.query('select * from public.claim_email_deliveries(5)')).rows.length,0);
  await db.exec("insert into public.documents(user_id,name,expires,reminder_days,entry_type,event_time,event_reminder_minutes) values('"+a+"','Dentist',current_date,'{}','other',(now() at time zone 'UTC')::time+interval '10 minutes',array[15])");
  assert.equal((await db.query('select * from public.claim_email_deliveries(5)')).rows[0].lead,-15);
- console.log('PASS: email opt-in, verified recipients, timezone checks, RLS, protected queue, deduplication, retries, stale leases, disable/re-enable, completion, minute reminders.');
+ console.log('PASS: email test cooldown and rolling quota, protected preferences and queue, deduplication, retries, stale leases, disable/re-enable, completion, minute reminders.');
 }finally{await db.close()}

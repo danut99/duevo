@@ -74,3 +74,32 @@ export function businessDigestMail(o:{name:string;items:DigestItem[];overdue:num
  const text=(en?`Hello!\n\n${count} due ${count===1?'date needs':'dates need'} attention today for ${o.name}:\n`:`Salut!\n\n${count} ${count===1?'scadență cere':'scadențe cer'} atenție azi pentru ${o.name}:\n`)+shown.map(i=>`- ${kind(i)} · ${i.client}${i.plate?' · '+i.plate:''} · ${when(i.days)} (${date(i.due_date)})`).join('\n')+(more>0?(en?`\n…and ${more} more.`:`\n…și încă ${more}.`):'')+(o.overdue?(en?`\n\nOverdue and still open: ${o.overdue}.`:`\n\nDepășite și nerezolvate: ${o.overdue}.`):'')+`\n\n${en?'Open the dashboard':'Deschide panoul'}: ${business}\n${en?'The Rivse team':'Echipa Rivse'}`;
  return {subject:en?`Rivse Business: ${count} due ${count===1?'date':'dates'} today`:`Rivse Business: ${count} ${count===1?'scadență':'scadențe'} de urmărit azi`,text,html:layout({language,preview:en?`${count} clients to contact today. Open your dashboard.`:`${count} clienți de contactat azi. Deschide panoul.`,label:en?'RIVSE BUSINESS · DAILY DIGEST':'RIVSE BUSINESS · LISTA ZILEI',title:en?'Who to contact today.':'Pe cine contactezi azi.',intro:en?`Good morning! Here are the due dates for ${o.name} that reached your reminder intervals today.`:`Bună dimineața! Acestea sunt scadențele pentru ${o.name} care au ajuns azi la intervalele alese.`,detail,button:en?'Open dashboard':'Deschide panoul',url:business,note:en?'Contact the client, then mark them as contacted or record the renewal in Rivse.':'Contactează clientul, apoi marchează-l ca „Contactat” sau înregistrează reînnoirea în Rivse.',footer})};
 }
+
+export function subscriptionMail(item:{
+ id:string;name:string;amount:number;currency:string;next_date:string;trial_ends_on?:string|null;cancel_by?:string|null;
+},language:'ro'|'en'='ro'):EmailMessage{
+ const en=language==='en';
+ const isTrial=!!item.trial_ends_on;
+ const url=home+'/documents?category=Subscriptions&subscription='+encodeURIComponent(item.id);
+ const date=(value:string)=>en
+  ?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'))
+  :dateLabel(value);
+ const amount=new Intl.NumberFormat(en?'en-GB':'ro-RO',{style:'currency',currency:item.currency}).format(Number(item.amount));
+ const title=isTrial?(en?'Your free trial is ending':'Perioada de probă se încheie'):(en?'Upcoming subscription charge':'Urmează o plată pentru abonament');
+ const button=en?'Manage subscription':'Gestionează abonamentul';
+ const rows=[
+  item.name,
+  ...(item.trial_ends_on?[(en?'Trial ends: ':'Perioada de probă se încheie pe: ')+date(item.trial_ends_on)]:[]),
+  ...(item.cancel_by?[(en?'Cancel by: ':'Anulează până la: ')+date(item.cancel_by)]:[]),
+  (isTrial?(en?'First charge: ':'Prima plată: '):(en?'Next charge: ':'Următoarea plată: '))+amount+' · '+date(item.next_date),
+ ];
+ const note=en?'Open Rivse for the billing provider and cancellation options.':'Deschide Rivse pentru furnizorul care facturează și opțiunile de anulare.';
+ const footer=en?'You can turn off subscription reminders in Rivse.':'Poți opri reamintirile pentru abonamente din Rivse.';
+ return {
+  subject:'Rivse: '+title,
+  text:title+'\n\n'+rows.join('\n')+'\n\n'+button+': '+url+'\n\n'+note,
+  html:layout({language,preview:title,label:en?'SUBSCRIPTIONS':'ABONAMENTE',title,intro:note,
+   detail:rows.map(row=>'<p style="margin:0 0 8px;overflow-wrap:anywhere;">'+escape(row)+'</p>').join(''),
+   button,url,note:footer,footer:en?'Rivse subscription reminder.':'Reamintire Rivse pentru abonamente.'}),
+ };
+}

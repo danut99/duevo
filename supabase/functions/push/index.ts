@@ -2,7 +2,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import {timingSafeEqual} from 'node:crypto';
-import {allowedEndpoint,notificationPayload,responseCode} from './logic.ts';
+import {allowedEndpoint,notificationPayload,responseCode,subscriptionNotification} from './logic.ts';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-cron-secret','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{...cors,'Content-Type':'application/json'}});
 const url=Deno.env.get('SUPABASE_URL')!,service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -27,9 +27,28 @@ Deno.serve(async req=>{
     let code=400;
     if(allowedEndpoint(job.endpoint)){
      // A document may have been renewed/deleted after this batch was claimed.
-     const {data:current,error:readError}=await admin.from('documents').select('reminder_version,profile_id,completed_at,name,entry_type,user_id').eq('id',job.document_id).maybeSingle();
+     const {data:current,error:readError}=await admin.from('documents').select('reminder_version,profile_id,completed_at,name,entry_type,user_id,expires,subscription_id').eq('id',job.document_id).maybeSingle();
      if(readError)code=503;else if(!current||current.completed_at||current.reminder_version!==job.document_version){const {error:cancelError}=await admin.from('push_deliveries').update({status:'cancelled',error_code:'document_changed',lease_token:null,lease_until:null}).eq('id',job.delivery_id).eq('lease_token',job.claim_token);if(cancelError)throw cancelError;continue;}
-     else try{const [{data:profile,error:profileError},{data:{user:owner},error:ownerError}]=await Promise.all([admin.from('wallet_profiles').select('name').eq('id',current.profile_id).maybeSingle(),admin.auth.admin.getUserById(current.user_id)]);if(profileError||ownerError||!owner)throw Error('Recipient unavailable');const result=await webpush.sendNotification({endpoint:job.endpoint,keys:{p256dh:job.p256dh,auth:job.auth}},JSON.stringify(notificationPayload(job.document_id,job.document_version,job.lead_days,profile?.name,current.name,current.entry_type,owner.user_metadata?.duevo_language==='en'?'en':'ro')),{TTL:86400,timeout:8000});code=result.statusCode}catch(error){code=responseCode(error)}
+     else try{
+      const [{data:profile,error:profileError},{data:{user:owner},error:ownerError}]=await Promise.all([
+       admin.from('wallet_profiles').select('name').eq('id',current.profile_id).maybeSingle(),
+       admin.auth.admin.getUserById(current.user_id),
+      ]);
+      if(profileError||ownerError||!owner)throw Error('Recipient unavailable');
+      const language=owner.user_metadata?.duevo_language==='en'?'en':'ro';
+      let payload;
+      if(current.subscription_id){
+       const {data:item,error}=await admin.from('subscriptions').select('id,name,trial_ends_on,cancel_by,next_date,cancelled_at')
+        .eq('id',current.subscription_id).eq('user_id',current.user_id).maybeSingle();
+       if(error)throw error;
+       if(item&&!item.cancelled_at&&(item.cancel_by||item.trial_ends_on||item.next_date)===current.expires)
+        payload=subscriptionNotification(item.id,job.document_version,job.lead_days,item.name,!!item.trial_ends_on,language);
+      }else payload=notificationPayload(job.document_id,job.document_version,job.lead_days,profile?.name,current.name,current.entry_type,language);
+      if(payload){
+       const result=await webpush.sendNotification({endpoint:job.endpoint,keys:{p256dh:job.p256dh,auth:job.auth}},JSON.stringify(payload),{TTL:86400,timeout:8000});
+       code=result.statusCode;
+      }else code=409;
+     }catch(error){code=responseCode(error)}
     }
     const {error:finishError}=await admin.rpc('finish_push_delivery',{delivery_id:job.delivery_id,claim_token:job.claim_token,result_code:code});if(finishError)throw finishError;
     if(code>=200&&code<300)accepted++;else failed++;

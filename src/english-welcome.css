@@ -69,11 +69,3 @@
   border-radius: 10px;
   background: var(--ep-inner);
 }
-
-@media (max-width: 450px) {
-  .ep-welcome-en .rivse-header { flex-wrap: wrap; }
-  .ep-welcome-en .rivse-header-brand img.rivse-full-logo {
-    width: clamp(72px, 23vw, 106px);
-    height: auto;
-  }
-}

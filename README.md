@@ -157,6 +157,32 @@ Profile names can appear on the lock screen. Push messages omit document titles 
 
 `node scripts/check-wallet-profiles.mjs` checks the actual migration with an isolated PostgreSQL-compatible database, including backfill, RLS, composite ownership FK, immutable document membership, default provisioning and repeat application. `node scripts/check-profile-ui.cjs` checks the browser flow with isolated API fixtures against port 5174, without creating live accounts or records.
 
+## Creator video narration
+
+The Creator renderer uses Kokoro for English and Piper's Mihai voice for Romanian. It writes the resulting clips and covers to `outputs/creator-campaign` for review. The Creator page plays the MP4s in `public/creator`.
+
+Install the voice dependencies in a Python environment for rendering:
+
+```powershell
+py -3.12 -m venv outputs/creator-tts/.venv
+$env:CREATOR_PYTHON_PATH = (Resolve-Path outputs/creator-tts/.venv/Scripts/python.exe).Path
+& $env:CREATOR_PYTHON_PATH -m pip install -r scripts/creator-tts-requirements.txt
+```
+
+Save the model files in `outputs/creator-campaign/models`, or point `CREATOR_TTS_MODELS` to an existing model directory:
+
+- English needs `kokoro-v1.0.onnx` and `voices-v1.0.bin`. [Kokoro ONNX model release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)
+- Romanian needs `ro_RO-mihai-medium.onnx` and `ro_RO-mihai-medium.onnx.json`. [Piper Mihai voice release](https://huggingface.co/rhasspy/piper-voices/tree/1af0d6b01d3dbe698a426f0c3424650ef77fc131/ro/ro_RO/mihai/medium)
+
+Set `FFMPEG_PATH` if FFmpeg is outside the shell path. Rendering visuals uses Microsoft Edge and Playwright, available through the installed `playwright` package or `CREATOR_PLAYWRIGHT_PATH`.
+
+```powershell
+node scripts/render-creator-campaign.cjs --narrate --language en --reuse-video
+node scripts/render-creator-campaign.cjs --narrate --clip trial-pdf-plata-anuala --clip cat-costa-abonamentele
+```
+
+`--reuse-video` uses each existing Creator MP4's video track and adds the generated audio. Copy the reviewed MP4s and covers to the corresponding language directories in `public/creator` to include them in the site build.
+
 ## Rivse Business
 
 `/business` is the public Business landing page (same sections and animations as the main landing); `/business/app` is the workspace for insurance brokers, garages and inspection centres. It requires `supabase/migrations/202611300001_business.sql` and then `supabase/migrations/202612020001_business_workspace.sql`, which is additive and repeatable: legacy rows are moved into clients and vehicles before the old `client_name`, `phone` and `plate` columns are dropped.

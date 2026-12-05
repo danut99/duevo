@@ -279,6 +279,7 @@ export const english:Record<string,string>={
   "Rivse pe TikTok.": "Rivse on TikTok.",
   "Descoperă Rivse și urmărește ce mai pregătim pentru actele tale.": "Discover Rivse and follow what we're building for your documents.",
   "Vezi profilul TikTok": "View TikTok profile",
+  "Rețele sociale": "Social media",
   "Ai o problemă cu alertele?": "Having trouble with alerts?",
   "Verifică mai întâi dacă notificările sunt activate pe dispozitivul tău, în pagina Reamintiri.": "First, check that notifications are enabled on your device on the Reminders page.",
   "Pentru siguranța ta, nu trimite parole, CNP-uri sau copii ale actelor prin email.": "For your safety, don't send passwords, personal ID numbers or document copies by email.",

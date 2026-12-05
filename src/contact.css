@@ -19,13 +19,16 @@
 .du-contact-row>div{min-width:0}
 .du-contact-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;background:#ff5d1f15;color:var(--ep-accent);border-radius:11px}
 .du-contact-card h2{font-size:14px;line-height:1.4;font-weight:500;color:var(--ep-sub);margin:0 0 3px}
-.du-contact-email,.du-contact-handle{font-size:16px;line-height:1.5;font-weight:700;color:var(--ep-text);overflow-wrap:anywhere;text-decoration:none}
+.du-contact-email{font-size:16px;line-height:1.5;font-weight:700;color:var(--ep-text);overflow-wrap:anywhere;text-decoration:none}
 .du-contact-email:hover{text-decoration:underline;text-underline-offset:4px}
 .du-contact-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .pocket-app.du-contact .du-contact-description{font-size:14px;line-height:1.5;color:var(--ep-sub);margin:0 0 14px}
 .du-contact :is(a.ep-primary,a.ep-secondary,button.ep-secondary){display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;min-height:44px;padding:10px 13px;font-size:14px;border-radius:10px}
 .du-contact-card .du-contact-copy-status{font-size:13px;line-height:1.5;color:var(--ep-sub);margin:10px 0 0}
-.du-contact-social>.ep-secondary{margin-top:auto}
+.du-contact-social-links{display:grid;gap:8px;width:100%;margin-top:auto}
+.du-contact .du-contact-social-links a{justify-content:flex-start;flex-wrap:wrap}
+.du-contact-social-links svg{flex:none;color:var(--ep-accent)}
+.du-contact-handle{margin-inline-start:auto;color:var(--ep-sub);overflow-wrap:anywhere}
 .du-contact-help{display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px solid var(--ep-border);border-radius:14px;margin-top:14px;background:var(--ep-card)}
 .du-contact-help>svg{flex-shrink:0;color:var(--ep-accent)}
 .du-contact-help h2{flex:1;font-size:14px;line-height:1.4;color:var(--ep-text)}
@@ -43,4 +46,4 @@
 .du-welcome-footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--ep-border);margin-top:28px;padding:22px 0;font-size:14px;color:var(--ep-sub)}
 .du-welcome-footer a{color:var(--ep-text);text-underline-offset:4px}
 
-@media(max-width:650px){.du-contact-shell{padding:16px}.du-contact-intro{gap:14px;margin:20px 0}.du-contact-intro h1{font-size:24px}.du-contact-intro p{font-size:14px}.du-contact-avatar{width:54px;height:54px;border-radius:16px}.du-contact-avatar>.duevo-mark{width:34px;height:34px}.du-contact-grid{grid-template-columns:1fr;gap:12px}.du-contact-card{padding:16px}.du-contact-social{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px}.du-contact-social .du-contact-description{grid-column:1/-1;grid-row:2;margin-bottom:0}.du-contact-social>.ep-secondary{grid-column:2;grid-row:1}.du-contact-social .du-contact-row{margin:0}.du-contact-social>.ep-secondary{margin:0;font-size:12px;padding:10px}.du-contact-help{flex-wrap:wrap;padding:12px}.du-contact-help h2{min-width:100px}.du-contact-help>.ep-secondary{font-size:12px;padding:9px}.du-welcome-footer{flex-wrap:wrap}}
+@media(max-width:650px){.du-contact-shell{padding:16px}.du-contact-intro{gap:14px;margin:20px 0}.du-contact-intro h1{font-size:24px}.du-contact-intro p{font-size:14px}.du-contact-avatar{width:54px;height:54px;border-radius:16px}.du-contact-avatar>.duevo-mark{width:34px;height:34px}.du-contact-grid{grid-template-columns:1fr;gap:12px}.du-contact-card{padding:16px}.du-contact-help{flex-wrap:wrap;padding:12px}.du-contact-help h2{min-width:100px}.du-contact-help>.ep-secondary{font-size:12px;padding:9px}.du-welcome-footer{flex-wrap:wrap}}

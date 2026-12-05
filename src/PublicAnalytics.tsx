@@ -34,6 +34,16 @@ function pageReferrer() {
   return isPublicPage(referrer.pathname) ? referrer.origin + referrer.pathname : '';
 }
 
+function socialCampaign() {
+  const params = new URLSearchParams(location.search);
+  const source = params.get('utm_source');
+  if ((source === 'instagram' || source === 'tiktok') && params.get('utm_medium') === 'social') {
+    // Attribute our public social links without sending the URL query to Analytics.
+    return {campaign_source: source, campaign_medium: 'social'};
+  }
+  return {};
+}
+
 function trackRegistrationClick(event: MouseEvent) {
   if (!(event.target instanceof Element)) return;
   const link = event.target.closest<HTMLAnchorElement>('a[href]');
@@ -52,6 +62,7 @@ function startAnalytics() {
     ads_data_redaction: true,
     page_location: location.origin + location.pathname,
     page_referrer: pageReferrer(),
+    ...socialCampaign(),
   });
   ReactGA.initialize(measurementId, {
     gtagOptions: {

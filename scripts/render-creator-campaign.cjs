@@ -1,13 +1,16 @@
 const { spawn } = require('node:child_process');
-const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
+const { copyFileSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { once } = require('node:events');
+const { join } = require('node:path');
 const { pipeline } = require('node:stream/promises');
-const { chromium } = require(process.env.CREATOR_PLAYWRIGHT_PATH || 'playwright');
+const { parseArgs } = require('node:util');
 const campaign = require('../src/creator-campaign.json');
 const format = require('../src/creator-video-format.json');
 
 const output = 'outputs/creator-campaign';
 const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
+const python = process.env.CREATOR_PYTHON_PATH || 'python';
+const models = process.env.CREATOR_TTS_MODELS || `${output}/models`;
 const fps = 24;
 const cuts = [0, 3.5, 7.5, 11.5, format.seconds];
 
@@ -66,8 +69,48 @@ const stories = {
       ['Ține plata anuală', 'la vedere.', 'Super Duolingo', 'Următoarea plată salvată', 'Adaugă abonamentul în Rivse.'],
     ],
   },
+  'trial-pdf-plata-anuala': {
+    icon: 'calendar', category: 'PERIOADĂ DE PROBĂ',
+    cuts: [0, 3.2, 7.1, 10.8, format.seconds],
+    openingCharge: '120 lei',
+    narration: [
+      'Un PDF. O sută douăzeci de lei.',
+      'Salvează ultima zi în care poți anula.',
+      'Pune o alertă cu trei zile înainte.',
+      'Tu decizi dacă îl păstrezi. Încearcă Rivse.',
+    ],
+    scenes: [
+      ['Un singur PDF.', 'O plată pe un an?', 'Convertor PDF', 'Exemplu de plată anuală', 'Perioada de probă s-a încheiat.'],
+      ['Salvează data', 'de anulare.', 'Convertor PDF', 'Perioadă de probă', 'Adaugă termenul și suma în Rivse.', [['Anulează până la', '17 martie'], ['Prima plată', '120 lei · 18 martie']]],
+      ['Pune o alertă', 'cu 3 zile înainte.', 'Convertor PDF', 'Reamintire înainte de anulare', 'Alegi cât timp vrei să ai la dispoziție.', [['Reamintește-mi cu', '3 zile înainte'], ['Data alertei', '14 martie']]],
+      ['Îl păstrezi?', 'Sau anulezi?', 'Convertor PDF', 'Reamintire setată', 'Adaugă prima perioadă de probă în Rivse.'],
+    ],
+  },
+  'cat-costa-abonamentele': {
+    icon: 'headphones', category: 'ABONAMENTE',
+    cuts: [0, 3.6, 7.4, 11.2, format.seconds],
+    openingCharge: '420 lei',
+    narration: [
+      'Două abonamente. Patru sute douăzeci de lei pe an.',
+      'Împreună, costă treizeci și cinci de lei pe lună.',
+      'Vezi când vine plata anuală.',
+      'Setează o alertă înainte de plată. În Rivse.',
+    ],
+    scenes: [
+      ['Două abonamente.', 'Cât costă pe an?', 'Muzică și stocare', 'Exemplu de cost anual', '25 lei pe lună + 120 lei pe an.'],
+      ['Le pui împreună.', 'Vezi totalul.', 'Estimare lunară', '35 lei pe lună', 'Plata anuală este împărțită la 12 pentru estimare.', [['Muzică', '25 lei / lună'], ['Stocare', '120 lei / an']]],
+      ['Când vine', 'următoarea plată?', 'Stocare în cloud', 'Următoarea plată', 'Știi data și suma pe care le-ai salvat.', [['Data', '25 martie'], ['Valoarea', '120 lei']]],
+      ['Alegi din timp.', 'Pui o alertă.', 'Stocare în cloud', 'Reamintire setată', 'Urmărește-ți abonamentele în Rivse.'],
+    ],
+  },
   'expired-car-documents': {
     icon: 'car', category: 'BEFORE YOU DRIVE',
+    narration: [
+      'Ready to drive? Check when your paperwork expires.',
+      'An expired required document can mean a fine.',
+      'Save the expiry date and set a reminder.',
+      'Add your first deadline at Rivse dot com.',
+    ],
     scenes: [
       ['Keys in hand.', 'Paperwork checked?', 'Car documents', 'Check expiry', 'An ordinary trip. An easy deadline to miss.'],
       ['Expired paperwork.', 'A possible fine.', 'Required document', 'Expired', 'Driving with an expired document that is required where you live can mean a fine.'],
@@ -77,6 +120,12 @@ const stories = {
   },
   'travel-documents': {
     icon: 'travel', category: 'BEFORE YOU TRAVEL',
+    narration: [
+      'Flight booked? Check your passport.',
+      'Check how long it has to stay valid.',
+      'Save the expiry date in Rivse.',
+      'Set an early reminder at Rivse dot com.',
+    ],
     scenes: [
       ['Flight booked.', 'Documents ready?', 'Travel document', 'Valid today', 'Check your travel dates against your document expiry date.'],
       ['Valid today.', 'Valid long enough?', 'Entry requirements', 'Check your destination', 'Some destinations require your document to stay valid beyond your trip.'],
@@ -86,6 +135,12 @@ const stories = {
   },
   'free-trial-renewal': {
     icon: 'play', category: 'YOUTUBE PREMIUM',
+    narration: [
+      'Tried YouTube Premium without ads?',
+      'When your trial ends, billing starts.',
+      'Check your trial end date in your account.',
+      'Set a reminder a few days before it ends.',
+    ],
     scenes: [
       ['Tried YouTube', 'without ads?', 'YouTube Premium', 'Free trial active', 'You started the free trial.'],
       ['Trial ends.', 'Billing starts.', 'YouTube Premium', 'Auto-renewal on', 'Keep it and you’ll pay monthly.'],
@@ -93,8 +148,31 @@ const stories = {
       ['Give yourself', 'time to decide.', 'YouTube Premium', 'Reminder on March 15', 'Save the deadline in Rivse.'],
     ],
   },
+  'pdf-free-trial-surprise': {
+    icon: 'calendar', category: 'FREE TRIAL',
+    cuts: [0, 2.25, 6, 10, format.seconds],
+    openingCharge: '€24',
+    narration: [
+      'Your free trial cost twenty-four euros.',
+      'Save the date you need to cancel by.',
+      'Set a reminder for three days before.',
+      'Give yourself time to decide. Try Rivse dot com.',
+    ],
+    scenes: [
+      ['Forgot a', 'free trial?', 'PDF converter', 'Example annual charge', 'You only needed to convert one PDF.'],
+      ['Save the', 'cancel-by date.', 'PDF converter', 'Free trial', 'Add the deadline and first payment in Rivse.', [['Cancel by', '17 March'], ['First charge', '€24 on 18 March']]],
+      ['Set a reminder', '3 days before.', 'PDF converter', 'Reminder before cancellation deadline', 'Choose how much notice you want.', [['Remind me', '3 days before'], ['Reminder date', '14 March']]],
+      ['Keep it?', 'Or cancel?', 'PDF converter', 'Free trial reminder set', 'Set your first trial reminder in Rivse.'],
+    ],
+  },
   'chatgpt-plus-renewal': {
     icon: 'project', category: 'CHATGPT PLUS',
+    narration: [
+      'Got Chat GPT Plus for one project?',
+      'Check when the next payment is due.',
+      'Want to cancel? Allow at least twenty-four hours.',
+      'Set a reminder a few days ahead.',
+    ],
     scenes: [
       ['Got Plus for', 'one project?', 'ChatGPT Plus', 'Monthly subscription', 'You’ve already handed it in.'],
       ['Another monthly', 'payment is due.', 'ChatGPT Plus', 'Example: billing on March 18', 'Check your next billing date.'],
@@ -104,6 +182,12 @@ const stories = {
   },
   'spotify-after-uninstalling': {
     icon: 'headphones', category: 'SPOTIFY PREMIUM',
+    narration: [
+      'Deleted Spotify? Your plan might still be active.',
+      'You could still be charged again.',
+      'Cancel with the provider who bills you.',
+      'Got confirmation? Mark it canceled in Rivse.',
+    ],
     scenes: [
       ['Deleted Spotify?', 'Check your plan.', 'Spotify Premium', 'App uninstalled', 'You could still be charged.'],
       ['Another charge', 'came through.', 'Spotify Premium', 'Subscription still active', 'Uninstalling leaves your plan active.'],
@@ -113,6 +197,12 @@ const stories = {
   },
   'duolingo-annual-renewal': {
     icon: 'calendar', category: 'SUPER DUOLINGO',
+    narration: [
+      'Paid for Super Duolingo for a year?',
+      'That plan can renew for another year.',
+      'Check the date and how much it will cost.',
+      'Track the next charge in Rivse.',
+    ],
     scenes: [
       ['Bought Super', 'for a year?', 'Super Duolingo', 'Annual subscription', 'Your last lesson was months ago.'],
       ['A year flew by.', 'Another bill is due.', 'Super Duolingo', 'Auto-renewal on', 'An active plan renews for another year.'],
@@ -191,7 +281,7 @@ async function prepareCanvas(page, story, logoSrc) {
 
     function draw(time) {
       const phase = Math.max(0, cuts.findLastIndex(cut => time >= cut));
-      const [headline, punchline, cardTitle, status, detail] = story.scenes[phase];
+      const [headline, punchline, cardTitle, status, detail, fields] = story.scenes[phase];
       const accent = phase === 1 ? red : phase === 3 ? green : amber;
       const start = cuts[phase];
       const motion = Math.max(0, 1 - (time - start) * 5);
@@ -205,21 +295,48 @@ async function prepareCanvas(page, story, logoSrc) {
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      if (phase === 0 && story.openingCharge) {
+        text(headline, 62, 265, 85, white, 850);
+        text(punchline, 62, 360, 85, amber, 850);
+        const receiptY = 451 + motion ** 3 * 12;
+        box(75, receiptY + 13, 533, 336, 31, '#0f0b0d');
+        box(64, receiptY, 533, 336, 31, '#fff3e8');
+        text(status.toUpperCase(), 96, receiptY + 65, 24, '#73352b', 800, 465);
+        text(story.openingCharge, 87, receiptY + 227, 151, '#8e241e', 900, 465);
+        text(cardTitle, 96, receiptY + 285, 34, '#35232a', 750, 465);
+        paragraph(detail, 66, 858, 524);
+        ctx.drawImage(logo, 66, 939, 41, 41);
+        text('Rivse', 120, 970, 30, white, 800);
+        return;
+      }
+
       ctx.drawImage(logo, 66, 122, 48, 48);
       text('Rivse', 129, 158, 36, white, 800);
       text(story.category, 66, 251, 23, accent, 800);
       text(headline, 62, 341, 69, white, 800);
       text(punchline, 62, 428, 69, accent, 800);
 
-      box(75, cardY + 13, 543, 193, 33, '#0f0b0d');
-      box(64, cardY, 543, 193, 33, '#2b2226');
+      const cardHeight = fields ? 291 : 193;
+      box(75, cardY + 13, 543, cardHeight, 33, '#0f0b0d');
+      box(64, cardY, 543, cardHeight, 33, '#2b2226');
       box(88, cardY + 31, 82, 82, 23, '#160f15');
       icon(phase === 3 ? 'check' : phase === 2 ? 'bell' : story.icon, 103, cardY + 45, accent);
       text(cardTitle, 190, cardY + 83, 33, white, 700, 378);
       box(88, cardY + 133, 494, 39, 11, '#1b1418');
       box(100, cardY + 149, 9, 9, 5, accent);
       text(status, 121, cardY + 160, 23, accent, 700, 437);
-      paragraph(detail, 66, 805, 524);
+      if (fields) {
+        fields.forEach(([label, value], index) => {
+          const y = cardY + 217 + index * 48;
+          box(88, y - 28, 494, 41, 11, '#1b1418');
+          text(label, 101, y, 23, muted, 600, 212);
+          ctx.save();
+          ctx.textAlign = 'right';
+          text(value, 565, y, 26, white, 800, 240);
+          ctx.restore();
+        });
+      }
+      paragraph(detail, 66, fields ? 873 : 805, 524);
 
       if (phase === 3) {
         box(66, 922, 220, 58, 12, '#ffc29d');
@@ -241,15 +358,20 @@ async function prepareCanvas(page, story, logoSrc) {
       draw((start + index) / fps);
       return canvas.toDataURL('image/jpeg', .88).split(',')[1];
     });
-  }, { story, logoSrc, cuts, format });
+  }, { story, logoSrc, cuts: story.cuts || cuts, format });
 }
 
-async function encode(page, path) {
+const narrationEncoding = ['-c:a', 'aac', '-b:a', '96k', '-af', 'apad', '-t', String(format.seconds), '-shortest'];
+
+async function encode(page, path, audio) {
   const args = [
     '-y', '-hide_banner', '-loglevel', 'error',
     '-f', 'image2pipe', '-framerate', String(fps), '-vcodec', 'mjpeg', '-i', 'pipe:0',
+    ...(audio ? ['-i', audio] : []),
     '-c:v', 'libx264', '-preset', 'fast', '-crf', '23', '-maxrate', '450k', '-bufsize', '650k',
-    '-pix_fmt', 'yuv420p', '-an', '-movflags', '+faststart', path,
+    '-pix_fmt', 'yuv420p',
+    ...(audio ? narrationEncoding : ['-an']),
+    '-movflags', '+faststart', path,
   ];
   const child = spawn(ffmpeg, args, { stdio: ['pipe', 'ignore', 'inherit'] });
   const done = once(child, 'close').then(([code]) => {
@@ -267,9 +389,85 @@ async function encode(page, path) {
   await Promise.all([pipeline(frames(), child.stdin), done]);
 }
 
+async function synthesizeNarration(clips) {
+  const tracks = new Map();
+  for (const language of new Set(clips.map(clip => clip.language))) {
+    const jobs = clips.filter(clip => clip.language === language).map(clip => {
+      const story = stories[clip.id];
+      const file = join(output, clip.language, `${clip.id}.wav`);
+      tracks.set(clip.id, file);
+      return { id: clip.id, cuts: story.cuts || cuts, lines: story.narration, file };
+    });
+    const script = join(__dirname, 'synthesize-creator-narration.py');
+    const child = spawn(python, [script, language, models], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const done = once(child, 'close').then(([code]) => {
+      if (code !== 0) throw new Error(`Creator narration failed for ${language} (exit code ${code}).`);
+    });
+    await Promise.all([pipeline([Buffer.from(JSON.stringify(jobs))], child.stdin), done]);
+  }
+  return tracks;
+}
+
+async function addNarrationToExistingVideos(clips, tracks, audio) {
+  for (const clip of clips) {
+    const source = `public/creator/${clip.language}/${clip.id}`;
+    const target = `${output}/${clip.language}/${clip.id}`;
+    mkdirSync(join(output, clip.language), { recursive: true });
+    const child = spawn(ffmpeg, [
+      '-y', '-hide_banner', '-loglevel', 'error',
+      '-i', `${source}.mp4`, '-i', tracks.get(clip.id) || audio,
+      '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
+      ...narrationEncoding, '-movflags', '+faststart', `${target}.mp4`,
+    ], { stdio: ['ignore', 'ignore', 'inherit'] });
+    const [code] = await once(child, 'close');
+    if (code !== 0) throw new Error(`FFmpeg failed to add narration to ${clip.id}.`);
+    copyFileSync(`${source}-cover.webp`, `${target}-cover.webp`);
+    console.log(`Rendered ${clip.language}/${clip.id}`);
+  }
+}
+
 async function main() {
+  const { values } = parseArgs({
+    options: {
+      clip: { type: 'string', multiple: true },
+      language: { type: 'string' },
+      audio: { type: 'string' },
+      narrate: { type: 'boolean' },
+      'preview-only': { type: 'boolean' },
+      'reuse-video': { type: 'boolean' },
+    },
+  });
+  const { clip: ids = [], language, audio, narrate, 'preview-only': previewOnly, 'reuse-video': reuseVideo } = values;
+  for (const id of ids) {
+    if (!stories[id] || !campaign.some(clip => clip.id === id)) throw new Error(`Unknown Creator clip: ${id}`);
+  }
+  let clips = campaign.filter(clip => (!ids.length || ids.includes(clip.id)) && (!language || clip.language === language));
+  if (narrate && !ids.length) clips = clips.filter(clip => stories[clip.id].narration);
+  if (previewOnly && !ids.length) clips = clips.slice(0, 1);
+  if (!clips.length) throw new Error('No Creator clips match the selection.');
+  if (audio && (!ids.length || clips.length !== 1 || narrate)) {
+    throw new Error('Use --audio with one --clip and omit --narrate.');
+  }
+  if (previewOnly && (audio || narrate || reuseVideo)) {
+    throw new Error('Use --preview-only to render covers.');
+  }
+  if (reuseVideo && !audio && !narrate) throw new Error('--reuse-video requires --narrate or --audio.');
+
+  if (narrate) {
+    for (const clip of clips) {
+      if (stories[clip.id].narration?.length !== stories[clip.id].scenes.length) {
+        throw new Error(`Provide one narration line per scene for ${clip.id}.`);
+      }
+    }
+  }
+  const tracks = narrate ? await synthesizeNarration(clips) : new Map();
+  if (reuseVideo) {
+    await addNarrationToExistingVideos(clips, tracks, audio);
+    return;
+  }
+
   const logo = 'data:image/png;base64,' + readFileSync('public/rivse-icon-192.png').toString('base64');
-  const clips = process.argv.includes('--preview-only') ? campaign.slice(0, 1) : campaign;
+  const { chromium } = require(process.env.CREATOR_PLAYWRIGHT_PATH || 'playwright');
   const browser = await chromium.launch({ channel: 'msedge' });
   try {
     mkdirSync(output, { recursive: true });
@@ -280,7 +478,7 @@ async function main() {
       mkdirSync(folder, { recursive: true });
       await prepareCanvas(page, stories[clip.id], logo);
       writeFileSync(`${folder}/${clip.id}-cover.webp`, Buffer.from(await page.evaluate(() => window.cover()), 'base64'));
-      if (!process.argv.includes('--preview-only')) await encode(page, `${folder}/${clip.id}.mp4`);
+      if (!previewOnly) await encode(page, `${folder}/${clip.id}.mp4`, tracks.get(clip.id) || audio);
       console.log(`Rendered ${clip.language}/${clip.id}`);
     }
   } finally {

@@ -42,6 +42,20 @@
     "hashtags": "#SuperDuolingo #Abonamente #Buget #Rivse"
   },
   {
+    "id": "trial-pdf-plata-anuala",
+    "language": "ro",
+    "title": "Un singur PDF, o plată pe un an",
+    "description": "Ai convertit un PDF și ai uitat de perioada de probă? Dacă planul se reînnoiește, poți fi taxat pentru un an. Salvează termenul de anulare și setează o reamintire în Rivse. Exemplu ilustrativ.",
+    "hashtags": "#PerioadaDeProba #Abonamente #Reamintiri #Rivse"
+  },
+  {
+    "id": "cat-costa-abonamentele",
+    "language": "ro",
+    "title": "Două abonamente, 420 lei pe an",
+    "description": "25 lei pe lună pentru muzică și 120 lei pe an pentru stocare înseamnă împreună 35 lei pe lună, adică 420 lei pe an. Adaugă plățile în Rivse ca să vezi totalul estimat și ce urmează să se reînnoiască.",
+    "hashtags": "#Abonamente #BugetPersonal #Reamintiri #Rivse"
+  },
+  {
     "id": "expired-car-documents",
     "language": "en",
     "title": "Expired car documents",
@@ -61,6 +75,13 @@
     "title": "When your YouTube Premium trial ends",
     "description": "Started a YouTube Premium trial to skip the ads? Check the end date in your account. The membership becomes paid unless you cancel in time. Set a Rivse reminder a few days before it ends.",
     "hashtags": "#YouTubePremium #FreeTrial #Reminders #Rivse"
+  },
+  {
+    "id": "pdf-free-trial-surprise",
+    "language": "en",
+    "title": "One PDF, one surprise bill",
+    "description": "You converted one PDF. Then the free trial turned into a yearly charge. Save the cancellation deadline and first payment in Rivse, then set a reminder a few days ahead. Try it at rivse.com/en/.",
+    "hashtags": "#FreeTrial #Subscriptions #MoneyTips #Rivse"
   },
   {
     "id": "chatgpt-plus-renewal",

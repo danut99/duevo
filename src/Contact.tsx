@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {BellRing,Check,Copy,Mail,MessageCircle,Music2,ShieldCheck} from 'lucide-react';
+import {BellRing,Camera,Check,Copy,Mail,MessageCircle,Music2,ShieldCheck} from 'lucide-react';
 import BrandMark from './BrandMark';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
@@ -31,10 +31,17 @@ export default function Contact({signedIn}:{signedIn:boolean}){
      <div className="du-contact-actions"><a className="ep-primary" href={'mailto:'+email}>{tr('Trimite un email')}</a><button type="button" className="ep-secondary" onClick={()=>void copy()} aria-label={tr('Copiază adresa de email')}>{copied?<Check size={17}/>:<Copy size={17}/>} {copied?tr('Copiat'):tr('Copiază')}</button></div>
      {(copyError||copied)&&<p className="du-contact-copy-status" role="status">{copyError?tr('Poți selecta și copia adresa de mai sus.'):tr('Adresa de email a fost copiată.')}</p>}
     </section>
-    <section className="du-contact-card du-contact-social" aria-labelledby="contact-tiktok">
-     <div className="du-contact-row"><span className="du-contact-icon"><Music2 size={21}/></span><div><h2 id="contact-tiktok">TikTok</h2><strong className="du-contact-handle">Rivse</strong></div></div>
+    <section className="du-contact-card" aria-labelledby="contact-social">
+     <h2 id="contact-social">{tr('Rețele sociale')}</h2>
      <p className="du-contact-description">{tr('Noutăți și idei pentru actele tale, la timp.')}</p>
-     <a className="ep-secondary" href="https://www.tiktok.com/@duevo8" target="_blank" rel="noopener noreferrer">{tr('Vezi profilul TikTok')}</a>
+     <div className="du-contact-social-links">
+      <a className="ep-secondary" href="https://www.tiktok.com/@rivse.com" target="_blank" rel="noopener noreferrer">
+       <Music2 size={18} aria-hidden="true"/> <strong>TikTok</strong> <span className="du-contact-handle">@rivse.com</span>
+      </a>
+      <a className="ep-secondary" href="https://www.instagram.com/rivseapp/" target="_blank" rel="noopener noreferrer">
+       <Camera size={18} aria-hidden="true"/> <strong>Instagram</strong> <span className="du-contact-handle">@rivseapp</span>
+      </a>
+     </div>
     </section>
    </div>
    <section className="du-contact-help"><BellRing size={19}/><h2>{tr('Ai o problemă cu alertele?')}</h2><a className="ep-secondary" href={signedIn?'/reminders':'/login?next=/reminders'}>{tr('Vezi setările')}</a></section>

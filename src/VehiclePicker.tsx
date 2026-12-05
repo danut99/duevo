@@ -21,16 +21,16 @@ export function VehicleCreator({onCreate,onDone,initial}:{initial?:Vehicle;onCre
   <button type="button" className="ep-primary" disabled={busy||!plate.trim()} onClick={()=>void save()}>{busy?tr("Se salvează…"):tr("Salvează mașina")}</button>
  </div>
 }
-export default function VehiclePicker({vehicles,value,onChange,onCreate,optional=false}:{vehicles:Vehicle[];value:string;onChange:(vehicle?:Vehicle)=>void;onCreate:(plate:string,name:string,vin?:string)=>Promise<Vehicle>;optional?:boolean}){
+export default function VehiclePicker({vehicles,value,onChange,onCreate}:{vehicles:Vehicle[];value:string;onChange:(vehicle?:Vehicle)=>void;onCreate:(plate:string,name:string,vin?:string)=>Promise<Vehicle>}){
  const [creating,setCreating]=useState(false);
  return <div className="ep-vehicle-picker">
-  <label htmlFor="vehicle-choice">{tr(optional?"Mașină (opțional)":"Mașina")}</label>
+  <label htmlFor="vehicle-choice">{tr("Mașină (opțional)")}</label>
   <div className="ep-vehicle-choice">
    <select id="vehicle-choice" value={value} onChange={e=>onChange(vehicles.find(v=>v.id===e.target.value))}>
     <option value="">{tr("Fără mașină")}</option>
     {vehicles.map(v=><option key={v.id} value={v.id}>{v.plate}{v.name?' · '+v.name:''}</option>)}
    </select>
-   <button type="button" className="ep-secondary" aria-expanded={creating} onClick={()=>setCreating(!creating)}>{creating?tr("Anulează"):tr(optional?"Asociază o mașină":"Adaugă o mașină")}</button>
+   <button type="button" className="ep-secondary" aria-expanded={creating} onClick={()=>setCreating(!creating)}>{creating?tr("Anulează"):tr("Adaugă o mașină")}</button>
   </div>
   {creating&&<VehicleCreator onCreate={onCreate} onDone={v=>{onChange(v);setCreating(false)}}/>}
  </div>

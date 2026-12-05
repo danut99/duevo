@@ -17,7 +17,7 @@ function ClientForm({client,onDone}:{client?:Client;onDone:(saved?:Client)=>void
   if(saved)onDone(saved);
  }
  return <form className="du-biz-card du-biz-form" onSubmit={submit}><div className="du-biz-panel-head"><h3>{client?tr('Editează clientul'):tr('Client nou')}</h3><button type="button" className="du-biz-close" aria-label={tr('Închide')} onClick={()=>onDone()}><X size={16}/></button></div>
-  <div className="du-biz-fields"><label>{tr('Nume sau firmă')}<input name="name" required maxLength={100} defaultValue={client?.name} autoFocus/></label><label>{tr('Telefon')}<input name="phone" type="tel" maxLength={30} defaultValue={client?.phone} placeholder="07xx xxx xxx"/></label><label>{tr('Email')}<input name="email" type="email" maxLength={254} defaultValue={client?.email}/></label><label className="wide">{tr('Note')}<textarea name="notes" rows={2} maxLength={2000} defaultValue={client?.notes} placeholder={tr('Ex: preferă WhatsApp, flotă de 3 mașini')}/></label></div>
+  <div className="du-biz-fields"><label>{tr('Nume sau firmă')}<input name="name" required maxLength={100} defaultValue={client?.name} autoFocus/></label><label>{tr('Telefon (opțional)')}<input name="phone" type="tel" maxLength={30} defaultValue={client?.phone} placeholder="07xx xxx xxx"/></label><label>{tr('Email (opțional)')}<input name="email" type="email" maxLength={254} defaultValue={client?.email}/></label><label className="wide">{tr('Note (opțional)')}<textarea name="notes" rows={2} maxLength={2000} defaultValue={client?.notes} placeholder={tr('Ex: preferă WhatsApp, flotă de 3 mașini')}/></label></div>
   {error&&<p className="ep-error" role="alert">{error}</p>}
   <div className="du-biz-form-actions"><button className="ep-primary" disabled={store.busy}>{tr('Salvează')}</button><button type="button" className="ep-secondary" onClick={()=>onDone()}>{tr('Renunță')}</button></div></form>;
 }
@@ -31,7 +31,7 @@ function VehicleForm({clientId,vehicle,onDone}:{clientId:string;vehicle?:Vehicle
  }
  return <form className="du-biz-panel du-biz-form" onSubmit={submit}><div className="du-biz-fields">
   <label>{tr('Număr auto')}<input name="plate" required maxLength={30} className="du-biz-mono" defaultValue={vehicle?.plate} placeholder="B 123 ABC" autoFocus/></label>
-  <label>{tr('Marcă și model')}<input name="model" maxLength={80} defaultValue={vehicle?.model} placeholder="Dacia Logan"/></label>
+  <label>{tr('Marcă și model (opțional)')}<input name="model" maxLength={80} defaultValue={vehicle?.model} placeholder="Dacia Logan"/></label>
   <label>{tr('Serie șasiu (VIN, opțional)')}<input name="vin" maxLength={17} className="du-biz-mono" defaultValue={vehicle?.vin}/></label>
   {vehicle&&<label>{tr('Proprietar')}<select name="client_id" defaultValue={vehicle.client_id}>{store.clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
  </div>{vehicle&&<p className="du-biz-hint">{tr('Dacă schimbi proprietarul, termenele vehiculului se mută la noul client.')}</p>}

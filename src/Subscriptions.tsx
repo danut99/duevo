@@ -43,6 +43,10 @@ const channels:Record<BillingChannel,string>={
 };
 const reminderOptions=[1,3,7,30];
 const defaults:Record<Mode,number[]>={trial:[3,1],renewal:[7,1]};
+const paymentFrequencies=[
+ {months:'1',label:'Lunar'},{months:'3',label:'La 3 luni'},
+ {months:'6',label:'La 6 luni'},{months:'12',label:'Anual'},
+];
 const currencies=['RON','EUR','USD','GBP','CHF','CAD','AUD','NZD','PLN','CZK','HUF','DKK','NOK','SEK','JPY','INR','BRL','MXN','SGD','ZAR'];
 const currencyByRegion:Record<string,string>={
  US:'USD',GB:'GBP',CH:'CHF',CA:'CAD',AU:'AUD',NZ:'NZD',PL:'PLN',CZ:'CZK',HU:'HUF',
@@ -83,8 +87,11 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
  const [mode,setMode]=useState<Mode|null>(startAdding?'renewal':null);
  const [serviceName,setServiceName]=useState('');
  const [currency,setCurrency]=useState(defaultCurrency);
+ const [frequency,setFrequency]=useState('1');
+ const [customMonths,setCustomMonths]=useState('');
  const [reminderDays,setReminderDays]=useState(defaults.renewal);
  const formHeading=useRef<HTMLHeadingElement>(null);
+ const cancellationDate=useRef<HTMLInputElement>(null);
  const savedNotice=useRef<HTMLDivElement>(null);
  const subscriptionList=useRef<HTMLDivElement>(null);
  const [paymentChannel,setPaymentChannel]=useState<BillingChannel>('other');
@@ -145,6 +152,10 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
   setEditing(item);
   setServiceName(item?.name||'');
   setCurrency(item?.currency||defaultCurrency());
+  const months=String(item?.interval_months||1);
+  const preset=paymentFrequencies.some(frequency=>frequency.months===months);
+  setFrequency(preset?months:'custom');
+  setCustomMonths(preset?'':months);
   setPaymentChannel(item?.billing_channel||'other');
   setReminderDays(item?(item.reminder_days||[]):defaults[next]);
   setDetailsOpen(Boolean(item));
@@ -186,8 +197,8 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
    return;
   }
   if(cancelBy&&trialEnd&&cancelBy>trialEnd){
-   setDetailsOpen(true);
    setError(tr('Data de anulare trebuie să fie cel târziu în ziua în care se încheie perioada de probă.'));
+   cancellationDate.current?.focus();
    return;
   }
   if(enteredUrl&&(!managementUrl||managementUrl.length>500)){
@@ -307,19 +318,26 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
     <div className="du-sub-fields">
      {mode==='trial'?<label key="trial">{tr('Sfârșitul perioadei de probă')}<input name="trial_end" type="date" required defaultValue={editing?.trial_ends_on||''}/></label>
       :<label key="renewal">{tr('Următoarea plată')}<input name="date" type="date" required defaultValue={editing?.next_date}/></label>}
-     <label>{tr('O plată la fiecare')}<input name="months" type="number" min="1" max="120" required defaultValue={editing?.interval_months||1}/><small>{tr('luni')}</small></label>
+      {mode==='trial'&&<div className="du-sub-inputs-with-help">
+       <label>{tr('Anulează până la (opțional)')}<input ref={cancellationDate} name="cancel_by" type="date" defaultValue={editing?.cancel_by||''} aria-describedby="du-sub-cancel-help"/></label>
+       <small id="du-sub-cancel-help">{tr('Reamintirile se trimit înainte de această dată. Dacă lași câmpul gol, folosim sfârșitul perioadei de probă.')}</small>
+      </div>}
+      <div className="du-sub-inputs-with-help">
+       <label htmlFor="du-sub-frequency">{tr('Frecvența plății')}</label>
+       <select id="du-sub-frequency" name={frequency==='custom'?undefined:'months'} value={frequency} onChange={event=>setFrequency(event.target.value)}>
+        {paymentFrequencies.map(({months,label})=><option key={months} value={months}>{tr(label)}</option>)}
+        <option value="custom">{tr('Alt interval')}</option>
+       </select>
+      </div>
+      {frequency==='custom'&&<label>{tr('Interval între plăți (luni)')}<input name="months" type="number" min="1" max="120" required value={customMonths} onChange={event=>setCustomMonths(event.target.value)}/></label>}
     </div>
     <details className="ep-form-disclosure" open={detailsOpen} onToggle={event=>setDetailsOpen(event.currentTarget.open)}>
      <summary>{tr('Detalii și reamintiri')}<small>{reminderDays.length
       ?tr('Cu {0} înainte',new Intl.ListFormat(locale()).format(reminderDays.slice().sort((a,b)=>b-a).map(days=>`${days} ${tr(days===1?'zi':'zile')}`)))
       :tr('Reamintiri oprite')}</small></summary>
      <div className="ep-form-disclosure-content">
-      {mode==='trial'&&<div className="du-sub-fields">
-       <label>{tr('Anulează până la (opțional)')}<input name="cancel_by" type="date" defaultValue={editing?.cancel_by||''}/>
-        <small>{tr('Reamintirile se calculează înainte de această dată sau de sfârșitul perioadei de probă.')}</small></label>
-       <label>{tr('Data primei plăți (opțional)')}<input name="date" type="date" defaultValue={editing?.next_date}/>
-        <small>{tr('Dacă lași câmpul gol, folosim data de sfârșit a perioadei de probă.')}</small></label>
-      </div>}
+       {mode==='trial'&&<label>{tr('Data primei plăți (opțional)')}<input name="date" type="date" defaultValue={editing?.next_date}/>
+        <small>{tr('Dacă lași câmpul gol, folosim data de sfârșit a perioadei de probă.')}</small></label>}
      <label>{tr('Cine facturează?')}<select name="billing_channel" aria-label={tr('Cine facturează?')} value={paymentChannel} onChange={event=>setPaymentChannel(event.target.value as BillingChannel)}>
       {Object.entries(channels).map(([value,label])=><option key={value} value={value}>{tr(label)}</option>)}
      </select></label>

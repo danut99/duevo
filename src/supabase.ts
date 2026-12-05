@@ -1,6 +1,7 @@
 import {tr,locale} from './i18n.ts';
 import {createClient} from '@supabase/supabase-js';
 import {dateOnly,normalizeReminders,MAX_REMINDERS} from './reminder-utils';
+import type {PostgrestError} from '@supabase/supabase-js';
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const supabase=url&&key?createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 export async function getAuthSettings():Promise<{external?:{google?:boolean;email?:boolean};mailer_autoconfirm?:boolean}>{if(!url||!key)throw Error(tr("Conectarea nu este disponibilă momentan."));const response=await fetch(url+'/auth/v1/settings',{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error(tr("Nu am putut verifica setările contului. Încearcă din nou."));return response.json()}
@@ -17,16 +18,18 @@ export async function subscriptionProfile(id:string){
 export async function hasReminderSchema(){const {error}=await client().from('documents').select('reminder_days,version').limit(0);return !error}
 let issuedDateSupport:Promise<boolean>|undefined;
 async function hasIssuedDate(){return issuedDateSupport??=Promise.resolve(client().from('documents').select('issued_on').limit(0)).then(({error})=>!error)}
-async function personalTermValues(form:FormData){
+const autoTermKinds=['REV','KIT','PARK','AUTO_OTHER'];
+const documentKinds=['RCA','ITP','ROV','CAS','CI','PER','PAS','SAN','OTHER',...autoTermKinds];
+async function personalTermValues(form:FormData):Promise<{entry_type?:string;event_time?:string|null;document_kind?:string|null}>{
  const entryType=String(form.get('entry_type')||'document'),eventTime=String(form.get('event_time')||'');
  if(!['document','other'].includes(entryType)||eventTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(eventTime))throw Error(tr("Verifică tipul și ora termenului."));
  if(entryType==='other'&&!['Personal','Vehicles'].includes(String(form.get('category'))))throw Error(tr("Termenele de tip Altele aparțin categoriei Personal."));
  const {error}=await client().from('documents').select('entry_type,event_time').limit(0);
  if(error){if(entryType==='other')throw Error(tr("Termenele personale nu sunt disponibile momentan. Încearcă din nou mai târziu."));return {}}
  const kind=String(form.get('document_kind')||'');
- if(kind&&!['REV','KIT','PARK','AUTO_OTHER'].includes(kind))throw Error(tr("Tip auto necunoscut."));
+ if(kind&&!documentKinds.includes(kind))throw Error(tr("Tip de document necunoscut."));
  const {error:kindError}=await client().from('documents').select('document_kind').limit(0);
- if(kindError&&(kind||entryType==='other'&&form.get('category')==='Vehicles'))throw Error(tr("Actualizează baza de date pentru noile termene auto (migrarea 202611210006_auto_terms.sql)."));
+ if(kindError&&(autoTermKinds.includes(kind)||entryType==='other'&&form.get('category')==='Vehicles'))throw Error(tr("Actualizează baza de date pentru noile termene auto (migrarea 202611210006_auto_terms.sql)."));
  return {entry_type:entryType,event_time:entryType==='other'?eventTime||null:null,...(!kindError&&form.has('document_kind')?{document_kind:kind||null}:{})};
 }
 function documentValues(form:FormData,multiple:boolean,withIssuedDate=false){
@@ -39,7 +42,7 @@ function documentValues(form:FormData,multiple:boolean,withIssuedDate=false){
  return {name,category,expires,...(form.has('vehicle_id')?{vehicle_id:category==='Vehicles'?String(form.get('vehicle_id')||'')||null:null}:{}),days:Math.max(1,...leads),notes,reference,...(multiple?{reminder_days:leads}:{}),...(withIssuedDate?{issued_on:form.get('entry_type')==='other'?null:issued||null}:{})};
 }
 export async function hasTermActions(){const {error}=await client().from('documents').select('completed_at,event_reminder_minutes,event_timezone').limit(0);return !error}
-async function termActionValues(form:FormData){
+async function termActionValues(form:FormData):Promise<{completed_at?:null;event_reminder_minutes?:number[];event_timezone?:string}>{
  if(form.get('entry_type')!=='other')return await hasTermActions()?{completed_at:null,event_reminder_minutes:[]}:{};
  const minutes=form.getAll('event_reminder_minutes').map(Number);
  if(minutes.some(n=>![15,30,60,120].includes(n))||minutes.length&&!form.get('event_time'))throw Error(tr("Alege o oră pentru alertele de programare."));
@@ -51,14 +54,36 @@ export async function completeTerm(doc:Doc,completed=true){
  let query=client().from('documents').update({completed_at:completed?new Date().toISOString():null}).eq('id',doc.id).eq('version',doc.version);
  const {data,error}=await query.select().maybeSingle();if(error)throw Error(tr("Nu am putut actualiza termenul. Verifică serviciul și încearcă din nou."));if(!data)throw Error(tr("Termenul a fost modificat. Reîncarcă pagina."));return map(data);
 }
+async function saveDocumentValues<T extends {document_kind?:string|null},Result extends {error:PostgrestError|null}>(
+ values:T,write:(values:T)=>PromiseLike<Result>
+){
+ const result=await write(values);
+ // Older schemas accept only the four original auto term kinds.
+ if(values.document_kind&&!autoTermKinds.includes(values.document_kind)&&
+    result.error?.code==='23514'&&result.error.message.includes('"documents_auto_kind"')){
+  return write({...values,document_kind:null});
+ }
+ return result;
+}
 export async function createDocument(form:FormData,multiple=false,profileId?:string){
  const db=client(),{data:{user}}=await db.auth.getUser();if(!user)throw Error(tr("Intră din nou în cont."));
- const values={...documentValues(form,multiple,await hasIssuedDate()),...await personalTermValues(form),...await termActionValues(form)};
- const {data,error}=await db.from('documents').insert({id:crypto.randomUUID(),user_id:user.id,...(profileId?{profile_id:profileId}:{}),...values}).select().single();
+ const values={id:crypto.randomUUID(),user_id:user.id,...(profileId?{profile_id:profileId}:{}),
+  ...documentValues(form,multiple,await hasIssuedDate()),...await personalTermValues(form),...await termActionValues(form)};
+ const {data,error}=await saveDocumentValues(values,row=>db.from('documents').insert(row).select().single());
  if(error)throw error;
  return map(data);
 }
-export async function updateDocument(doc:Doc,form:FormData,multiple=false){let query=client().from('documents').update({...documentValues(form,multiple,await hasIssuedDate()),...await personalTermValues(form),...await termActionValues(form)}).eq('id',doc.id);query=typeof doc.version==='number'?query.eq('version',doc.version):query.eq('expires',doc.expires);const {data,error}=await query.select().maybeSingle();if(error)throw error;if(!data)throw Error(tr("Actul a fost modificat în altă fereastră. Reîncarcă pagina înainte de a salva."));return map(data)}
+export async function updateDocument(doc:Doc,form:FormData,multiple=false){
+ const db=client();
+ const values={...documentValues(form,multiple,await hasIssuedDate()),...await personalTermValues(form),...await termActionValues(form)};
+ const {data,error}=await saveDocumentValues(values,row=>{
+  const query=db.from('documents').update(row).eq('id',doc.id);
+  return (typeof doc.version==='number'?query.eq('version',doc.version):query.eq('expires',doc.expires)).select().maybeSingle();
+ });
+ if(error)throw error;
+ if(!data)throw Error(tr("Actul a fost modificat în altă fereastră. Reîncarcă pagina înainte de a salva."));
+ return map(data);
+}
 export async function renewDocument(doc:Doc,expires:string){if(!dateOnly(expires)||expires<=doc.expires)throw Error(tr("Alege o dată nouă, după data expirării curente."));const {data,error}=await client().rpc('renew_document',{document_id:doc.id,new_expiry:expires,expected_version:doc.version});if(error)throw error;return map(data)}
 export async function listRevisions(id:string){const {data,error}=await client().from('document_revisions').select('id,expires,renewed_at').eq('document_id',id).order('renewed_at',{ascending:false});if(error)throw error;return (data||[]) as Revision[]}
 export async function deleteDocument(doc:Doc){

@@ -144,6 +144,7 @@ body:has(.ep-document-overlay) #root .pocket-app *{animation-play-state:paused!i
 .ep-editor .ep-vehicle-picker > label { margin: 0; font-size: 14px; }
 .ep-vehicle-choice { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); gap: 8px; }
 .ep-vehicle-choice .ep-secondary { align-self: stretch; white-space: normal; }
+.pocket-app[data-theme=obsidian] :is(.ep-vehicle-choice, .du-sub-form) select { color-scheme: dark; }
 .ep-form-disclosure { min-width: 0; border-top: 1px solid var(--ep-border); }
 .ep-form-disclosure > summary {
   min-height: 44px;

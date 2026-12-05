@@ -2,6 +2,18 @@
 import creatorEnglish from './creator-translations.en.json';
 import businessEnglish from './business-translations.en.json';
 export const english:Record<string,string>={
+  "Frecvența plății": "Payment frequency",
+  "Lunar": "Monthly",
+  "La 3 luni": "Every 3 months",
+  "La 6 luni": "Every 6 months",
+  "Anual": "Annually",
+  "Alt interval": "Other interval",
+  "Interval între plăți (luni)": "Payment interval (months)",
+  "Tip de document nespecificat": "Document type unspecified",
+  "Alege tipul": "Choose type",
+  "Tip de document necunoscut.": "Unknown document type.",
+  "Număr auto (opțional)": "Registration number (optional)",
+  "Reamintirile se trimit înainte de această dată. Dacă lași câmpul gol, folosim sfârșitul perioadei de probă.": "Reminders are sent before this date. If left blank, we use the end of the free trial.",
   "Adaugă perioadă de probă": "Add free trial",
   "Adaugă abonament": "Add subscription",
   "Perioadă de probă nouă": "New free trial",

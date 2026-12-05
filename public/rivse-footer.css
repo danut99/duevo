@@ -25,7 +25,7 @@
 
 @media (min-width: 1000px) {
   :root {
-    --rivse-page-width: 1320px;
+    --rivse-page-width: 1480px;
     --rivse-page-gutter: clamp(32px, calc(8vw - 48px), 48px);
   }
 

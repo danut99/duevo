@@ -1,5 +1,12 @@
 # Enable reminders and renewal history
 
+## Document types
+
+Apply `migrations/202612050003_document_kinds.sql` before deploying the document
+editor. It lets the editor store the selected type for every preset. Existing
+documents keep their stored values. Users can choose a type when editing an
+older document whose custom name does not identify it.
+
 ## Vehicle VIN
 
 Apply `migrations/202611210013_vehicle_vin.sql` for the optional chassis number.

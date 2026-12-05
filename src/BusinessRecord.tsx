@@ -142,7 +142,7 @@ export function RecordForm({item,clientId,onDone}:{item?:RecordItem;clientId?:st
   </fieldset>
   <fieldset className="du-biz-step"><legend><span>2</span>{tr('Vehicul')}</legend>
    {mode==='existing'&&selected&&<div className="du-biz-chips">{clientVehicles.map(v=><button type="button" key={v.id} aria-pressed={vehicleChoice===v.id} onClick={()=>setVehicleChoice(v.id)}><span className="du-biz-plate">{v.plate}</span>{v.model&&<small>{v.model}</small>}</button>)}<button type="button" aria-pressed={vehicleChoice==='new'} onClick={()=>setVehicleChoice('new')}>+ {tr('Vehicul nou')}</button><button type="button" aria-pressed={vehicleChoice===''} onClick={()=>setVehicleChoice('')}>{tr('Fără vehicul')}</button></div>}
-   {(mode==='new'||vehicleChoice==='new')&&<div className="du-biz-fields"><label>{tr('Număr auto')}<input name="plate" maxLength={30} className="du-biz-mono" placeholder="B 123 ABC"/></label><label>{tr('Marcă și model (opțional)')}<input name="model" maxLength={80} placeholder="Dacia Logan"/></label></div>}
+   {(mode==='new'||vehicleChoice==='new')&&<div className="du-biz-fields"><label>{tr('Număr auto (opțional)')}<input name="plate" maxLength={30} className="du-biz-mono" placeholder="B 123 ABC"/></label><label>{tr('Marcă și model (opțional)')}<input name="model" maxLength={80} placeholder="Dacia Logan"/></label></div>}
    {mode==='existing'&&!selected&&<p className="du-biz-hint">{tr('Alege întâi clientul.')}</p>}
   </fieldset>
   <fieldset className="du-biz-step"><legend><span>3</span>{tr('Termen')}</legend>

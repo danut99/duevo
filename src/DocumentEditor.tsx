@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {Car,Check,CheckCircle2,ChevronLeft,UserCheck} from 'lucide-react';
+import {Car,Check,CheckCircle2,ChevronLeft,FileText,UserCheck} from 'lucide-react';
 import {getCountry,getLanguage,locale,tr} from './i18n';
 import VehiclePicker from './VehiclePicker';
 import type {Doc,Vehicle} from './supabase';
@@ -40,14 +40,15 @@ export default function DocumentEditor({doc,multiple,termActions=false,initialCa
 }){
  const internationalVehicles=getLanguage()==='en'&&getCountry()!=='RO';
  const typeName=(type:typeof types[number])=>internationalVehicles&&type.internationalName?type.internationalName:tr(type.name);
- const initial=types.find(type=>doc&&type.code===docType(doc).code)
-  ||types.find(type=>type.code===initialKind)
+ const savedType=doc&&docType(doc);
+ const initial=types.find(type=>type.code===initialKind)
   ||types.find(type=>type.category===(initialCategory==='Personal'?'Personal':'Vehicles'))!;
  const firstEntry=onboarding&&!doc;
  const directDeadline=firstEntry&&initialKind==='OTHER';
  const [choosingType,setChoosingType]=useState(!doc&&!initialKind);
  const [category,setCategory]=useState(doc?.category||initial.category);
- const [code,setCode]=useState(initial.code);
+ const [typeCategory,setTypeCategory]=useState(category==='Vehicles'?'Vehicles':'Personal');
+ const [code,setCode]=useState(savedType?.code||initial.code);
  const [name,setName]=useState(doc?.name||(isDeadline(initial.code)?'':typeName(initial)));
  const [issued,setIssued]=useState(doc?.issuedOn||'');
  const [expires,setExpires]=useState(doc?.expires||'');
@@ -63,21 +64,31 @@ export default function DocumentEditor({doc,multiple,termActions=false,initialCa
  const [error,setError]=useState('');
  const heading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{heading.current?.focus({preventScroll:true})},[choosingType]);
- const preset=types.find(type=>type.code===code)!;
- const Icon=preset.Icon;
+ const preset=types.find(type=>type.code===code);
+ const Icon=preset?.Icon||savedType?.Icon||FileText;
  const other=isDeadline(code);
  const autoKind=['REV','KIT','PARK','AUTO_OTHER'].includes(code);
  const dateLabel=tr(other?'Data termenului':code==='REV'?'Data următoarei revizii':'Data expirării');
  const timezone=doc?.eventTimezone||Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Bucharest';
- const vehiclePicker=vehicles&&onCreateVehicle&&<VehiclePicker optional={firstEntry} vehicles={vehicles} value={vehicleId}
+ const vehiclePicker=vehicles&&onCreateVehicle&&<VehiclePicker vehicles={vehicles} value={vehicleId}
   onChange={vehicle=>{setVehicleId(vehicle?.id||'');setPlate(vehicle?.plate||'')}} onCreate={onCreateVehicle}/>;
  const vehicleCategory=category==='Vehicles';
- const showVehicle=vehicleCategory&&Boolean(vehicles?.length);
  const durationOptions=vehicleCategory?[[6,'6 luni'],[12,'1 an'],[24,'2 ani']] as const:[[24,'2 ani'],[60,'5 ani'],[120,'10 ani']] as const;
  const leadDays=leads.filter(days=>days>0).sort((a,b)=>b-a);
  const leadSummary=leadDays.length?tr('Cu {0} înainte',new Intl.ListFormat(locale()).format(
   leadDays.map(days=>`${days} ${tr(days===1?'zi':'zile')}`))):'';
  const sameDay=other?tr('În ziua termenului'):tr('În ziua expirării');
+
+ function chooseType(){
+  setTypeCategory(category==='Vehicles'?'Vehicles':'Personal');
+  setChoosingType(true);
+ }
+
+ function goBack(){
+  if(choosingType&&doc){setChoosingType(false);return;}
+  if(!choosingType&&!doc&&!directDeadline){chooseType();return;}
+  onCancel();
+ }
 
  function selectType(type:typeof initial){
   if(!doc&&type.code!==code){
@@ -100,7 +111,7 @@ export default function DocumentEditor({doc,multiple,termActions=false,initialCa
   const form=new FormData(event.currentTarget);
   form.set('name',name);
   if(vehicles)form.set('vehicle_id',vehicleCategory?vehicleId:'');
-  form.set('document_kind',autoKind?code:'');
+  form.set('document_kind',preset?.code||'');
   form.set('entry_type',other?'other':'document');
   if(other)form.set('issued_on','');
   form.set('reference',vehicleCategory?[vehicles?.find(vehicle=>vehicle.id===vehicleId)?.plate||plate.trim().toUpperCase(),reference.trim()].filter(Boolean).join(' • '):reference.trim());
@@ -114,29 +125,29 @@ export default function DocumentEditor({doc,multiple,termActions=false,initialCa
  const nameField=<div className="ep-editor-field">
   <label htmlFor="inp-title">{tr(other?'Nume':'Numele actului')}</label>
   <input id="inp-title" required={other} maxLength={120} value={name} onChange={event=>setName(event.target.value)}
-   placeholder={other?tr(vehicleCategory?'Ex: Programare service':'Ex: Programare dentist'):typeName(preset)}/>
+   placeholder={other?tr(vehicleCategory?'Ex: Programare service':'Ex: Programare dentist'):preset?typeName(preset):undefined}/>
  </div>;
 
  return <div className="ep-screen ep-editor">
   <div className="ep-screen-heading ep-centered-heading">
-   <button type="button" className="ep-icon-button" aria-label={tr('Înapoi')} onClick={()=>!choosingType&&!doc&&!directDeadline?setChoosingType(true):onCancel()}><ChevronLeft size={18}/></button>
+   <button type="button" className="ep-icon-button" aria-label={tr('Înapoi')} onClick={goBack}><ChevronLeft size={18}/></button>
    <h1 ref={heading} tabIndex={-1}>{title}</h1>
    <span/>
   </div>
   {choosingType?<><div className="ep-card ep-category-toggle">
-   <button type="button" aria-pressed={vehicleCategory} onClick={()=>setCategory('Vehicles')}><Car size={17}/>{tr('Auto & Vehicul')}</button>
-   <button type="button" aria-pressed={category==='Personal'} onClick={()=>setCategory('Personal')}><UserCheck size={17}/>{tr('Personal & ID')}</button>
+   <button type="button" aria-pressed={typeCategory==='Vehicles'} onClick={()=>setTypeCategory('Vehicles')}><Car size={17}/>{tr('Auto & Vehicul')}</button>
+   <button type="button" aria-pressed={typeCategory==='Personal'} onClick={()=>setTypeCategory('Personal')}><UserCheck size={17}/>{tr('Personal & ID')}</button>
   </div>
   <div className="ep-section-heading"><h2>{tr('Alege tipul documentului')}</h2></div>
-  <div className="ep-type-grid">{types.filter(type=>type.category===category).map(type=><button type="button" key={type.code} className="ep-card ep-type" onClick={()=>selectType(type)}>
+  <div className="ep-type-grid">{types.filter(type=>type.category===typeCategory).map(type=><button type="button" key={type.code} className="ep-card ep-type" onClick={()=>selectType(type)}>
    <span className="ep-type-icon"><type.Icon size={18}/></span><strong>{isDeadline(type.code)?tr('Termen sau programare'):typeName(type)}</strong><span>{tr(descriptions[type.code])}</span>
   </button>)}</div></>:<form className="ep-editor-form" onSubmit={submit}>
    <fieldset disabled={busy}>
     <input type="hidden" name="category" value={category}/>
     {leads.map(days=><input key={days} type="hidden" name={multiple?'reminder_days':'days'} value={days}/>)}
     {!directDeadline&&<div className="ep-card ep-selected-type">
-     <span className="ep-type-icon"><Icon size={18}/></span><div><strong>{other?tr('Termen sau programare'):typeName(preset)}</strong></div>
-     <button type="button" className="ep-pill" onClick={()=>setChoosingType(true)}>{tr('Schimbă')}</button>
+     <span className="ep-type-icon"><Icon size={18}/></span><div><strong>{other?tr('Termen sau programare'):preset?typeName(preset):tr('Tip de document nespecificat')}</strong></div>
+     <button type="button" className="ep-pill" onClick={chooseType}>{tr(preset?'Schimbă':'Alege tipul')}</button>
     </div>}
     <section className="ep-card ep-form-card">
      {other&&nameField}
@@ -146,12 +157,11 @@ export default function DocumentEditor({doc,multiple,termActions=false,initialCa
       {expires&&<p className="ep-rule-help"><time dateTime={expires}>{shortDate(expires)}</time></p>}
      </div>
      {code==='KIT'&&<p className="ep-rule-help">{tr('Trusa și stingătorul pot avea date diferite. Alege termenul cel mai apropiat sau adaugă două intrări.')}</p>}
-     {showVehicle&&vehiclePicker}
+     {vehicleCategory&&vehiclePicker}
      <details className="ep-form-disclosure" open={detailsOpen} onToggle={event=>setDetailsOpen(event.currentTarget.open)}>
       <summary>{tr('Detalii opționale')}</summary>
       <div className="ep-form-disclosure-content">
        {!other&&nameField}
-       {vehicleCategory&&!showVehicle&&vehiclePicker}
        {vehicleCategory&&!vehicleId&&<div className="ep-editor-field">
         <label htmlFor="inp-vehicle">{tr('Nr. auto (opțional)')}</label>
         <input id="inp-vehicle" value={plate} maxLength={30} onChange={event=>setPlate(event.target.value)} placeholder={tr('BN 24 EXP')}/>
@@ -191,9 +201,9 @@ export default function DocumentEditor({doc,multiple,termActions=false,initialCa
      <details className="ep-form-disclosure">
       <summary>{tr('Reamintiri')}{leads.length>0&&<small>{[leadSummary,leads.includes(0)?sameDay:''].filter(Boolean).join(' · ')}</small>}</summary>
       <div className="ep-form-disclosure-content">
-       <div className="ep-reminder-chips">{reminderOptions.filter(days=>multiple||days!==0).map(days=><button type="button" role={multiple?'checkbox':'radio'} aria-checked={leads.includes(days)} aria-label={reminderLabel(days)} key={days}
+        <div className="ep-reminder-chips">{reminderOptions.filter(days=>multiple||days!==0).map(days=><button type="button" role={multiple?'checkbox':'radio'} aria-checked={leads.includes(days)} aria-label={days===0?sameDay:reminderLabel(days)} key={days}
         onClick={()=>setLeads(previous=>multiple?(previous.includes(days)?previous.filter(value=>value!==days):[...previous,days]):[days])}>
-        {days===0?tr(other?'În ziua termenului':'În ziua exp.'):`${days} ${tr(days===1?'zi':'zile')}`}
+         {days===0?sameDay:`${days} ${tr(days===1?'zi':'zile')}`}
        </button>)}</div>
        {leads.some(days=>!reminderOptions.includes(days))&&<div className="ep-custom-reminder-list">{leads.filter(days=>!reminderOptions.includes(days)).sort((a,b)=>b-a).map(days=><button type="button" className="ep-pill" key={days} role="checkbox" aria-checked="true"
         onClick={()=>setLeads(previous=>previous.filter(value=>value!==days))}>{reminderLabel(days)} <Check size={13}/></button>)}</div>}

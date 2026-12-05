@@ -142,8 +142,7 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
 
   await page.getByRole('button',{name:/^Vehicle document/}).click();
   await page.locator('.ep-type-grid').getByRole('button',{name:/RCA insurance/}).click();
-  await page.getByText('Optional details',{exact:true}).click();
-  await page.getByRole('button',{name:'Link a vehicle',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Add a vehicle',exact:true}).waitFor();
   assert.equal(await page.locator('#inp-expiry').inputValue(),'');
   await page.getByRole('link',{name:'Dashboard',exact:true}).click();
 
@@ -218,16 +217,23 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   assert.equal(await form.locator('[name=amount]').inputValue(),'8');
   await form.getByRole('button',{name:'Add subscription',exact:true}).click();
   await form.getByLabel('Next payment',{exact:true}).fill(due.toLocaleDateString('sv-SE'));
+  await form.getByLabel('Payment frequency',{exact:true}).selectOption('custom');
+  await form.getByLabel('Payment interval (months)',{exact:true}).fill('5');
   await form.getByRole('button',{name:'Save',exact:true}).click();
   await subscriptions.locator('.du-sub-list').getByText('YOXO',{exact:true}).waitFor();
   assert.equal(new URL(subscriptions.url()).searchParams.has('add'),false);
   assert.equal(subscriptionState.subscriptions.length,1);
   assert.equal(subscriptionState.subscriptions[0].currency,'GBP');
+  assert.equal(subscriptionState.subscriptions[0].interval_months,5);
   assert.equal(subscriptionState.docs.length,0);
   await subscriptions.goto(base+'/overview');
   await subscriptions.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();
   await subscriptions.locator('.du-sub-summary').getByText('YOXO',{exact:true}).waitFor();
   await subscriptions.goto(base+'/documents?category=Subscriptions');
+  await subscriptions.getByRole('button',{name:'Edit YOXO',exact:true}).click();
+  assert.equal(await form.getByLabel('Payment frequency',{exact:true}).inputValue(),'custom');
+  assert.equal(await form.getByLabel('Payment interval (months)',{exact:true}).inputValue(),'5');
+  await form.getByRole('button',{name:'Cancel',exact:true}).click();
   await subscriptions.getByRole('button',{name:'Add free trial',exact:true}).click();
   await form.getByRole('heading',{name:'New free trial',exact:true}).waitFor();
   for(const width of [320,390,1440]){
@@ -238,8 +244,11 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await form.getByLabel('Trial ends',{exact:true}).fill(due.toLocaleDateString('sv-SE'));
   const cancelBy=new Date(due);
   cancelBy.setDate(cancelBy.getDate()-1);
+  const cancelInput=form.getByLabel('Cancel by (optional)',{exact:true});
+  assert(await cancelInput.isVisible());
+  await cancelInput.fill(cancelBy.toLocaleDateString('sv-SE'));
+  await form.getByLabel('Payment frequency',{exact:true}).selectOption({label:'Annually'});
   await form.getByText('Details and reminders',{exact:false}).first().click();
-  await form.locator('[name=cancel_by]').fill(cancelBy.toLocaleDateString('sv-SE'));
   await form.getByLabel('First charge amount',{exact:true}).fill('12.99');
   await form.locator('[name=billing_channel]').selectOption('apple');
   await form.getByRole('button',{name:'Save',exact:true}).click();
@@ -248,6 +257,7 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   assert.deepEqual(trial.reminder_days,[3,1]);
   assert.equal(trial.cancel_by,cancelBy.toLocaleDateString('sv-SE'));
   assert.equal(trial.next_date,due.toLocaleDateString('sv-SE'));
+  assert.equal(trial.interval_months,12);
   await subscriptions.locator('.du-sub-upcoming').getByRole('button',{name:'7 days',exact:true}).click();
   await subscriptions.locator('.du-sub-upcoming').getByText('Demo trial',{exact:false}).waitFor();
   const trialCard=subscriptions.locator('#subscription-'+trial.id);
@@ -279,10 +289,11 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await trialCard.locator('.du-sub-manage[open]').waitFor();
   const futureDeadline=new Date(due);
   futureDeadline.setDate(futureDeadline.getDate()+3);
-  subscriptionState.docs.push({
+  const appointment={
    id:randomUUID(),user_id:uid,profile_id:wallet,name:'Upcoming appointment',category:'Personal',entry_type:'other',
-   expires:futureDeadline.toLocaleDateString('sv-SE'),reference:'',days:1,reminder_days:[1],notes:'',
-  });
+   expires:futureDeadline.toLocaleDateString('sv-SE'),event_time:'10:30:00',reference:'',days:1,reminder_days:[1],notes:'',
+  };
+  subscriptionState.docs.push(appointment);
   await subscriptions.goto(base+'/overview');
   const dashboardAttention=subscriptions.locator('.ov-attention');
   await dashboardAttention.getByRole('heading',{name:'Needs attention now',exact:true}).waitFor();
@@ -291,9 +302,27 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   const dashboardTrial=dashboardAttention.locator('.du-trial-card');
   await dashboardTrial.getByText(/Next reminder:.*by email/).waitFor();
   const nextDeadline=subscriptions.locator('.ov-next .ov-next-card');
-  assert(Math.abs(await height(dashboardTrial)-await height(nextDeadline))<=1,'side-by-side dashboard cards must have equal height');
+  const nextDeadlineHeight=await height(nextDeadline);
+  assert(Math.abs(await height(dashboardTrial)-nextDeadlineHeight)<=1,'side-by-side dashboard cards must have equal height');
   await subscriptions.setViewportSize({width:390,height:900});
   assert(await height(dashboardTrial)<await height(nextDeadline),'the trial card should stay compact on mobile');
+
+  futureDeadline.setDate(futureDeadline.getDate()-2);
+  appointment.expires=futureDeadline.toLocaleDateString('sv-SE');
+  await subscriptions.setViewportSize({width:1440,height:900});
+  await subscriptions.reload();
+  const attentionDeadline=dashboardAttention.locator('.ov-attention-card');
+  await attentionDeadline.getByRole('heading',{name:appointment.name,exact:true}).waitFor();
+  assert(Math.abs(await height(nextDeadline)-nextDeadlineHeight)<=1,'a stack of attention cards must not stretch the next deadline');
+  assert(Math.abs((await nextDeadline.boundingBox()).y-(await dashboardTrial.boundingBox()).y)<=1,'dashboard cards should align at the top');
+  for(const width of [1440,390]){
+   await subscriptions.setViewportSize({width,height:900});
+   for(const card of [attentionDeadline,nextDeadline]){
+    const time=card.locator('.ov-next-date time');
+    assert.equal(await time.getAttribute('datetime'),appointment.expires+'T10:30');
+    assert.match(await time.innerText(),/ · 10:30$/);
+   }
+  }
   await dashboardAttention.getByRole('button',{name:'View subscription',exact:true}).click();
   await subscriptions.getByRole('link',{name:'Reminders',exact:true}).click();
   await subscriptions.getByRole('heading',{name:'Subscription reminders',exact:true}).waitFor();
@@ -350,9 +379,8 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   assert.equal(await romanian.locator('#inp-expiry').inputValue(),'');
   assert.equal(await romanian.locator('#vehicle-choice').inputValue(),'');
   assert.equal(await romanian.getByRole('button',{name:'Salvează mașina',exact:true}).count(),0);
-  assert.equal(await romanian.locator('#vehicle-choice').isVisible(),false);
-  await romanian.getByText('Detalii opționale',{exact:true}).click();
-  await romanian.getByRole('button',{name:'Asociază o mașină',exact:true}).click();
+  assert(await romanian.getByLabel('Mașină (opțional)',{exact:true}).isVisible());
+  await romanian.getByRole('button',{name:'Adaugă o mașină',exact:true}).click();
   await romanian.getByRole('button',{name:'Salvează mașina',exact:true}).waitFor();
   await romanian.goto(base+'/documents');
   await romanian.getByRole('button',{name:/Adaugă un termen/}).click();
@@ -456,6 +484,8 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await romanian.locator('.ep-type-grid').getByRole('button',{name:/Termen sau programare/}).click();
   await romanian.getByLabel('Nume',{exact:true}).fill('Programare de test');
   await romanian.getByLabel('Data termenului',{exact:true}).fill(due.toLocaleDateString('sv-SE'));
+  await romanian.locator('.ep-editor-form summary').filter({hasText:'Reamintiri'}).click();
+  assert(await romanian.getByRole('checkbox',{name:'În ziua termenului',exact:true}).isVisible());
   await romanian.getByText('Detalii opționale',{exact:true}).click();
   await romanian.getByLabel('Ora (opțional)',{exact:true}).fill('14:30');
   await romanian.getByRole('checkbox',{name:'Cu o oră',exact:true}).click();

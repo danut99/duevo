@@ -26,4 +26,16 @@ await db.query("insert into public.documents(user_id,profile_id,vehicle_id,name,
 await assert.rejects(()=>db.query("update public.documents set category='Personal',vehicle_id=null where document_kind='REV'"));
 await assert.rejects(()=>db.query("update public.documents set issued_on=current_date where document_kind='AUTO_OTHER'"));
 assert.equal((await db.query("select event_time::text from public.documents where document_kind='AUTO_OTHER'")).rows[0].event_time,'14:30:00');
+await db.exec('reset role');
+const kindsMigration=readFileSync('supabase/migrations/202612050003_document_kinds.sql','utf8');
+await db.exec(kindsMigration);
+await db.exec(kindsMigration);
+await asUser(a);
+await db.query("insert into public.documents(user_id,profile_id,vehicle_id,name,category,expires,document_kind) values($1,$2,$3,'Verificarea anuală','Vehicles',current_date,'ITP')",[a,own,car]);
+await db.query("insert into public.documents(user_id,profile_id,name,category,expires,document_kind) values($1,$2,'Act personal','Personal',current_date,'PAS')",[a,own]);
+await db.query("insert into public.documents(user_id,profile_id,name,category,expires,document_kind,entry_type) values($1,$2,'Programare','Personal',current_date,'OTHER','other')",[a,own]);
+await assert.rejects(()=>db.query("update public.documents set document_kind='PAS' where document_kind='ITP'"));
+await assert.rejects(()=>db.query("update public.documents set document_kind='OTHER' where document_kind='PAS'"));
+assert.equal((await db.query("select document_kind from public.documents where name='Verificarea anuală'")).rows[0].document_kind,'ITP');
+assert.equal((await db.query("select document_kind from public.documents where name='Existing RCA'")).rows[0].document_kind,null);
 console.log('PASS: auto reminder kinds, custom names, vehicle association, appointment time, category validation, no issue date on appointments; migration idempotence.');}finally{await db.close()}

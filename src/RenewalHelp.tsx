@@ -1,14 +1,13 @@
-import {tr,locale,getCountry} from './i18n.ts';
+import {tr,getCountry} from './i18n.ts';
 import {useState} from 'react';
 import {Check,ChevronDown,ExternalLink,FileCheck2,MapPin} from 'lucide-react';
 import AddressHelp from './AddressHelp';
 import type {Doc} from './supabase';
-import {guides,mapSearch,resolveGuide} from './renewal-guides';
-import {packetCode,packetConfigs} from './renewal-packet-config';
+import {guides,mapSearch,resolveDocumentGuide} from './renewal-guides';
 
 export default function RenewalHelp({doc}:{doc:Doc}){
- const inferred=packetCode(doc,resolveGuide),[choice,setChoice]=useState(''),[city,setCity]=useState('');
- const code=choice||inferred,guide=code?guides[code]:null,supported=!!code&&!!packetConfigs[code];
+ const inferred=resolveDocumentGuide(doc),[choice,setChoice]=useState(''),[city,setCity]=useState('');
+ const code=choice||inferred,guide=code?guides[code]:null,supported=!!code;
  if(getCountry()!=='RO')return <section className="ep-card ep-renewal-help du-generic-preparation" aria-labelledby="generic-preparation-title"><div className="ep-help-heading"><span className="ep-help-icon"><FileCheck2 size={20}/></span><div><small>{tr('PREGĂTIRE DOCUMENTE')}</small><h2 id="generic-preparation-title">{tr('Documentele pentru următorul pas')}</h2></div></div><p>{tr('Cerințele diferă în funcție de țară și emitent. Aceasta este o listă orientativă, nu o listă oficială de acte necesare.')}</p><ul>{['Actul actual și data lui de expirare.','Documentele suplimentare solicitate de emitent sau furnizor.','Confirmarea programării sau dovada plății, doar dacă sunt cerute.'].map(item=><li key={item}><Check size={15}/><span>{tr(item)}</span></li>)}</ul><p>{tr('Verifică cerințele cu emitentul înainte să pregătești sau să trimiți documente.')}</p></section>;
  return <>
  <section className="ep-card ep-renewal-help"><div className="ep-help-heading"><span className="ep-help-icon"><FileCheck2 size={20} strokeWidth={1.5}/></span><div><small>{tr("URMĂTORUL PAS")}</small><h2>{tr("Rezolvă actul")}</h2></div><span className="ep-help-country">{tr("România")}</span></div>

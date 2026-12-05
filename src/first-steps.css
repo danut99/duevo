@@ -1,8 +1,7 @@
 .du-first-alerts footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
 .pocket-app .du-first-alerts footer button{min-height:44px;padding:8px 0;background:transparent;color:var(--ep-sub);font-size:14px;text-decoration:underline;text-underline-offset:4px;box-shadow:none}
 .du-first-alerts{padding:20px;border:1px solid #ff5d1f55;border-radius:16px;background:var(--ep-card);margin-bottom:20px}
-.du-first-alerts header{display:flex;gap:12px;align-items:center}.du-first-alerts header>svg{color:#10b981;flex:none}
-.du-first-alerts h2{font-size:18px;line-height:1.5}.du-first-alerts p{font-size:14px;line-height:1.6;color:var(--ep-sub);overflow-wrap:anywhere}
+.du-first-alerts p{font-size:14px;line-height:1.6;color:var(--ep-sub);overflow-wrap:anywhere}
 .du-first-alert-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .du-first-alert-options>div{padding:14px;border:1px solid var(--ep-border);border-radius:12px;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--ep-inner)}
 .du-first-alert-options strong{font-size:14px}.du-first-alert-options>div>svg{color:var(--ep-accent)}

@@ -132,4 +132,36 @@ body:has(.ep-document-overlay) #root .pocket-app *{animation-play-state:paused!i
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.ep-editor .ep-reminder-delivery { margin-bottom: 12px; }
+.ep-editor-field { display: grid; min-width: 0; gap: 6px; }
+.ep-editor .ep-editor-field label { margin: 0; font-size: 14px; }
+.ep-editor .ep-editor-field input[type=date],
+.ep-editor .ep-editor-field input[type=time] { font-size: 16px; }
+.ep-editor .ep-rule-help { color: var(--ep-sub); font-size: 13px; }
+.ep-editor .ep-type { min-height: 108px; }
+.ep-editor .ep-type > span:last-child { font-size: 12px; }
+.ep-editor .ep-selected-type .ep-pill { min-height: 44px; }
+.ep-editor .ep-vehicle-picker { gap: 6px; margin: 0; }
+.ep-editor .ep-vehicle-picker > label { margin: 0; font-size: 14px; }
+.ep-vehicle-choice { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); gap: 8px; }
+.ep-vehicle-choice .ep-secondary { align-self: stretch; white-space: normal; }
+.ep-form-disclosure { min-width: 0; border-top: 1px solid var(--ep-border); }
+.ep-form-disclosure > summary {
+  min-height: 44px;
+  padding-block: 10px;
+  align-content: center;
+  color: var(--ep-text);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ep-form-disclosure > summary > small {
+  display: block;
+  margin: 4px 0 0 16px;
+  color: var(--ep-sub);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ep-form-disclosure-content { display: grid; min-width: 0; gap: 12px; padding-block: 4px 12px; }
+.ep-form-disclosure-content .ep-reminder-chips button { min-height: 44px; }
+.ep-reminders-heading { flex-wrap: wrap; gap: 12px; }
+.ep-reminders-heading .ep-secondary { min-height: 44px; }

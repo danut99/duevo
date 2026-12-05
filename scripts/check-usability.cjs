@@ -9,8 +9,8 @@ const user={id:uid,email:'fixture@example.test',aud:'authenticated',role:'authen
 const jwt=()=>[Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url'),Buffer.from(JSON.stringify({sub:uid,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'fixture'].join('.');
 const date=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return d.toLocaleDateString('sv-SE')};
 let docs=[
- {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',user_id:uid,profile_id:pid,vehicle_id:vid,name:'Asigurare RCA',category:'Vehicles',entry_type:'document',reference:'B 123 ABC • POL-42',expires:date(-3),days:30,reminder_days:[30,7,1],version:1,notes:'',file_key:null,file_name:null},
- {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',user_id:uid,profile_id:pid,name:'Programare dentist',category:'Personal',entry_type:'other',event_time:'14:30',event_timezone:'Europe/Bucharest',event_reminder_minutes:[60],reference:'',expires:date(3),days:1,reminder_days:[1],version:1,notes:'Cabinet Ștefan',file_key:null,file_name:null}
+ {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',user_id:uid,profile_id:pid,vehicle_id:vid,name:'Asigurare RCA',category:'Vehicles',entry_type:'document',reference:'B 123 ABC • POL-42',expires:date(-3),days:30,reminder_days:[30,7,1],version:1,notes:''},
+ {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',user_id:uid,profile_id:pid,name:'Programare dentist',category:'Personal',entry_type:'other',event_time:'14:30',event_timezone:'Europe/Bucharest',event_reminder_minutes:[60],reference:'',expires:date(3),days:1,reminder_days:[1],version:1,notes:'Cabinet Ștefan'}
 ];
 let recover=0,updates=0;const errors=[];
 async function fixture(page,signedIn=true){

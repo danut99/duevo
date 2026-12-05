@@ -28,7 +28,9 @@ async function firstScreen(locator,viewport){
   await page.goto(base+'/');
   const google=page.locator('.ep-hero-google-button');
   const email=page.getByRole('link',{name:'Creează cont cu email',exact:true});
+  const examples=page.locator('.ep-hero-situations');
   await google.waitFor();
+  assert.equal(await examples.getByRole('listitem').count(),4);
   assert.equal(await page.locator('dialog[open]').count(),0);
   assert.equal(await google.evaluate(element=>getComputedStyle(element,'::before').animationName),'ep-orange-sweep');
   for(const [width,height] of [[320,640],[360,640],[390,844]]){
@@ -36,10 +38,13 @@ async function firstScreen(locator,viewport){
    for(const theme of ['carbon','obsidian']){
     await page.locator('.ep-welcome').evaluate((element,value)=>element.dataset.theme=value,theme);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'landing overflow at '+width);
-    const googleBox=await firstScreen(google,{width,height});
-    const emailBox=await firstScreen(email,{width,height});
+    const googleBox=await google.boundingBox();
+    const emailBox=await email.boundingBox();
     const previewBox=await page.locator('.ep-hero-preview').boundingBox();
-    assert(googleBox.y+googleBox.height<=emailBox.y&&emailBox.y+emailBox.height<=previewBox.y);
+    const headingBox=await page.locator('#welcome-heading').boundingBox();
+    const examplesBox=await examples.boundingBox();
+    assert(previewBox.y+previewBox.height<=headingBox.y,'preview must precede the mobile hero heading');
+    assert(examplesBox.y+examplesBox.height<=googleBox.y&&googleBox.y+googleBox.height<=emailBox.y);
    }
   }
   await page.setViewportSize(viewport);
@@ -80,6 +85,6 @@ async function firstScreen(locator,viewport){
   assert.equal(authorize.searchParams.get('provider'),'google');
   assert.equal(authorize.searchParams.get('redirect_to'),base+'/app');
   assert.deepEqual(errors,[]);
-  console.log('PASS: Google is first, email signup and form are visible at 360px, and Google handoff and email error work.');
+  console.log('PASS: preview precedes the mobile hero copy and signup, the signup form fits, and Google handoff and email error work.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

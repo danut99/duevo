@@ -63,8 +63,8 @@ export default function BusinessApp({userId}:{userId:string}){
    {notice&&<div className="du-biz-toast" role="status">{notice}<button type="button" aria-label={tr('Închide')} onClick={()=>setNotice('')}><X size={15}/></button></div>}
    {error&&state==='ready'&&<div className="du-biz-toast is-error" role="alert">{error}<button type="button" aria-label={tr('Închide')} onClick={()=>setError('')}><X size={15}/></button></div>}
    {content}
-   <SiteFooter/>
   </main>
+  <SiteFooter/>
  </div>;
 
  if(state==='loading')return shell(<div className="du-biz-loading" role="status"><LoaderCircle className="spin" size={26}/>{tr('Se încarcă spațiul Business…')}</div>,false);

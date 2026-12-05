@@ -249,6 +249,12 @@ export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authEr
      : <span className="ep-intro-label"><Sparkles size={12} aria-hidden="true"/>Cont gratuit</span>}
     <h1 id="welcome-heading">{landingContent.heading[0]}<br/><span>{landingContent.heading[1]}</span></h1>
     <p className="ep-hero-description">{landingContent.description}</p>
+    <ul className="ep-hero-situations" role="list">
+     {situations.map(({Icon: SituationIcon, question, consequence}) => <li key={question}>
+      <SituationIcon size={17} aria-hidden="true"/>
+      <span><strong>{question}</strong> {consequence}</span>
+     </li>)}
+    </ul>
    </div>
    <HeroPreview international={international}/>
   </div>
@@ -257,12 +263,6 @@ export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authEr
     <HeroGoogleSignIn onClick={onGoogleSignIn} busy={googleBusy} error={authError} emailHref="/register"/>
     {international&&<p>No payment card required.</p>}
    </div>}
-  <ul className="ep-hero-situations">
-   {situations.map(({Icon: SituationIcon, question, consequence}) => <li key={question}>
-    <SituationIcon size={17} aria-hidden="true"/>
-    <span><strong>{question}</strong> {consequence}</span>
-   </li>)}
-  </ul>
 </div></section> <section className="ep-everywhere" aria-labelledby="everywhere-title"><div className="ep-section-heading ep-uppercase"><h2 id="everywhere-title">{tr("Cu tine, oriunde")}</h2><span className="ep-mono">{tr("TELEFON & CALENDAR")}</span></div><p className="ep-everywhere-lead">{tr("Actele la îndemână. Termenele, în programul tău.")}</p><div className="ep-everywhere-content"><div className="ep-download"><div className="ep-download-heading"><span className="ep-download-icon"><Smartphone size={17}/></span><div><h2>{tr("Rivse pe telefonul tău")}</h2><p>{tr("iOS & Android • Instalare din browser")}</p></div><button onClick={()=>show()}>{tr("Link app")}</button></div><div className="ep-store-buttons"><button className="ep-install-iphone" onClick={()=>show('iOS')}><Apple size={18}/><span><small>{tr("Instalează pe")}</small><strong>{tr("iPhone (iOS)")}</strong></span><Download size={14}/></button><button className="ep-install-android" onClick={()=>show('Android')}><PlayCircle size={18}/><span><small>{tr("Instalează pe")}</small><strong>{tr("Android")}</strong></span><Download size={14}/></button></div></div>
 <aside className="ep-intro-calendar-note" aria-label={tr("Export în calendar")}><CalendarDays size={19} aria-hidden="true"/><p><strong>{tr("Și în calendarul tău.")}</strong> {tr("După conectare, poți exporta termenele și reamintirile în Apple Calendar, Google Calendar sau Outlook.")}<small>{tr("Fișier .ics cu import manual.")}</small></p></aside></div></section>
  <IntroWalkthrough signedIn={signedIn} international={international}/>

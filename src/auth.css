@@ -8,6 +8,11 @@
   margin: auto;
 }
 
+@media(min-width:1000px){
+  .pocket-app.ep-auth .auth-shell,
+  .pocket-app.ep-auth .auth-shell:has(.auth-entry) { padding-inline: 0; }
+}
+
 .auth-entry .auth-header, .auth-entry .auth-header-actions {
   display: flex;
   align-items: center;

@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
 const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await page.route('**/rest/v1/documents*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify([{id:'test',name:'RCA Dacia',category:'Vehicles',reference:'B 123 ABC',expires:'2026-11-18',days:30,notes:'',file_name:null,file_key:null}])}));
+await page.route('**/rest/v1/documents*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify([{id:'test',name:'RCA Dacia',category:'Vehicles',reference:'B 123 ABC',expires:'2026-11-18',days:30,notes:''}])}));
 await page.route('**/src/main.tsx*',r=>r.fulfill({contentType:'application/javascript',body:"import React from '/node_modules/.vite/deps/react.js';import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';import Dashboard from '/src/Dashboard.tsx';import '/src/styles.css';import '/src/dark.css';ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(Dashboard,{displayName:'Darren Popescu',onSignOut:()=>{window.logoutClicked=true}}));"}));
 await page.goto('http://127.0.0.1:5173/app');
 await page.locator('.mobile-greeting strong').waitFor();

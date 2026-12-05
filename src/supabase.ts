@@ -4,9 +4,9 @@ import {dateOnly,normalizeReminders,MAX_REMINDERS} from './reminder-utils';
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const supabase=url&&key?createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 export async function getAuthSettings():Promise<{external?:{google?:boolean;email?:boolean};mailer_autoconfirm?:boolean}>{if(!url||!key)throw Error(tr("Conectarea nu este disponibilă momentan."));const response=await fetch(url+'/auth/v1/settings',{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error(tr("Nu am putut verifica setările contului. Încearcă din nou."));return response.json()}
-export type Doc={id:string;profileId?:string;vehicleId?:string;documentKind?:string;entryType?:'document'|'other';eventTime?:string;completedAt?:string;eventReminderMinutes?:number[];eventTimezone?:string;name:string;category:string;reference:string;expires:string;issuedOn?:string;days:number;reminderDays?:number[];version?:number;notes:string;fileName:string|null;fileKey:string|null};
-export type Revision={id:string;expires:string;renewed_at:string;file_name:string|null;file_key:string|null};
-const map=(d:any):Doc=>({...d,profileId:d.profile_id,completedAt:d.completed_at||undefined,eventReminderMinutes:d.event_reminder_minutes||[],eventTimezone:d.event_timezone||undefined,vehicleId:d.vehicle_id||undefined,documentKind:d.document_kind||undefined,entryType:d.entry_type||'document',eventTime:d.event_time?.slice(0,5)||undefined,issuedOn:d.issued_on||undefined,reminderDays:normalizeReminders(d.reminder_days,d.days),days:Math.max(...normalizeReminders(d.reminder_days,d.days)),fileName:d.file_name,fileKey:d.file_key});
+export type Doc={id:string;profileId?:string;vehicleId?:string;documentKind?:string;entryType?:'document'|'other';eventTime?:string;completedAt?:string;eventReminderMinutes?:number[];eventTimezone?:string;name:string;category:string;reference:string;expires:string;issuedOn?:string;days:number;reminderDays?:number[];version?:number;notes:string};
+export type Revision={id:string;expires:string;renewed_at:string};
+const map=(d:any):Doc=>({id:d.id,name:d.name,category:d.category,reference:d.reference,expires:d.expires,notes:d.notes,version:d.version,profileId:d.profile_id,completedAt:d.completed_at||undefined,eventReminderMinutes:d.event_reminder_minutes||[],eventTimezone:d.event_timezone||undefined,vehicleId:d.vehicle_id||undefined,documentKind:d.document_kind||undefined,entryType:d.entry_type||'document',eventTime:d.event_time?.slice(0,5)||undefined,issuedOn:d.issued_on||undefined,reminderDays:normalizeReminders(d.reminder_days,d.days),days:Math.max(...normalizeReminders(d.reminder_days,d.days))});
 function client(){if(!supabase)throw Error(tr("Conexiunea la baza de date nu este configurată."));return supabase}
 export async function listDocuments(){const {data,error}=await client().from('documents').select('*').order('expires');if(error)throw error;return (data||[]).map(map)}
 export async function subscriptionProfile(id:string){
@@ -52,22 +52,19 @@ export async function completeTerm(doc:Doc,completed=true){
  const {data,error}=await query.select().maybeSingle();if(error)throw Error(tr("Nu am putut actualiza termenul. Verifică serviciul și încearcă din nou."));if(!data)throw Error(tr("Termenul a fost modificat. Reîncarcă pagina."));return map(data);
 }
 export async function createDocument(form:FormData,multiple=false,profileId?:string){
- const db=client(),{data:{user}}=await db.auth.getUser();if(!user)throw Error(tr("Intră din nou în cont."));const values={...documentValues(form,multiple,await hasIssuedDate()),...await personalTermValues(form),...await termActionValues(form)},id=crypto.randomUUID(),file=form.get('file');let file_key:string|null=null,file_name:string|null=null;
- if(file instanceof File&&file.size){if(file.size>5*1024*1024||!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type))throw Error(tr("Alege un PDF, JPG, PNG sau WebP de maximum 5 MB."));file_key=user.id+'/'+id;file_name=file.name;const {error}=await db.storage.from('documents').upload(file_key,file,{contentType:file.type,upsert:false});if(error)throw error;}
- const {data,error}=await db.from('documents').insert({id,user_id:user.id,...(profileId?{profile_id:profileId}:{}),...values,file_key,file_name}).select().single();if(error){if(file_key)await db.storage.from('documents').remove([file_key]);throw error}return map(data);
+ const db=client(),{data:{user}}=await db.auth.getUser();if(!user)throw Error(tr("Intră din nou în cont."));
+ const values={...documentValues(form,multiple,await hasIssuedDate()),...await personalTermValues(form),...await termActionValues(form)};
+ const {data,error}=await db.from('documents').insert({id:crypto.randomUUID(),user_id:user.id,...(profileId?{profile_id:profileId}:{}),...values}).select().single();
+ if(error)throw error;
+ return map(data);
 }
 export async function updateDocument(doc:Doc,form:FormData,multiple=false){let query=client().from('documents').update({...documentValues(form,multiple,await hasIssuedDate()),...await personalTermValues(form),...await termActionValues(form)}).eq('id',doc.id);query=typeof doc.version==='number'?query.eq('version',doc.version):query.eq('expires',doc.expires);const {data,error}=await query.select().maybeSingle();if(error)throw error;if(!data)throw Error(tr("Actul a fost modificat în altă fereastră. Reîncarcă pagina înainte de a salva."));return map(data)}
 export async function renewDocument(doc:Doc,expires:string){if(!dateOnly(expires)||expires<=doc.expires)throw Error(tr("Alege o dată nouă, după data expirării curente."));const {data,error}=await client().rpc('renew_document',{document_id:doc.id,new_expiry:expires,expected_version:doc.version});if(error)throw error;return map(data)}
-export async function listRevisions(id:string){const {data,error}=await client().from('document_revisions').select('id,expires,renewed_at,file_name,file_key').eq('document_id',id).order('renewed_at',{ascending:false});if(error)throw error;return (data||[]) as Revision[]}
+export async function listRevisions(id:string){const {data,error}=await client().from('document_revisions').select('id,expires,renewed_at').eq('document_id',id).order('renewed_at',{ascending:false});if(error)throw error;return (data||[]) as Revision[]}
 export async function deleteDocument(doc:Doc){
- const db=client();const {data:files,error:filesError}=await db.from('document_files').select('storage_key').eq('document_id',doc.id);
- if(filesError&&!['42P01','PGRST205'].includes(filesError.code))throw filesError;
- const keys=[...new Set([...(files||[]).map(f=>f.storage_key),...(doc.fileKey?[doc.fileKey]:[])])];
- if(keys.length){const {error}=await db.storage.from('documents').remove(keys);if(error)throw error}
- const {error}=await db.from('documents').delete().eq('id',doc.id);if(error)throw error;
+ const {error}=await client().from('documents').delete().eq('id',doc.id);
+ if(error)throw error;
 }
-export async function clearLegacyFile(id:string,key:string){const {data,error}=await client().from('documents').update({file_key:null,file_name:null}).eq('id',id).eq('file_key',key).select().maybeSingle();if(error)throw error;return data?map(data):undefined}
-export async function downloadDocument(doc:Doc){if(!doc.fileKey)return;const {data,error}=await client().storage.from('documents').download(doc.fileKey);if(error)throw error;const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=doc.fileName||'document';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 
 
 export type WalletProfile={id:string;user_id:string;name:string;is_default:boolean};
@@ -84,5 +81,5 @@ export async function updateVehicle(vehicle:Vehicle,plate:string,name:string,vin
  if(error)throw Error(error.code==='23505'?tr("Numărul există deja în acest portofel."):tr("Modificările nu au putut fi salvate. Încearcă din nou."));return data as Vehicle;
 }
 export async function deleteVehicle(id:string){const {error}=await client().rpc('delete_vehicle',{vehicle_id_to_delete:id});if(error)throw Error(tr("Mașina nu a putut fi ștearsă. Verifică conexiunea și actualizarea serviciului, apoi încearcă din nou."))}
-export async function listVehicles():Promise<Vehicle[]|null>{const {data,error}=await client().from('vehicles').select('id,profile_id,user_id,plate,name').order('created_at');if(error){if(['42P01','PGRST205'].includes(error.code))return null;throw error}return data||[]}
+export async function listVehicles():Promise<Vehicle[]|null>{const {data,error}=await client().from('vehicles').select('*').order('created_at');if(error){if(['42P01','PGRST205'].includes(error.code))return null;throw error}return data||[]}
 export async function createVehicle(profileId:string,plate:string,name:string,vin=''){const db=client();const {data:{user}}=await db.auth.getUser();const chassis=vin.trim().toUpperCase();if(chassis&&!/^[A-HJ-NPR-Z0-9]{17}$/.test(chassis))throw Error(tr("Seria de șasiu trebuie să aibă 17 caractere, fără I, O sau Q."));const cleaned=plate.trim().replace(/\s+/g,' ').toUpperCase();if(!user||!cleaned||cleaned.length>30||name.trim().length>60)throw Error(tr("Verifică numărul auto și numele mașinii."));const {data,error}=await db.from('vehicles').insert({user_id:user.id,profile_id:profileId,plate:cleaned,name:name.trim(),...(chassis?{vin:chassis}:{})}).select('*').single();if(error)throw Error(error.code==='23505'?tr("Mașina există deja în acest portofel."):tr("Nu am putut salva mașina. Încearcă din nou."));return data as Vehicle}

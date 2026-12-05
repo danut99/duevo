@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {ArrowRight,BellRing,CalendarDays,Car,CheckCircle2,CreditCard,IdCard,Mail} from 'lucide-react';
+import {ArrowRight,BellRing,CalendarDays,Car,CreditCard,IdCard,Mail} from 'lucide-react';
 import {getLanguage,tr} from './i18n.ts';
 import {emailSpamInstructions,getEmailConfig} from './email';
 import type {EmailConfig} from './email';
@@ -86,8 +86,8 @@ export function FirstAlertCheck({open,onDismiss}:{open:(path:string)=>void;onDis
  useEffect(()=>{let live=true;Promise.allSettled([getEmailConfig(),getPushConfig(),deviceSettings()]).then(([e,p,d])=>{if(!live)return;if(e.status==='fulfilled')setEmail(e.value);if(p.status==='fulfilled')setPush(p.value);if(d.status==='fulfilled')setConnected(!!d.value);setReady(true)});return()=>{live=false}},[]);
  async function run(task:()=>Promise<unknown>,success:string){setBusy(true);setMessage('');setError('');try{await task();setMessage(tr(success))}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  const canPush=pushSupported()&&push?.configured&&push.publicKey&&Notification.permission!=='denied';
- return <section className="du-first-alerts" aria-labelledby="first-alert-title"><header><CheckCircle2 size={22}/><div><h2 id="first-alert-title">{tr('Primul act este salvat.')}</h2><p>{tr('Verificăm și alertele?')}</p></div></header><div className="du-first-alert-options">
+ return <details className="du-first-alerts ep-form-disclosure"><summary>{tr('Testează reamintirile')}</summary><div className="du-first-alert-options">
   <div><Mail size={19}/><strong>{tr('Email')}</strong><p>{email?.email||tr('Pe adresa contului tău.')}</p><p>{tr(emailSpamInstructions)}</p><EmailTestButton disabled={!ready||busy||!email?.configured||!email.verified||!email.preferences?.enabled} retryAt={email?.testRetryAt} label="Trimite email de test" onSend={send=>void run(send,'Emailul de test a fost trimis.')}/></div>
   <div><BellRing size={19}/><strong>{tr('Pe acest dispozitiv')}</strong><p>{connected?tr('Notificările sunt activate.'):tr('Permite notificările pentru alerte pe telefon.')}</p><button type="button" className="ep-secondary" disabled={!ready||busy||!canPush} onClick={()=>void run(async()=>{if(connected)await testPush();else{await enablePush(push!.publicKey!,[9]);setConnected(true)}},connected?'Test trimis. Verifică notificările dispozitivului.':'Notificările sunt activate.')}>{connected?tr('Trimite test'):tr('Activează notificările')}</button></div>
- </div>{error&&<p className="ep-error" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}<footer><button type="button" onClick={()=>open('/reminders?settings=1')}>{tr('Toate setările de alerte')}</button><button type="button" onClick={onDismiss}>{tr('Mai târziu')}</button></footer></section>;
+ </div>{error&&<p className="ep-error" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}<footer><button type="button" onClick={()=>open('/reminders?settings=1')}>{tr('Toate setările de alerte')}</button><button type="button" onClick={onDismiss}>{tr('Mai târziu')}</button></footer></details>;
 }

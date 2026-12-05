@@ -10,12 +10,13 @@ const wallet='22222222-2222-4222-8222-222222222222';
 const base=process.env.TEST_APP_URL||'http://127.0.0.1:5184';
 
 async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO'}={}){
- const docs=[],errors=[];
+ const docs=[],errors=[],vehicles=[],revisions=[];
+ const profiles=[{id:wallet,user_id:uid,name:language==='ro'?'Eu':'Me',is_default:true}];
  const user={id:uid,email:'fixture@example.test',aud:'authenticated',role:'authenticated',user_metadata:{duevo_language:language,duevo_country:country}};
  const expiry=Math.floor(Date.now()/1000)+3600;
  const token=['{"alg":"HS256","typ":"JWT"}',JSON.stringify({sub:uid,role:'authenticated',exp:expiry})].map(value=>Buffer.from(value).toString('base64url')).join('.')+'.fixture';
  const session={access_token:token,refresh_token:'fixture',expires_at:expiry,expires_in:3600,token_type:'bearer',user};
- const state={docs,errors,subscriptions,tests:0,signups:0,emailEnabled:true};
+ const state={docs,errors,vehicles,subscriptions,tests:0,signups:0,emailEnabled:true};
  page.setDefaultTimeout(12000);
  page.on('pageerror',error=>errors.push(error.message));
  await page.route('https://fonts.googleapis.com/**',route=>route.abort());
@@ -31,12 +32,35 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   if(url.pathname==='/auth/v1/settings')response={mailer_autoconfirm:true};
   else if(url.pathname==='/auth/v1/signup'){state.signups++;response=session;}
   else if(url.pathname==='/auth/v1/user')response=user;
-  else if(url.pathname.endsWith('/wallet_profiles'))response=[{id:wallet,user_id:uid,name:language==='ro'?'Eu':'Me',is_default:true}];
+  else if(url.pathname.endsWith('/wallet_profiles')){
+   if(post){
+    response={...request.postDataJSON(),id:randomUUID(),is_default:false};
+    profiles.push(response);
+   }else if(request.method()==='PATCH'){
+    response=profiles.find(profile=>'eq.'+profile.id===url.searchParams.get('id'));
+    Object.assign(response,request.postDataJSON());
+   }else response=profiles;
+  }
   else if(url.pathname.endsWith('/rpc/ensure_wallet_profile'))response=wallet;
+  else if(url.pathname.endsWith('/vehicles')){
+   if(post){
+    response={...request.postDataJSON(),id:randomUUID()};
+    vehicles.push(response);
+   }else response=vehicles;
+  }else if(url.pathname.endsWith('/rpc/renew_document')){
+   const {document_id,expected_version,new_expiry}=request.postDataJSON();
+   response=docs.find(doc=>doc.id===document_id);
+   assert.equal(response.version,expected_version);
+   revisions.push({id:randomUUID(),expires:response.expires,renewed_at:new Date().toISOString()});
+   Object.assign(response,{expires:new_expiry,version:response.version+1});
+  }else if(url.pathname.endsWith('/document_revisions'))response=revisions;
   else if(url.pathname.endsWith('/documents')){
    if(post){
     response={...request.postDataJSON(),version:1};
     docs.push(response);
+   }else if(request.method()==='PATCH'){
+    response=docs.find(doc=>'eq.'+doc.id===url.searchParams.get('id'));
+    Object.assign(response,request.postDataJSON(),{version:response.version+1});
    }else if(url.searchParams.get('limit')!=='0')response=docs;
   }else if(url.pathname.endsWith('/subscriptions')){
    const id=url.searchParams.get('id')?.slice(3);
@@ -118,6 +142,7 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
 
   await page.getByRole('button',{name:/^Vehicle document/}).click();
   await page.locator('.ep-type-grid').getByRole('button',{name:/RCA insurance/}).click();
+  await page.getByText('Optional details',{exact:true}).click();
   await page.getByRole('button',{name:'Link a vehicle',exact:true}).waitFor();
   assert.equal(await page.locator('#inp-expiry').inputValue(),'');
   await page.getByRole('link',{name:'Dashboard',exact:true}).click();
@@ -173,10 +198,12 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await subscriptions.getByRole('button',{name:/^Subscription/}).click();
   const form=subscriptions.locator('.du-sub-form');
   await form.getByRole('button',{name:'Add free trial',exact:true}).waitFor();
-  await form.getByText('Email: On · Device notifications: Off',{exact:true}).waitFor();
+  assert.equal(await form.locator('[name=management_url]').isVisible(),false);
+  assert.equal(await form.locator('.ep-form-disclosure[open]').count(),0);
   assert.equal(await form.locator('[name=currency]').inputValue(),'GBP');
   assert(await subscriptions.evaluate(()=>document.querySelector('.du-sub-form [name=name]').getBoundingClientRect().bottom<document.querySelector('.ep-bottom-nav').getBoundingClientRect().top),'the service field must be above the mobile navigation');
   const suggestions=form.locator('.du-service-suggestions');
+  await suggestions.locator('summary').click();
   assert.equal(await suggestions.getByRole('button').count(),8);
   for(const name of ['Digi','Orange','Vodafone','YOXO','Max']){
    assert.equal(await suggestions.getByRole('button',{name,exact:true}).count(),0);
@@ -186,9 +213,14 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   assert.equal(await service.inputValue(),'HBO Max');
   await service.fill('YOXO');
   await form.locator('[name=amount]').fill('8');
+  await form.getByRole('button',{name:'Add free trial',exact:true}).click();
+  assert.equal(await service.inputValue(),'YOXO');
+  assert.equal(await form.locator('[name=amount]').inputValue(),'8');
+  await form.getByRole('button',{name:'Add subscription',exact:true}).click();
   await form.getByLabel('Next payment',{exact:true}).fill(due.toLocaleDateString('sv-SE'));
   await form.getByRole('button',{name:'Save',exact:true}).click();
   await subscriptions.locator('.du-sub-list').getByText('YOXO',{exact:true}).waitFor();
+  assert.equal(new URL(subscriptions.url()).searchParams.has('add'),false);
   assert.equal(subscriptionState.subscriptions.length,1);
   assert.equal(subscriptionState.subscriptions[0].currency,'GBP');
   assert.equal(subscriptionState.docs.length,0);
@@ -206,6 +238,7 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await form.getByLabel('Trial ends',{exact:true}).fill(due.toLocaleDateString('sv-SE'));
   const cancelBy=new Date(due);
   cancelBy.setDate(cancelBy.getDate()-1);
+  await form.getByText('Details and reminders',{exact:false}).first().click();
   await form.locator('[name=cancel_by]').fill(cancelBy.toLocaleDateString('sv-SE'));
   await form.getByLabel('First charge amount',{exact:true}).fill('12.99');
   await form.locator('[name=billing_channel]').selectOption('apple');
@@ -300,17 +333,25 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await skipped.reload();
   await skipped.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();
 
-  const romanian=await browser.newPage({serviceWorkers:'block'});
-  const ro=await fixture(romanian,'ro');
-  await romanian.goto(base+'/ro/');
-  await romanian.locator('.ep-intro-start').click();
-  await romanian.waitForURL('**/documents');
+  const romanian=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'ro-RO',timezoneId:'Europe/Bucharest'});
+  const ro=await fixture(romanian,'ro',{signedIn:false});
+  await romanian.goto(base+'/register');
+  await romanian.getByLabel('Adresa de email',{exact:true}).fill('fixture@example.test');
+  await romanian.getByLabel('Parola',{exact:true}).fill('FixturePassword123!');
+  await romanian.locator('form button[type=submit]').click();
   await romanian.getByRole('heading',{name:'Bine ai venit în Rivse',exact:true}).waitFor();
+  assert.equal(ro.signups,1);
+  await romanian.screenshot({path:'outputs/usability-account-welcome-mobile.png'});
+  await romanian.goto(base+'/documents?category=Vehicles');
+  await romanian.getByRole('button',{name:'Adaugă mașină',exact:true}).waitFor();
+  await romanian.goto(base+'/documents');
   await romanian.getByRole('button',{name:/Adaugă un act auto/}).click();
   await romanian.locator('.ep-type-grid button').first().click();
   assert.equal(await romanian.locator('#inp-expiry').inputValue(),'');
   assert.equal(await romanian.locator('#vehicle-choice').inputValue(),'');
   assert.equal(await romanian.getByRole('button',{name:'Salvează mașina',exact:true}).count(),0);
+  assert.equal(await romanian.locator('#vehicle-choice').isVisible(),false);
+  await romanian.getByText('Detalii opționale',{exact:true}).click();
   await romanian.getByRole('button',{name:'Asociază o mașină',exact:true}).click();
   await romanian.getByRole('button',{name:'Salvează mașina',exact:true}).waitFor();
   await romanian.goto(base+'/documents');
@@ -327,10 +368,13 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await romanian.locator('.ep-type-grid button').first().click();
   assert.equal(await romanian.locator('#inp-expiry').inputValue(),'');
   assert.equal(await romanian.locator('#inp-issue').inputValue(),'');
+  assert.equal(await romanian.locator('#inp-issue').isVisible(),false);
+  await romanian.getByText('Detalii opționale',{exact:true}).click();
   await romanian.locator('#inp-series').fill('XB 123456');
   await romanian.locator('#inp-expiry').fill(due.toLocaleDateString('sv-SE'));
   await romanian.getByRole('button',{name:'Salvează actul',exact:true}).click();
-  await romanian.getByRole('heading',{name:'Primul act este salvat.',exact:true}).waitFor();
+  await romanian.getByText('„Carte de Identitate” a fost salvat.',{exact:true}).waitFor();
+  await romanian.getByText('Testează reamintirile',{exact:true}).click();
   assert(await romanian.getByText('Dacă găsești mesajul Rivse în Spam',{exact:false}).isVisible());
   await romanian.getByRole('button',{name:'Trimite email de test',exact:true}).click();
   await romanian.getByRole('status').filter({hasText:'Emailul de test a fost trimis.'}).waitFor();
@@ -338,6 +382,9 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   assert.equal(ro.tests,1);
   await romanian.goto(base+'/reminders');
   const emailSettings=romanian.locator('#email-settings');
+  await romanian.getByRole('button',{name:'Setări de reamintiri',exact:true}).click();
+  await romanian.waitForURL('**/reminders?settings=1');
+  assert.equal(await romanian.getByRole('button',{name:'Setări de reamintiri',exact:true}).count(),0);
   await emailSettings.getByText('Dacă găsești mesajul Rivse în Spam',{exact:false}).waitFor();
   const testCooldown=emailSettings.getByRole('button',{name:/Test disponibil din/});
   await testCooldown.waitFor();
@@ -348,12 +395,15 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await romanian.goto(base+'/documents?category=Subscriptions');
   await romanian.locator('.du-subscriptions').getByRole('button',{name:'Adaugă perioadă de probă',exact:true}).click();
   await romanian.getByRole('heading',{name:'Perioadă de probă nouă',exact:true}).waitFor();
+  await romanian.getByText('Servicii populare',{exact:true}).click();
   await romanian.locator('.du-service-suggestions').getByRole('button',{name:'YOXO',exact:true}).waitFor();
+  await romanian.getByText('Servicii populare',{exact:true}).click();
   const roForm=romanian.locator('.du-sub-form');
   assert.equal(await roForm.locator('[name=currency]').inputValue(),'RON');
   await roForm.getByLabel('Serviciu',{exact:true}).fill('Probă demo');
   await roForm.getByLabel('Sfârșitul perioadei de probă',{exact:true}).fill(due.toLocaleDateString('sv-SE'));
   await roForm.getByLabel('Suma primei plăți',{exact:true}).fill('15');
+  await roForm.screenshot({path:'outputs/usability-account-trial-mobile.png'});
   await roForm.getByRole('button',{name:'Salvează',exact:true}).click();
   await romanian.locator('.du-sub-saved').getByText(/Prima reamintire:/).waitFor();
   assert.equal(ro.subscriptions.length,1);
@@ -368,8 +418,70 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
   await roAttention.getByRole('heading',{name:'De urmărit acum',exact:true}).waitFor();
   await roAttention.getByRole('heading',{name:'Probă demo',exact:true}).waitFor();
   assert.equal(await roAttention.locator('.ov-trial-list time').getAttribute('datetime'),ro.subscriptions[0].trial_ends_on);
+  await romanian.goto(base+'/documents?category=Vehicles');
+  await romanian.getByRole('button',{name:'Adaugă mașină',exact:true}).click();
+  await romanian.getByLabel('Număr de înmatriculare',{exact:true}).fill('B 123 QA');
+  const vehicleForm=romanian.locator('.ep-vehicle-create');
+  assert.equal(await vehicleForm.getByLabel('Nume mașină (opțional)',{exact:true}).isVisible(),false);
+  await vehicleForm.getByText('Detalii opționale',{exact:true}).click();
+  await vehicleForm.getByLabel('Serie de șasiu (VIN, opțional)',{exact:true}).fill('WVWZZZ1JZXW000001');
+  await vehicleForm.getByRole('button',{name:'Salvează mașina',exact:true}).click();
+  await romanian.getByRole('button',{name:'Adaugă document - B 123 QA',exact:true}).waitFor();
+  await romanian.reload();
+  await romanian.getByText(/VIN:.*WVWZZZ1JZXW000001/).waitFor();
+  await romanian.getByRole('button',{name:'Adaugă document - B 123 QA',exact:true}).click();
+  await romanian.locator('.ep-type-grid').getByRole('button',{name:/Asigurare RCA/}).click();
+  assert.equal(await romanian.locator('#vehicle-choice').inputValue(),ro.vehicles[0].id);
+  await romanian.getByLabel('Data expirării',{exact:true}).fill(due.toLocaleDateString('sv-SE'));
+  for(const width of [320,390,430]){
+   await romanian.setViewportSize({width,height:700});
+   assert(await romanian.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile vehicle form overflow at '+width);
+   if(width===390)await romanian.locator('.ep-editor').screenshot({path:'outputs/usability-account-document-mobile.png'});
+  }
+  await romanian.getByRole('button',{name:'Salvează în dosar',exact:true}).click();
+  const rca=romanian.getByRole('dialog');
+  await rca.getByRole('heading',{name:'Asigurare RCA',exact:true}).waitFor();
+  assert.equal(ro.docs[1].vehicle_id,ro.vehicles[0].id);
+  await rca.getByRole('button',{name:'Marchează reînnoit',exact:true}).click();
+  const renewed=new Date(due);
+  renewed.setFullYear(renewed.getFullYear()+1);
+  await rca.getByLabel('Noua dată de expirare',{exact:true}).fill(renewed.toLocaleDateString('sv-SE'));
+  await rca.getByRole('button',{name:'Confirmă reînnoirea',exact:true}).click();
+  await rca.getByText('Data nouă a fost salvată.',{exact:true}).waitFor();
+  assert.equal(ro.docs[1].expires,renewed.toLocaleDateString('sv-SE'));
+  await rca.getByRole('button',{name:'Înapoi',exact:true}).click();
+
+  await romanian.locator('.ep-global-add').click();
+  await romanian.locator('.ep-category-toggle').getByRole('button',{name:'Personal & ID',exact:true}).click();
+  await romanian.locator('.ep-type-grid').getByRole('button',{name:/Termen sau programare/}).click();
+  await romanian.getByLabel('Nume',{exact:true}).fill('Programare de test');
+  await romanian.getByLabel('Data termenului',{exact:true}).fill(due.toLocaleDateString('sv-SE'));
+  await romanian.getByText('Detalii opționale',{exact:true}).click();
+  await romanian.getByLabel('Ora (opțional)',{exact:true}).fill('14:30');
+  await romanian.getByRole('checkbox',{name:'Cu o oră',exact:true}).click();
+  await romanian.getByRole('button',{name:'Salvează în dosar',exact:true}).click();
+  const term=romanian.getByRole('dialog');
+  await term.getByRole('heading',{name:'Programare de test',exact:true}).waitFor();
+  assert.equal(ro.docs[2].event_time,'14:30');
+  assert.deepEqual(ro.docs[2].event_reminder_minutes,[60]);
+  await term.getByRole('button',{name:'Am rezolvat',exact:true}).click();
+  await term.getByText('FINALIZAT',{exact:true}).waitFor();
+  assert(ro.docs[2].completed_at);
+  await term.getByRole('button',{name:'Înapoi',exact:true}).click();
+
+  const account=romanian.getByLabel('Meniul contului',{exact:true});
+  const profile=romanian.locator('.ep-profile-picker');
+  await account.click();
+  await profile.locator('summary').click();
+  await profile.getByRole('button',{name:'Adaugă profil',exact:true}).click();
+  await profile.getByLabel('Noul profil',{exact:true}).fill('Familie');
+  await profile.getByRole('button',{name:'Salvează',exact:true}).click();
+  await romanian.locator('.ep-active-wallet').getByText('Familie',{exact:true}).waitFor();
+  await romanian.reload();
+  await romanian.locator('.ep-active-wallet').getByText('Familie',{exact:true}).waitFor();
+  assert.equal(await romanian.getByText('Asigurare RCA',{exact:true}).count(),0);
   assert.deepEqual(ro.errors,[]);
 
-  console.log('PASS: English signup, navigation, four starter actions, real-date entry, first-save reminder status, subscription-only and skipped wallets, both themes at three widths, and Romanian first steps.');
+  console.log('PASS: Romanian and English signup, starter actions, editable reminders, subscriptions and trials, optional details, vehicle creation and association, document renewal, and desktop/mobile layouts.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

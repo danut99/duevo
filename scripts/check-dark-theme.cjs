@@ -5,9 +5,9 @@ const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,hei
 await page.goto('http://127.0.0.1:5175/login');await page.getByRole('heading',{name:'Bine ai venit.'}).waitFor();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Login overflows on mobile');await page.screenshot({path:'outputs/dark-login.png',fullPage:true});
 await page.goto('http://127.0.0.1:5175/');await page.getByRole('heading',{level:1,name:/Actele tale/}).waitFor();await page.screenshot({path:'outputs/dark-landing-mobile.png',fullPage:true});
 await page.route('**/rest/v1/documents*',route=>route.fulfill({contentType:'application/json',body:JSON.stringify([
-{id:'sample-rca',name:'RCA Dacia',category:'Vehicles',reference:'B 123 ABC',expires:'2026-12-12',days:30,notes:'',file_name:null,file_key:null},
-{id:'sample-itp',name:'Inspecție tehnică',category:'Vehicles',reference:'B 123 ABC',expires:'2026-11-18',days:30,notes:'',file_name:null,file_key:null},
-{id:'sample-id',name:'Buletin',category:'Personal',reference:'',expires:'2028-05-20',days:30,notes:'',file_name:null,file_key:null}
+{id:'sample-rca',name:'RCA Dacia',category:'Vehicles',reference:'B 123 ABC',expires:'2026-12-12',days:30,notes:''},
+{id:'sample-itp',name:'Inspecție tehnică',category:'Vehicles',reference:'B 123 ABC',expires:'2026-11-18',days:30,notes:''},
+{id:'sample-id',name:'Buletin',category:'Personal',reference:'',expires:'2028-05-20',days:30,notes:''}
 ])}));
 // Render the actual dashboard in an isolated browser fixture; no account or backend records are created.
 await page.route('**/src/main.tsx*',route=>route.fulfill({contentType:'application/javascript',body:`import React from '/node_modules/.vite/deps/react.js';import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';import Dashboard from '/src/Dashboard.tsx';import '/src/styles.css';import '/src/dark.css';ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(Dashboard,{displayName:'Maria',onSignOut:()=>{}}));`}));

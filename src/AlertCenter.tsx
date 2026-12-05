@@ -41,7 +41,10 @@ export default function AlertCenter({docs,multiple,open,onChanged,state,onStateC
    </article>)}
   </div>
  </section>;
- const heading=<div className="ep-screen-heading"><div><h1 tabIndex={-1}>{tr("Reamintiri")}</h1><p>{tr("Alege când și cum primești reamintirile.")}</p></div></div>;
+ const heading=<div className="ep-screen-heading ep-reminders-heading">
+  <div><h1 tabIndex={-1}>{tr("Reamintiri")}</h1><p>{tr("Alege când și cum primești reamintirile.")}</p></div>
+  {!settingsFirst&&docs.length>0&&<button type="button" className="ep-secondary" onClick={()=>open('/reminders?settings=1')}>{tr('Setări de reamintiri')}</button>}
+ </div>;
  const english=getLanguage()==='en';
  if(!docs.length&&(english||settingsFirst||subscriptionAlerts.length>0))return <div className="ep-screen ep-reminders">
   {heading}{settingsFirst&&settings}{subscriptionSection}{!settingsFirst&&settings}{!english&&<CalendarExportCard docs={docs}/>}

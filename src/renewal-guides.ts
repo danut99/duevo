@@ -12,6 +12,12 @@ export const guides:Record<string,RenewalGuide>={
  SAN:{title:'Ajutor pentru cardul de sănătate',description:'Verifică procedura la casa de asigurări de care aparții.',action:'Deschide CNAS',url:'https://cnas.ro/',items:['Pentru duplicat: cererea tip.','Copia actului de identitate.','Dovada plății, dacă este solicitată.'],note:'Pentru card pierdut, deteriorat sau date schimbate. Nu presupune că data tipărită cere automat înlocuirea; confirmă la casa ta.',source:'CNAS · Ghidul asiguratului',sourceUrl:'https://cnas.ro/wp-content/uploads/2024/03/Ghidul-Asiguratului-Martie_2024.pdf'}
 };
 export function resolveGuide(name:string,category:string):string|null{const value=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const choices=category==='Vehicles'?[['CAS',/\bcasco\b/],['RCA',/\brca\b/],['ITP',/\bitp\b|inspectie.*tehnic|technical inspection/],['ROV',/roviniet|vigniet|vignet|viniet/]]:[['PER',/permis|driving licen[cs]e/],['PAS',/pasaport|passport/],['CI',/buletin|identitate|identity card|id card|carte\s+id|\bcei\b|\bci\b/],['SAN',/card.*sanatate|health card/]];for(const [code,pattern] of choices)if((pattern as RegExp).test(value))return code as string;return null}
+export function resolveDocumentGuide(doc:{name:string;category:string;documentKind?:string;entryType?:string}){
+ if(doc.entryType==='other')return null;
+ const kind=doc.documentKind;
+ if(!kind)return resolveGuide(doc.name,doc.category);
+ return Object.hasOwn(guides,kind)||kind==='REV'||kind==='PARK'?kind:null;
+}
 export function mapSearchTerm(query: string, city: string, nearby = tr(' în apropiere').trimStart()) {
  return `${query} ${city.trim() || nearby}`;
 }

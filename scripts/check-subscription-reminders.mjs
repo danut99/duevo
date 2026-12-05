@@ -44,6 +44,7 @@ try{
  await db.exec(migration('202612040001_subscription_reminders'));
  await db.exec(migration('202612040002_subscription_currencies'));
  await db.exec(migration('202612040002_subscription_currencies'));
+ await db.exec(migration('202612050002_reminder_worker_document_access'));
  await asUser(user);
  await db.query("update public.subscriptions set currency='GBP' where id=$1",[old]);
  await assert.rejects(()=>db.query("update public.subscriptions set currency='ZZZ' where id=$1",[old]));
@@ -67,8 +68,17 @@ try{
  const [schedule]=await rows('select id,reminder_days,expires=current_date+3 as cancellation_deadline from public.documents where subscription_id=$1',[id]);
  assert(schedule.cancellation_deadline);
  assert.deepEqual(schedule.reminder_days,[3,1]);
- assert.equal((await rows('select * from public.claim_email_deliveries(5)'))[0].document_id,schedule.id);
- assert.equal((await rows('select * from public.claim_push_deliveries(10)'))[0].document_id,schedule.id);
+ await db.exec('set role service_role');
+ const [emailJob]=await rows('select * from public.claim_email_deliveries(5)');
+ const [pushJob]=await rows('select * from public.claim_push_deliveries(10)');
+ assert.equal(emailJob.document_id,schedule.id);
+ assert.equal(pushJob.document_id,schedule.id);
+ const [emailSchedule]=await rows('select id,name,expires,event_time,reminder_version,completed_at,subscription_id from public.documents where id=$1 and user_id=$2',[emailJob.document_id,user]);
+ const [pushSchedule]=await rows('select reminder_version,profile_id,completed_at,name,entry_type,user_id,expires,subscription_id from public.documents where id=$1',[pushJob.document_id]);
+ assert.equal(emailSchedule.subscription_id,id);
+ assert.equal(pushSchedule.subscription_id,id);
+ assert.equal((await rows('select id,name,trial_ends_on,cancel_by,next_date,cancelled_at,amount,currency from public.subscriptions where id=$1 and user_id=$2',[id,user])).length,1);
+ await assert.rejects(()=>rows('select notes from public.documents where id=$1',[schedule.id]),{code:'42501'});
  assert.equal((await rows('select * from public.claim_email_deliveries(5)')).length,0);
  assert.equal((await rows('select * from public.claim_push_deliveries(10)')).length,0);
 

@@ -22,6 +22,13 @@
 /* Header + navigation */
 .du-biz-top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--ep-bg) 86%,transparent);backdrop-filter:blur(18px);border-bottom:var(--ep-border-width) solid var(--ep-border)}
 .du-biz-top-inner{max-width:1180px;margin:0 auto;padding:0 24px;height:68px;display:flex;align-items:center;gap:20px}
+.du-biz > .rivse-footer{width:calc(100% - 48px);max-width:1132px;margin-top:0}
+@media(max-width:880px){.du-biz > .rivse-footer{width:calc(100% - 28px)}}
+@media(min-width:1000px){
+ .du-biz main.du-biz-main{max-width:var(--rivse-page-width);padding-inline:var(--rivse-page-gutter)}
+ .du-biz-top-inner{max-width:none;padding-inline:var(--rivse-page-gutter)}
+ .du-biz > .rivse-footer{width:100%;max-width:none}
+}
 .du-biz-brand{display:flex;align-items:center;gap:10px;color:var(--ep-text)}
 .du-biz-brand span{display:flex;align-items:baseline;gap:6px}
 .du-biz-brand .duevo-wordmark{font-size:21px}

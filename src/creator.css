@@ -1,5 +1,10 @@
 .pocket-app.du-creator{min-height:100dvh;padding:0 0 32px}
 .du-creator-shell{max-width:1240px;padding:20px 24px;margin:auto}
+@media(min-width:1000px){
+ .du-creator-shell{display:contents}
+ .du-creator-shell > .du-creator-header{padding:20px var(--rivse-page-gutter)}
+ .du-creator .du-creator-shell > main{width:100%;max-width:var(--rivse-page-width);margin:0 auto;padding:0 var(--rivse-page-gutter) 20px}
+}
 .du-creator main{margin:0;padding:0;max-width:none}
 .du-creator-header,.du-creator-header>div,.du-creator-brand{display:flex;align-items:center;gap:12px}
 .du-creator-header{justify-content:space-between;border-bottom:1px solid var(--ep-border);padding-bottom:16px}

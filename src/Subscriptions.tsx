@@ -74,8 +74,8 @@ function billingLink(item:Subscription){
  return null;
 }
 
-export default function Subscriptions({profileId,data,delivery,summary=false,onOpen,startAdding=false,focusId,openSettings}:{
- profileId:string;data:SubscriptionData;delivery?:DeliveryStatus;summary?:boolean;onOpen?:()=>void;startAdding?:boolean;focusId?:string;openSettings?:()=>void;
+export default function Subscriptions({profileId,data,delivery,summary=false,onOpen,startAdding=false,onFinishAdding,focusId,openSettings}:{
+ profileId:string;data:SubscriptionData;delivery?:DeliveryStatus;summary?:boolean;onOpen?:()=>void;startAdding?:boolean;onFinishAdding?:()=>void;focusId?:string;openSettings?:()=>void;
 }){
  const suggestions=getLanguage()==='en'?internationalServices:services;
  const {items,loading,failed,update:setItems}=data;
@@ -88,6 +88,7 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
  const savedNotice=useRef<HTMLDivElement>(null);
  const subscriptionList=useRef<HTMLDivElement>(null);
  const [paymentChannel,setPaymentChannel]=useState<BillingChannel>('other');
+ const [detailsOpen,setDetailsOpen]=useState(false);
  const [upcomingDays,setUpcomingDays]=useState(30);
  const [saved,setSaved]=useState<Subscription|null>(null);
  const [error,setError]=useState('');
@@ -146,7 +147,19 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
   setCurrency(item?.currency||defaultCurrency());
   setPaymentChannel(item?.billing_channel||'other');
   setReminderDays(item?(item.reminder_days||[]):defaults[next]);
+  setDetailsOpen(Boolean(item));
   setMode(next);
+ }
+ function changeMode(next:Mode){
+  setError('');
+  setReminderDays(defaults[next]);
+  setMode(next);
+ }
+ function closeForm(){
+  setMode(null);
+  setEditing(null);
+  setError('');
+  if(startAdding)onFinishAdding?.();
  }
  function store(item:Subscription){
   setItems(previous=>[...previous.filter(row=>row.id!==item.id),item].sort((a,b)=>a.next_date.localeCompare(b.next_date)));
@@ -158,17 +171,27 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
   const name=String(form.get('name')).trim(),amount=Number(form.get('amount'));
   const months=Number(form.get('months'));
   const trialEnd=mode==='trial'?String(form.get('trial_end')):null;
-  const cancelBy=mode==='trial'?(String(form.get('cancel_by'))||null):null;
+  const cancelBy=mode==='trial'?(String(form.get('cancel_by')||'')||null):null;
   const date=String(form.get('date')||trialEnd||'');
   const enteredUrl=String(form.get('management_url')||'').trim();
   const managementUrl=enteredUrl?httpsUrl(enteredUrl):null;
   if(!name||!Number.isFinite(amount)||amount<0||!currencies.includes(currency)||(currency==='JPY'&&!Number.isInteger(amount))
-     ||!Number.isInteger(months)||months<1||months>120||!dateOnly(date)
-     ||(mode==='trial'&&(!trialEnd||!dateOnly(trialEnd)||trialEnd>date||(cancelBy&&(!dateOnly(cancelBy)||cancelBy>trialEnd))))){
-   setError(tr('Verifică suma, data plății și termenul de anulare.'));
+     ||!Number.isInteger(months)||months<1||months>120||!dateOnly(date)){
+   setError(tr('Verifică numele, suma și frecvența plății.'));
+   return;
+  }
+  if(trialEnd&&date<trialEnd){
+   setDetailsOpen(true);
+   setError(tr('Prima plată trebuie să fie în ziua în care se încheie perioada de probă sau după.'));
+   return;
+  }
+  if(cancelBy&&trialEnd&&cancelBy>trialEnd){
+   setDetailsOpen(true);
+   setError(tr('Data de anulare trebuie să fie cel târziu în ziua în care se încheie perioada de probă.'));
    return;
   }
   if(enteredUrl&&(!managementUrl||managementUrl.length>500)){
+   setDetailsOpen(true);
    setError(tr('Introdu un link HTTPS valid pentru pagina furnizorului.'));
    return;
   }
@@ -186,8 +209,7 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
    if(error)throw error;
    store(data);
    setSaved(data);
-   setMode(null);
-   setEditing(null);
+   closeForm();
   }catch{setError(tr('Nu am putut salva abonamentul. Încearcă din nou.'));}
   finally{setBusy(false);}
  }
@@ -248,39 +270,34 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
   <div className="du-sub-heading">
    <div><span className="du-sub-icon"><CreditCard size={20}/></span><div><h2>{tr('Abonamentele mele')}</h2><p>{tr('Tot ce plătești regulat, într-un singur loc.')}</p></div></div>
    {profileId!=='legacy'&&!mode&&<div className="du-sub-actions">
-    <button type="button" className="ep-primary" disabled={busy||loading} onClick={()=>startForm('trial')}><Plus size={16}/>{tr('Adaugă perioadă de probă')}</button>
-    <button type="button" className="ep-secondary" disabled={busy||loading} onClick={()=>startForm('renewal')}><Plus size={16}/>{tr('Adaugă abonament')}</button>
+    <button type="button" className="ep-primary" disabled={busy||loading} onClick={()=>startForm('renewal')}><Plus size={16}/>{tr('Adaugă abonament')}</button>
+    <button type="button" className="ep-secondary" disabled={busy||loading} onClick={()=>startForm('trial')}><Plus size={16}/>{tr('Adaugă perioadă de probă')}</button>
    </div>}
   </div>
 
-  {(error||failed)&&<p className="ep-error" role="alert">{error||tr('Abonamentele nu au putut fi încărcate.')}</p>}
+  {(failed||(error&&!mode))&&<p className="ep-error" role="alert">{error||tr('Abonamentele nu au putut fi încărcate.')}</p>}
   {profileId==='legacy'&&<p>{tr('Actualizează baza de date pentru a folosi abonamentele.')}</p>}
   {saved&&<div className="du-sub-saved" ref={savedNotice} tabIndex={-1}>
    {savedReminder&&openSettings?<DocumentSaved doc={savedReminder} openSettings={openSettings} subscription delivery={delivery}/>
     :<p role="status">{tr('„{0}” a fost salvat.',saved.name)} {tr('Reamintirile sunt oprite pentru acest abonament.')}</p>}
   </div>}
 
-  {mode&&profileId!=='legacy'&&<form className="du-sub-form" key={(editing?.id||'new')+'-'+mode} onSubmit={save}>
+  {mode&&profileId!=='legacy'&&<form className="du-sub-form" key={editing?.id||'new'} onSubmit={save}>
    <div className="du-sub-form-title">
     <h3 ref={formHeading} tabIndex={-1}>{tr(editing?'Editează abonamentul':mode==='trial'?'Perioadă de probă nouă':'Abonament nou')}</h3>
-    {!editing&&<button type="button" className="ep-secondary" disabled={busy||loading} onClick={()=>startForm(mode==='trial'?'renewal':'trial')}>
+    {!editing&&<button type="button" className="ep-secondary" disabled={busy||loading} onClick={()=>changeMode(mode==='trial'?'renewal':'trial')}>
      {tr(mode==='trial'?'Adaugă abonament':'Adaugă perioadă de probă')}
     </button>}
    </div>
    <fieldset className="du-sub-inputs" disabled={busy||loading}>
     <label>{tr('Serviciu')}<input name="name" required maxLength={120} value={serviceName} onChange={event=>setServiceName(event.target.value)} placeholder="Netflix, Spotify…"/></label>
-    {!editing&&<div className="du-service-suggestions">
-     <span>{tr('Alege un serviciu sau scrie alt nume')}</span>
-     <div>{suggestions.map(service=><button type="button" key={service.name} aria-pressed={serviceName===service.name} onClick={()=>setServiceName(service.name)}>
+    {!editing&&<details className="du-service-suggestions ep-form-disclosure">
+     <summary>{tr('Servicii populare')}</summary>
+     <div>{suggestions.map(service=><button type="button" key={service.name} aria-pressed={serviceName===service.name} onClick={event=>{setServiceName(service.name);event.currentTarget.closest('details')?.removeAttribute('open')}}>
       <ServiceIcon name={service.name}/>{service.name}
      </button>)}</div>
-    </div>}
-    {mode==='trial'&&<div className="du-sub-fields">
-     <label>{tr('Sfârșitul perioadei de probă')}<input name="trial_end" type="date" required defaultValue={editing?.trial_ends_on||''}/></label>
-     <label>{tr('Anulează până la (opțional)')}<input name="cancel_by" type="date" defaultValue={editing?.cancel_by||''}/>
-      <small>{tr('Reamintirile se calculează înainte de această dată sau de sfârșitul perioadei de probă.')}</small></label>
-    </div>}
-    <div className="du-sub-fields">
+    </details>}
+    <div className="du-sub-fields du-sub-money">
      <label>{tr(mode==='trial'?'Suma primei plăți':'Sumă')}<input name="amount" type="number" min="0" max="9999999999.99" step={currency==='JPY'?1:0.01} required defaultValue={editing?.amount}/></label>
      <label>{tr('Monedă')}<select name="currency" aria-label={tr('Monedă')} required value={currency} onChange={event=>setCurrency(event.target.value)}>
       <option value="" disabled>{tr('Alege moneda')}</option>
@@ -288,13 +305,21 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
      </select></label>
     </div>
     <div className="du-sub-fields">
+     {mode==='trial'?<label key="trial">{tr('Sfârșitul perioadei de probă')}<input name="trial_end" type="date" required defaultValue={editing?.trial_ends_on||''}/></label>
+      :<label key="renewal">{tr('Următoarea plată')}<input name="date" type="date" required defaultValue={editing?.next_date}/></label>}
      <label>{tr('O plată la fiecare')}<input name="months" type="number" min="1" max="120" required defaultValue={editing?.interval_months||1}/><small>{tr('luni')}</small></label>
-     <label>{tr(mode==='trial'?'Data primei plăți (opțional)':'Următoarea plată')}
-      <input name="date" type="date" required={mode==='renewal'} defaultValue={mode==='renewal'&&editing?.trial_ends_on?'':editing?.next_date}/>
-      {mode==='trial'&&<small>{tr('Dacă lași câmpul gol, folosim data de sfârșit a perioadei de probă.')}</small>}
-     </label>
     </div>
-    <div className="du-sub-fields">
+    <details className="ep-form-disclosure" open={detailsOpen} onToggle={event=>setDetailsOpen(event.currentTarget.open)}>
+     <summary>{tr('Detalii și reamintiri')}<small>{reminderDays.length
+      ?tr('Cu {0} înainte',new Intl.ListFormat(locale()).format(reminderDays.slice().sort((a,b)=>b-a).map(days=>`${days} ${tr(days===1?'zi':'zile')}`)))
+      :tr('Reamintiri oprite')}</small></summary>
+     <div className="ep-form-disclosure-content">
+      {mode==='trial'&&<div className="du-sub-fields">
+       <label>{tr('Anulează până la (opțional)')}<input name="cancel_by" type="date" defaultValue={editing?.cancel_by||''}/>
+        <small>{tr('Reamintirile se calculează înainte de această dată sau de sfârșitul perioadei de probă.')}</small></label>
+       <label>{tr('Data primei plăți (opțional)')}<input name="date" type="date" defaultValue={editing?.next_date}/>
+        <small>{tr('Dacă lași câmpul gol, folosim data de sfârșit a perioadei de probă.')}</small></label>
+      </div>}
      <label>{tr('Cine facturează?')}<select name="billing_channel" aria-label={tr('Cine facturează?')} value={paymentChannel} onChange={event=>setPaymentChannel(event.target.value as BillingChannel)}>
       {Object.entries(channels).map(([value,label])=><option key={value} value={value}>{tr(label)}</option>)}
      </select></label>
@@ -304,12 +329,14 @@ export default function Subscriptions({profileId,data,delivery,summary=false,onO
        {tr('Cu {0} {1} înainte',days,tr(days===1?'zi':'zile'))}
       </label>)}
      </fieldset>
-    </div>
-    <ReminderDelivery enabled={reminderDays.length>0}/>
-    {(paymentChannel==='other'||paymentChannel==='direct')&&<label>{tr('Link pentru gestionare (opțional)')}<input name="management_url" type="url" maxLength={500} defaultValue={editing?.management_url||''} placeholder="https://"/></label>}
+      <ReminderDelivery enabled={reminderDays.length>0}/>
+      {(paymentChannel==='other'||paymentChannel==='direct')&&<label>{tr('Link pentru gestionare (opțional)')}<input name="management_url" type="text" inputMode="url" maxLength={500} defaultValue={editing?.management_url||''} placeholder="https://"/></label>}
+     </div>
+    </details>
+    {error&&<p className="ep-error" role="alert">{error}</p>}
     <div className="du-sub-actions">
      <button className="ep-primary">{busy?tr('Se salvează…'):tr('Salvează')}</button>
-     <button type="button" className="ep-secondary" onClick={()=>{setMode(null);setEditing(null);setError('');}}>{tr('Renunță')}</button>
+     <button type="button" className="ep-secondary" onClick={closeForm}>{tr('Renunță')}</button>
     </div>
    </fieldset>
   </form>}

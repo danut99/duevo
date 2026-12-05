@@ -9,7 +9,7 @@ Rivse este o aplicație pentru organizarea documentelor, termenelor și abonamen
 ### Ce date folosim
 
 - Date de cont: adresa de email și, la conectarea cu Google, informațiile de profil disponibile prin autentificare, precum numele și fotografia profilului.
-- Datele pe care alegi să le introduci: denumiri și date de expirare, date despre vehicule, abonamente, profiluri și notițe; opțional, documente și fotografii încărcate. Dacă folosești funcțiile Business, acestea pot include informații despre clienții tăi.
+- Datele pe care alegi să le introduci: denumiri și date de expirare, date despre vehicule, abonamente, profiluri și notițe. Dacă folosești funcțiile Business, acestea pot include informații despre clienții tăi.
 - Preferințe de limbă, țară și notificări, precum și informațiile tehnice necesare funcționării și securității serviciului.
 
 ### De ce folosim datele
@@ -18,7 +18,7 @@ Folosim datele pentru a crea și administra contul, a afișa informațiile salva
 
 ### Google și furnizori
 
-Autentificarea cu Google utilizează datele de profil necesare conectării. Serviciul folosește Supabase pentru autentificare și stocare, Cloudflare pentru livrarea aplicației și Google pentru autentificare și/sau email. **[Verificați furnizorii efectiv utilizați, locațiile de prelucrare, destinatarii, eventualele transferuri internaționale și garanțiile aplicabile.]**
+Autentificarea cu Google utilizează datele de profil necesare conectării. Serviciul folosește Supabase pentru autentificare și baza de date, Cloudflare pentru livrarea aplicației și Google pentru autentificare și/sau email. **[Verificați furnizorii efectiv utilizați, locațiile de prelucrare, destinatarii, eventualele transferuri internaționale și garanțiile aplicabile.]**
 
 ### Păstrare și drepturi
 

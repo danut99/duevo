@@ -1,39 +1,210 @@
-import {getCountry,getLanguage,tr,locale} from './i18n.ts';
-import {useState} from 'react';
-import {BellRing,Car,Check,CheckCircle2,ChevronLeft,UserCheck} from 'lucide-react';
+import {useEffect,useRef,useState} from 'react';
+import {Car,Check,CheckCircle2,ChevronLeft,UserCheck} from 'lucide-react';
+import {getCountry,getLanguage,locale,tr} from './i18n';
 import VehiclePicker from './VehiclePicker';
-import type {Vehicle}
- from './supabase';
-import type {Doc} from './supabase';
+import type {Doc,Vehicle} from './supabase';
 import {normalizeReminders,reminderLabel,validReminder,MAX_REMINDERS} from './reminder-utils';
 import CustomReminder from './CustomReminder';
 import ReminderDelivery from './ReminderDelivery';
-import {daysUntil,docType,types} from './PocketUI';
-function addMonths(base:string,months:number){const [y,m,d]=base.split('-').map(Number);const value=new Date(y,m-1+months,1);value.setDate(Math.min(d,new Date(y,m+months,0).getDate()));return value.toLocaleDateString('sv-SE')}
-const descriptions:Record<string,string>={RCA:'Poliță obligatorie',ITP:'Verificare tehnică',ROV:'Taxă de drum',CAS:'Asigurare facultativă',CI:'Buletin / CI',PER:'Categorie auto',PAS:'Călătorii externe',SAN:'Asigurare medicală',REV:'Ulei, filtre și întreținere',KIT:'Termenele trusei și stingătorului',PARK:'Abonament sau autorizație',AUTO_OTHER:'Programări service și alte termene',OTHER:'Programări, abonamente și alte termene'};
-export default function DocumentEditor({doc,multiple,termActions=false,initialCategory,initialVehicleId,initialKind,onboarding=false,vehicles,onCreateVehicle,onSave,onCancel}:{doc?:Doc;termActions?:boolean;vehicles?:Vehicle[];onCreateVehicle?:(plate:string,name:string,vin?:string)=>Promise<Vehicle>;multiple:boolean;initialCategory?:string;initialVehicleId?:string;initialKind?:string;onboarding?:boolean;onSave:(form:FormData)=>Promise<void>;onCancel:()=>void}){
- const internationalVehicles=getLanguage()==='en'&&getCountry()!=='RO';
- const typeName=(type:typeof types[number])=>internationalVehicles&&type.internationalName?type.internationalName:tr(type.name);
- const firstEntry=onboarding&&!doc;
- const directDeadline=firstEntry&&initialKind==='OTHER';
- const initial=types.find(t=>doc&&t.code===docType(doc).code)||types.find(t=>t.code===initialKind)||types.find(t=>t.category===(initialCategory==='Personal'?'Personal':'Vehicles'))!;
- const [step,setStep]=useState(doc||initialKind?2:1),[category,setCategory]=useState(doc?.category||initial.category),[code,setCode]=useState(initial.code),[name,setName]=useState(doc?.name||(initial.code==='OTHER'||initial.code==='AUTO_OTHER'?'':typeName(initial))),[issued,setIssued]=useState(doc?.issuedOn||''),[expires,setExpires]=useState(doc?.expires||''),[reference,setReference]=useState(doc?.category==='Vehicles'?(doc.reference.includes(' • ')?doc.reference.split(' • ').slice(1).join(' • '):''):doc?.reference||''),[plate,setPlate]=useState(doc?.category==='Vehicles'?doc.reference.split(' • ')[0]:''),[leads,setLeads]=useState(()=>{if(doc)return normalizeReminders(doc.reminderDays,doc.days);try{const value=JSON.parse(localStorage.getItem('ep-default-reminders')||'null');if(multiple&&Array.isArray(value)&&value.length&&value.length<=MAX_REMINDERS&&value.every(validReminder))return value}catch{}return multiple?[30,14,7,1]:[initial.days]}),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const [eventTime,setEventTime]=useState(doc?.eventTime||''),[eventMinutes,setEventMinutes]=useState<number[]>(doc?.eventReminderMinutes||[]);
- const [vehicleId,setVehicleId]=useState(doc?.vehicleId||(!doc&&vehicles?.some(v=>v.id===initialVehicleId)?initialVehicleId!:!doc&&!firstEntry&&vehicles?.length===1?vehicles[0].id:''));
- const preset=types.find(t=>t.code===code)!;const Icon=preset.Icon;const other=code==='OTHER'||code==='AUTO_OTHER';const autoKind=['REV','KIT','PARK','AUTO_OTHER'].includes(code);
- function selectType(value:typeof initial){setCode(value.code);setCategory(value.category);if(!doc)setName(['OTHER','AUTO_OTHER'].includes(value.code)?'':typeName(value));if(!multiple||['OTHER','AUTO_OTHER'].includes(value.code))setLeads([value.days]);if(!doc&&value.code!==code)setExpires('');setStep(2)}
- function switchCategory(value:string){setCategory(value);const next=types.find(t=>t.category===value)!;setCode(next.code);if(!doc)setName(typeName(next))}
- async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError('');if(!leads.length){setError(tr("Alege cel puțin o dată de reamintire."));return}setBusy(true);const form=new FormData(e.currentTarget);if(vehicles)form.set('vehicle_id',category==='Vehicles'?vehicleId:'');form.set('document_kind',autoKind?code:'');form.set('entry_type',other?'other':'document');if(other)form.set('issued_on','');form.set('reference',category==='Vehicles'?[vehicles?.find(v=>v.id===vehicleId)?.plate||plate.trim().toUpperCase(),reference.trim()].filter(Boolean).join(' • '):reference.trim());try{await onSave(form)}catch(e){setError((e as Error).message||tr("Nu am putut salva actul. Încearcă din nou."))}finally{setBusy(false)}}
- return <div className="ep-screen ep-editor"><div className="ep-screen-heading ep-centered-heading"><button className="ep-icon-button" aria-label={tr("Înapoi")} onClick={()=>step===2&&!doc&&!directDeadline?setStep(1):onCancel()}><ChevronLeft size={18}/></button><h1 tabIndex={-1}>{other?(doc?tr("Editează termen"):tr("Adaugă termen")):doc?tr("Editează document"):tr("Adaugă document")}</h1><span/></div>
- {!doc&&!directDeadline&&<div className="ep-steps">{[[1,tr("Categorie & Tip")],[2,tr("Detalii & Salvare")]].map(([n,label])=><button key={n} aria-current={step===n?'step':undefined} onClick={()=>setStep(Number(n))}><span>{step===2&&n===1?<Check size={12}/>:n}</span>{tr(label)}</button>)}</div>}
- {step===1?<><div className="ep-card ep-category-toggle"><button aria-pressed={category==='Vehicles'} onClick={()=>switchCategory('Vehicles')}><Car size={17}/>{tr("Auto & Vehicul")}</button><button aria-pressed={category==='Personal'} onClick={()=>switchCategory('Personal')}><UserCheck size={17}/>{tr("Personal & ID")}</button></div><div className="ep-section-heading ep-uppercase"><h2>{category==='Vehicles'?tr("Acte vehicul"):tr("Acte personale")}</h2><span>{tr("Atinge pentru a continua")}</span></div><div className="ep-type-grid">{types.filter(t=>t.category===category).map(t=><button key={t.code} className="ep-card ep-type" aria-pressed={code===t.code} onClick={()=>selectType(t)}><span className="ep-between"><span className="ep-type-icon"><t.Icon size={18}/></span>{!firstEntry&&<small>{t.code==='REV'?tr("Plan service"):t.months===0?tr("Dată la alegere"):t.months===120?tr("10 ani"):t.months===60?tr("5 ani"):tr("1 an")}</small>}</span><strong>{typeName(t)}</strong><span>{tr(descriptions[t.code])}</span></button>)}</div>{!firstEntry&&<button className="ep-primary ep-wide ep-save" onClick={()=>setStep(2)}>{tr("Continuă cu")} {internationalVehicles&&preset.internationalName?typeName(preset):tr(preset.label)}</button>}</>:<form className="ep-editor-form" onSubmit={submit}><fieldset disabled={busy}><input type="hidden" name="category" value={category}/>{leads.map(n=><input key={n} type="hidden" name={multiple?'reminder_days':'days'} value={n}/>)}{!other&&!autoKind&&<input type="hidden" name="notes" value={doc?.notes||''}/>}
- {!directDeadline&&<div className="ep-card ep-selected-type"><span className="ep-type-icon"><Icon size={18}/></span><div><small>{category==='Vehicles'?tr("AUTO"):tr("PERSONAL")} {!(internationalVehicles&&preset.internationalName)&&<span>{other?tr("TERMEN"):code}</span>}</small><strong>{typeName(preset)}</strong></div><button type="button" className="ep-pill" onClick={()=>setStep(1)}>{tr("Schimbă")}</button></div>}
- {!other&&<section className="ep-card ep-form-card"><div className="ep-section-heading"><h2>{code==='REV'?tr("Următoarea revizie"):tr("Valabilitate")}</h2><span className="ep-orange ep-mono">{expires?(daysUntil(expires)>=0?tr("Valabil {0} {1}",daysUntil(expires),daysUntil(expires)===1?tr("zi"):tr("zile")):tr("Expirat de {0} {1}",Math.abs(daysUntil(expires)),Math.abs(daysUntil(expires))===1?tr("zi"):tr("zile"))):tr("Alege data")}</span></div><div className="ep-date-grid"><div><label className="ep-orange" htmlFor="inp-expiry">{code==='REV'?tr("Revizie la"):tr("Expiră la")}</label><input id="inp-expiry" aria-label={tr("Data expirării")} required name="expires" type="date" value={expires} onChange={e=>setExpires(e.target.value)}/></div><div><label htmlFor="inp-issue">{code==='REV'?tr("Ultima revizie"):firstEntry?tr("Data emiterii (opțional)"):tr("Emis la")}</label><input id="inp-issue" name="issued_on" type="date" value={issued} onChange={e=>setIssued(e.target.value)}/></div></div>{!autoKind&&<p className="ep-rule-help">{tr("Verifică data de expirare pe act înainte de salvare.")}</p>}{!autoKind&&!firstEntry&&issued&&<div className="ep-duration"><span>{tr("Durată rapidă:")}</span><div>{(category==='Vehicles'?[[6,tr("6 luni")],[12,tr("1 an")],[24,tr("2 ani")]]:[[24,tr("2 ani")],[60,tr("5 ani")],[120,tr("10 ani")]]).map(([months,label])=><button key={months} type="button" className="ep-pill" onClick={()=>setExpires(addMonths(issued,Number(months)))}>{tr(label)}</button>)}</div></div>}</section>}
- <section className="ep-card ep-form-card"><h2>{other?tr("Ce vrei să urmărești?"):tr("Date identificare")}</h2>{code==='KIT'&&<p className="ep-rule-help">{tr("Trusa și stingătorul pot avea date diferite. Alege termenul cel mai apropiat sau adaugă două intrări.")}</p>}{category==='Vehicles'&&vehicles&&onCreateVehicle&&<VehiclePicker optional={firstEntry} vehicles={vehicles} value={vehicleId} onChange={vehicle=>{setVehicleId(vehicle?.id||'');setPlate(vehicle?.plate||'')}} onCreate={onCreateVehicle}/>}<label htmlFor="inp-title">{other?tr("Nume"):tr("Denumire act")}</label><input id="inp-title" aria-label={other?tr("Nume"):tr("Numele actului")} required name="name" maxLength={120} value={name} onChange={e=>setName(e.target.value)} placeholder={other?(category==='Vehicles'?tr("Ex: Programare service"):tr("Ex: Programare dentist")):tr("Ex: {0}",typeName(preset))}/>{category==='Vehicles'?<>{!vehicleId&&<><label htmlFor="inp-vehicle">{tr("Nr. auto (opțional)")}</label><input id="inp-vehicle" value={plate} maxLength={30} onChange={e=>setPlate(e.target.value)} placeholder={tr("BN 24 EXP")} className="ep-mono"/></>}<details className="ep-extra-details"><summary>{tr("Detalii suplimentare")}</summary><label htmlFor="inp-series">{tr("Serie poliță / act (opțional)")}</label><input id="inp-series" value={reference} maxLength={85} onChange={e=>setReference(e.target.value)} placeholder={tr("Ex: RO/24/884129")} className="ep-mono"/></details></>:!other&&<><label htmlFor="inp-series">{tr(firstEntry?"Serie și număr (opțional)":"Serie & Număr document")}</label><input id="inp-series" value={reference} maxLength={120} onChange={e=>setReference(e.target.value)} placeholder={tr("Ex: XB 482910")} className="ep-mono"/></>}</section>
- {!other&&autoKind&&<section className="ep-card ep-form-card"><label htmlFor="inp-auto-notes">{tr("Mențiuni (opțional)")}</label><textarea id="inp-auto-notes" name="notes" maxLength={2000} rows={3} defaultValue={doc?.notes||''} placeholder={code==='REV'?tr("Kilometraj, ulei, filtre sau service"):code==='KIT'?tr("Notează termenele ambelor produse; alege ca alertă data cea mai apropiată."):tr("Locație, zonă sau detalii despre abonament")}/></section>}
- {other?<><section className="ep-card ep-form-card"><h2>{tr("Termen")}</h2><div className="ep-date-grid"><div><label htmlFor="inp-expiry">{tr("Data termenului")}</label><input id="inp-expiry" aria-label={tr("Data termenului")} required name="expires" type="date" value={expires} onChange={e=>setExpires(e.target.value)}/></div><div><label htmlFor="inp-time">{tr("Ora (opțional)")}</label><input id="inp-time" name="event_time" type="time" value={eventTime} onChange={e=>{setEventTime(e.target.value);if(!e.target.value)setEventMinutes([])}}/></div></div><p className="ep-rule-help">{tr("Alertele pe zile folosesc orele alese în setările notificărilor.")}</p>{termActions&&eventTime&&<><input type="hidden" name="event_timezone" value={doc?.eventTimezone||Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Bucharest'}/><p>{tr("Reamintește-mi și înainte de programare:")}</p><div className="ep-relative-options">{[15,30,60,120].map(n=><button type="button" className="ep-pill" role="checkbox" aria-checked={eventMinutes.includes(n)} key={n} onClick={()=>setEventMinutes(prev=>prev.includes(n)?prev.filter(v=>v!==n):[...prev,n])}>{tr("Cu")} {n<60?`${n} minute`:n===60?tr("o oră"):tr("2 ore")}</button>)}</div>{eventMinutes.map(n=><input key={n} type="hidden" name="event_reminder_minutes" value={n}/>)}<p className="ep-rule-help">{tr("Ora programării folosește fusul")} {doc?.eventTimezone||Intl.DateTimeFormat().resolvedOptions().timeZone}{tr(". Trimiterea poate întârzia până la 15 minute.")}</p></>}</section><section className="ep-card ep-form-card"><label htmlFor="inp-notes">{tr("Mențiuni (opțional)")}</label><textarea id="inp-notes" name="notes" maxLength={2000} rows={4} defaultValue={doc?.notes||''} placeholder={tr("Locație, detalii sau ce trebuie să pregătești")}/></section></>:null}
- <section className="ep-card ep-form-card"><div className="ep-section-heading"><h2>{tr("Alertă înainte cu")}</h2><BellRing size={15} className="ep-orange"/></div><ReminderDelivery/><div className="ep-reminder-chips">{[30,14,7,1,0].filter(n=>multiple||n!==0).map(n=><button type="button" role={multiple?'checkbox':'radio'} aria-checked={leads.includes(n)} aria-label={reminderLabel(n)} key={n} onClick={()=>setLeads(prev=>multiple?(prev.includes(n)?prev.filter(v=>v!==n):[...prev,n]):[n])}>{n===0?(other?tr("În ziua termenului"):tr("În ziua exp.")):`${n} ${n===1?tr("zi"):tr("zile")}`}</button>)}</div>{leads.some(n=>![30,14,7,1,0].includes(n))&&<div className="ep-custom-reminder-list">{leads.filter(n=>![30,14,7,1,0].includes(n)).sort((a,b)=>b-a).map(n=><button type="button" className="ep-pill" key={n} role="checkbox" aria-checked="true" onClick={()=>setLeads(prev=>prev.filter(v=>v!==n))}>{reminderLabel(n)} <Check size={13}/></button>)}</div>}{multiple&&<CustomReminder values={leads} onAdd={n=>setLeads(prev=>[...prev,n])}/>}</section>
- {error&&<p className="ep-error" role="alert">{error}</p>}<button className="ep-primary ep-wide ep-save" disabled={busy}><CheckCircle2 size={17}/>{busy?tr("Se salvează…"):doc?tr("Salvează modificările"):firstEntry?tr(other?"Salvează termenul":"Salvează actul"):tr("Salvează în dosar")}</button></fieldset></form>}
- </div>;
+import {docType,shortDate,types} from './PocketUI';
+
+const reminderOptions=[30,14,7,1,0];
+const descriptions:Record<string,string>={
+ RCA:'Poliță obligatorie',ITP:'Verificare tehnică',ROV:'Taxă de drum',CAS:'Asigurare facultativă',
+ CI:'Buletin / CI',PER:'Categorie auto',PAS:'Călătorii externe',SAN:'Asigurare medicală',
+ REV:'Ulei, filtre și întreținere',KIT:'Termenele trusei și stingătorului',PARK:'Abonament sau autorizație',
+ AUTO_OTHER:'Programări service și alte termene',OTHER:'O programare sau o altă dată importantă.',
+};
+const isDeadline=(code:string)=>code==='OTHER'||code==='AUTO_OTHER';
+
+function defaultReminders(days:number,multiple:boolean,deadline:boolean) {
+ if(!multiple||deadline)return [days];
+ try {
+  const values=JSON.parse(localStorage.getItem('ep-default-reminders')||'null');
+  if(Array.isArray(values)&&values.length&&values.length<=MAX_REMINDERS&&values.every(validReminder))return values as number[];
+ }catch{}
+ return [30,14,7,1];
 }
 
+function addMonths(base:string,months:number) {
+ const [year,month,day]=base.split('-').map(Number);
+ const value=new Date(year,month-1+months,1);
+ value.setDate(Math.min(day,new Date(year,month+months,0).getDate()));
+ return value.toLocaleDateString('sv-SE');
+}
+
+export default function DocumentEditor({doc,multiple,termActions=false,initialCategory,initialVehicleId,initialKind,onboarding=false,vehicles,onCreateVehicle,onSave,onCancel}:{
+ doc?:Doc;multiple:boolean;termActions?:boolean;initialCategory?:string;initialVehicleId?:string;initialKind?:string;onboarding?:boolean;
+ vehicles?:Vehicle[];onCreateVehicle?:(plate:string,name:string,vin?:string)=>Promise<Vehicle>;
+ onSave:(form:FormData)=>Promise<void>;onCancel:()=>void;
+}){
+ const internationalVehicles=getLanguage()==='en'&&getCountry()!=='RO';
+ const typeName=(type:typeof types[number])=>internationalVehicles&&type.internationalName?type.internationalName:tr(type.name);
+ const initial=types.find(type=>doc&&type.code===docType(doc).code)
+  ||types.find(type=>type.code===initialKind)
+  ||types.find(type=>type.category===(initialCategory==='Personal'?'Personal':'Vehicles'))!;
+ const firstEntry=onboarding&&!doc;
+ const directDeadline=firstEntry&&initialKind==='OTHER';
+ const [choosingType,setChoosingType]=useState(!doc&&!initialKind);
+ const [category,setCategory]=useState(doc?.category||initial.category);
+ const [code,setCode]=useState(initial.code);
+ const [name,setName]=useState(doc?.name||(isDeadline(initial.code)?'':typeName(initial)));
+ const [issued,setIssued]=useState(doc?.issuedOn||'');
+ const [expires,setExpires]=useState(doc?.expires||'');
+ const [reference,setReference]=useState(doc?.category==='Vehicles'?doc.reference.split(' • ').slice(1).join(' • '):doc?.reference||'');
+ const [plate,setPlate]=useState(doc?.category==='Vehicles'?doc.reference.split(' • ')[0]:'');
+ const [leads,setLeads]=useState(()=>doc?normalizeReminders(doc.reminderDays,doc.days):defaultReminders(initial.days,multiple,isDeadline(initial.code)));
+ const [eventTime,setEventTime]=useState(doc?.eventTime||'');
+ const [eventMinutes,setEventMinutes]=useState<number[]>(doc?.eventReminderMinutes||[]);
+ const [notes,setNotes]=useState(doc?.notes||'');
+ const [vehicleId,setVehicleId]=useState(doc?.vehicleId||(!doc&&vehicles?.some(vehicle=>vehicle.id===initialVehicleId)?initialVehicleId!:!doc&&!firstEntry&&vehicles?.length===1?vehicles[0].id:''));
+ const [detailsOpen,setDetailsOpen]=useState(Boolean(doc?.issuedOn||doc?.reference||doc?.notes||doc?.eventTime));
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ const heading=useRef<HTMLHeadingElement>(null);
+ useEffect(()=>{heading.current?.focus({preventScroll:true})},[choosingType]);
+ const preset=types.find(type=>type.code===code)!;
+ const Icon=preset.Icon;
+ const other=isDeadline(code);
+ const autoKind=['REV','KIT','PARK','AUTO_OTHER'].includes(code);
+ const dateLabel=tr(other?'Data termenului':code==='REV'?'Data următoarei revizii':'Data expirării');
+ const timezone=doc?.eventTimezone||Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Bucharest';
+ const vehiclePicker=vehicles&&onCreateVehicle&&<VehiclePicker optional={firstEntry} vehicles={vehicles} value={vehicleId}
+  onChange={vehicle=>{setVehicleId(vehicle?.id||'');setPlate(vehicle?.plate||'')}} onCreate={onCreateVehicle}/>;
+ const vehicleCategory=category==='Vehicles';
+ const showVehicle=vehicleCategory&&Boolean(vehicles?.length);
+ const durationOptions=vehicleCategory?[[6,'6 luni'],[12,'1 an'],[24,'2 ani']] as const:[[24,'2 ani'],[60,'5 ani'],[120,'10 ani']] as const;
+ const leadDays=leads.filter(days=>days>0).sort((a,b)=>b-a);
+ const leadSummary=leadDays.length?tr('Cu {0} înainte',new Intl.ListFormat(locale()).format(
+  leadDays.map(days=>`${days} ${tr(days===1?'zi':'zile')}`))):'';
+ const sameDay=other?tr('În ziua termenului'):tr('În ziua expirării');
+
+ function selectType(type:typeof initial){
+  if(!doc&&type.code!==code){
+   setName(isDeadline(type.code)?'':typeName(type));
+   setExpires('');
+   if(!multiple||isDeadline(type.code)||isDeadline(code))setLeads(defaultReminders(type.days,multiple,isDeadline(type.code)));
+  }
+  setCode(type.code);
+  setCategory(type.category);
+  setChoosingType(false);
+  setError('');
+  window.scrollTo(0,0);
+ }
+
+ async function submit(event:React.FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  setError('');
+  if(!name.trim()){setDetailsOpen(true);setError(tr('Scrie un nume înainte de salvare.'));return;}
+  if(!leads.length){setError(tr('Alege cel puțin o dată de reamintire.'));return;}
+  const form=new FormData(event.currentTarget);
+  form.set('name',name);
+  if(vehicles)form.set('vehicle_id',vehicleCategory?vehicleId:'');
+  form.set('document_kind',autoKind?code:'');
+  form.set('entry_type',other?'other':'document');
+  if(other)form.set('issued_on','');
+  form.set('reference',vehicleCategory?[vehicles?.find(vehicle=>vehicle.id===vehicleId)?.plate||plate.trim().toUpperCase(),reference.trim()].filter(Boolean).join(' • '):reference.trim());
+  setBusy(true);
+  try{await onSave(form)}
+  catch(error){setError((error as Error).message||tr('Nu am putut salva actul. Încearcă din nou.'))}
+  finally{setBusy(false)}
+ }
+
+ const title=doc?tr(other?'Editează termen':'Editează document'):tr(!choosingType&&other?'Adaugă termen':'Adaugă document');
+ const nameField=<div className="ep-editor-field">
+  <label htmlFor="inp-title">{tr(other?'Nume':'Numele actului')}</label>
+  <input id="inp-title" required={other} maxLength={120} value={name} onChange={event=>setName(event.target.value)}
+   placeholder={other?tr(vehicleCategory?'Ex: Programare service':'Ex: Programare dentist'):typeName(preset)}/>
+ </div>;
+
+ return <div className="ep-screen ep-editor">
+  <div className="ep-screen-heading ep-centered-heading">
+   <button type="button" className="ep-icon-button" aria-label={tr('Înapoi')} onClick={()=>!choosingType&&!doc&&!directDeadline?setChoosingType(true):onCancel()}><ChevronLeft size={18}/></button>
+   <h1 ref={heading} tabIndex={-1}>{title}</h1>
+   <span/>
+  </div>
+  {choosingType?<><div className="ep-card ep-category-toggle">
+   <button type="button" aria-pressed={vehicleCategory} onClick={()=>setCategory('Vehicles')}><Car size={17}/>{tr('Auto & Vehicul')}</button>
+   <button type="button" aria-pressed={category==='Personal'} onClick={()=>setCategory('Personal')}><UserCheck size={17}/>{tr('Personal & ID')}</button>
+  </div>
+  <div className="ep-section-heading"><h2>{tr('Alege tipul documentului')}</h2></div>
+  <div className="ep-type-grid">{types.filter(type=>type.category===category).map(type=><button type="button" key={type.code} className="ep-card ep-type" onClick={()=>selectType(type)}>
+   <span className="ep-type-icon"><type.Icon size={18}/></span><strong>{isDeadline(type.code)?tr('Termen sau programare'):typeName(type)}</strong><span>{tr(descriptions[type.code])}</span>
+  </button>)}</div></>:<form className="ep-editor-form" onSubmit={submit}>
+   <fieldset disabled={busy}>
+    <input type="hidden" name="category" value={category}/>
+    {leads.map(days=><input key={days} type="hidden" name={multiple?'reminder_days':'days'} value={days}/>)}
+    {!directDeadline&&<div className="ep-card ep-selected-type">
+     <span className="ep-type-icon"><Icon size={18}/></span><div><strong>{other?tr('Termen sau programare'):typeName(preset)}</strong></div>
+     <button type="button" className="ep-pill" onClick={()=>setChoosingType(true)}>{tr('Schimbă')}</button>
+    </div>}
+    <section className="ep-card ep-form-card">
+     {other&&nameField}
+     <div className="ep-editor-field">
+      <label htmlFor="inp-expiry">{dateLabel}</label>
+      <input id="inp-expiry" required name="expires" type="date" value={expires} onChange={event=>setExpires(event.target.value)}/>
+      {expires&&<p className="ep-rule-help"><time dateTime={expires}>{shortDate(expires)}</time></p>}
+     </div>
+     {code==='KIT'&&<p className="ep-rule-help">{tr('Trusa și stingătorul pot avea date diferite. Alege termenul cel mai apropiat sau adaugă două intrări.')}</p>}
+     {showVehicle&&vehiclePicker}
+     <details className="ep-form-disclosure" open={detailsOpen} onToggle={event=>setDetailsOpen(event.currentTarget.open)}>
+      <summary>{tr('Detalii opționale')}</summary>
+      <div className="ep-form-disclosure-content">
+       {!other&&nameField}
+       {vehicleCategory&&!showVehicle&&vehiclePicker}
+       {vehicleCategory&&!vehicleId&&<div className="ep-editor-field">
+        <label htmlFor="inp-vehicle">{tr('Nr. auto (opțional)')}</label>
+        <input id="inp-vehicle" value={plate} maxLength={30} onChange={event=>setPlate(event.target.value)} placeholder={tr('BN 24 EXP')}/>
+       </div>}
+       {!other&&<div className="ep-editor-field">
+        <label htmlFor="inp-issue">{tr(code==='REV'?'Ultima revizie':'Data emiterii (opțional)')}</label>
+        <input id="inp-issue" name="issued_on" type="date" value={issued} onChange={event=>setIssued(event.target.value)}/>
+        {!autoKind&&issued&&<div className="ep-duration"><span>{tr('Durată rapidă:')}</span><div>
+         {durationOptions.map(([months,label])=><button type="button" className="ep-pill" key={months} onClick={()=>setExpires(addMonths(issued,months))}>{tr(label)}</button>)}
+        </div></div>}
+       </div>}
+       {(!other||vehicleCategory)&&<div className="ep-editor-field">
+        <label htmlFor="inp-series">{tr(vehicleCategory?'Serie poliță / act (opțional)':'Serie și număr (opțional)')}</label>
+        <input id="inp-series" value={reference} maxLength={vehicleCategory?85:120} onChange={event=>setReference(event.target.value)}
+         placeholder={tr(vehicleCategory?'Ex: RO/24/884129':'Ex: XB 482910')}/>
+       </div>}
+       {other&&<div className="ep-editor-field">
+        <label htmlFor="inp-time">{tr('Ora (opțional)')}</label>
+        <input id="inp-time" name="event_time" type="time" value={eventTime} onChange={event=>{setEventTime(event.target.value);if(!event.target.value)setEventMinutes([])}}/>
+        {termActions&&eventTime&&<>
+         <input type="hidden" name="event_timezone" value={timezone}/>
+         <p className="ep-rule-help">{tr('Reamintește-mi și înainte de programare:')}</p>
+         <div className="ep-relative-options">{[15,30,60,120].map(minutes=><button type="button" className="ep-pill" role="checkbox" aria-checked={eventMinutes.includes(minutes)} key={minutes}
+          onClick={()=>setEventMinutes(previous=>previous.includes(minutes)?previous.filter(value=>value!==minutes):[...previous,minutes])}>
+          {tr('Cu')} {minutes<60?tr('{0} minute',minutes):minutes===60?tr('o oră'):tr('2 ore')}
+         </button>)}</div>
+         {eventMinutes.map(minutes=><input key={minutes} type="hidden" name="event_reminder_minutes" value={minutes}/>)}
+         <p className="ep-rule-help">{tr('Ora programării folosește fusul')} {timezone}{tr('. Trimiterea poate întârzia până la 15 minute.')}</p>
+        </>}
+       </div>}
+       <div className="ep-editor-field">
+        <label htmlFor="inp-notes">{tr('Mențiuni (opțional)')}</label>
+        <textarea id="inp-notes" name="notes" maxLength={2000} rows={3} value={notes} onChange={event=>setNotes(event.target.value)}/>
+       </div>
+      </div>
+     </details>
+     <details className="ep-form-disclosure">
+      <summary>{tr('Reamintiri')}{leads.length>0&&<small>{[leadSummary,leads.includes(0)?sameDay:''].filter(Boolean).join(' · ')}</small>}</summary>
+      <div className="ep-form-disclosure-content">
+       <div className="ep-reminder-chips">{reminderOptions.filter(days=>multiple||days!==0).map(days=><button type="button" role={multiple?'checkbox':'radio'} aria-checked={leads.includes(days)} aria-label={reminderLabel(days)} key={days}
+        onClick={()=>setLeads(previous=>multiple?(previous.includes(days)?previous.filter(value=>value!==days):[...previous,days]):[days])}>
+        {days===0?tr(other?'În ziua termenului':'În ziua exp.'):`${days} ${tr(days===1?'zi':'zile')}`}
+       </button>)}</div>
+       {leads.some(days=>!reminderOptions.includes(days))&&<div className="ep-custom-reminder-list">{leads.filter(days=>!reminderOptions.includes(days)).sort((a,b)=>b-a).map(days=><button type="button" className="ep-pill" key={days} role="checkbox" aria-checked="true"
+        onClick={()=>setLeads(previous=>previous.filter(value=>value!==days))}>{reminderLabel(days)} <Check size={13}/></button>)}</div>}
+       {multiple&&<CustomReminder values={leads} onAdd={days=>setLeads(previous=>[...previous,days])}/>}
+       <ReminderDelivery/>
+      </div>
+     </details>
+    </section>
+    {error&&<p className="ep-error" role="alert">{error}</p>}
+    <button className="ep-primary ep-wide ep-save" disabled={busy}><CheckCircle2 size={17}/>{busy?tr('Se salvează…'):doc?tr('Salvează modificările'):firstEntry?tr(other?'Salvează termenul':'Salvează actul'):tr('Salvează în dosar')}</button>
+   </fieldset>
+  </form>}
+ </div>;
+}

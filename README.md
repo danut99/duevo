@@ -41,7 +41,7 @@ Never put a Supabase secret/service_role key into a VITE_ variable.
 2. Run the contents of `supabase/schema.sql`. It creates the documents table, enables row level security, and creates a private documents bucket with per-user file policies.
 3. In Authentication > URL Configuration, set Site URL to http://127.0.0.1:5173 and allow http://127.0.0.1:5173/ and http://localhost:5173/ as redirect URLs.
 4. Configure Google and Email providers as described below. Email signup requires Confirm email to be disabled.
-5. Add a document and optional PDF/photo; confirm it remains after reload and can be downloaded. A second account must not see the first account's documents or files.
+5. Add a document and confirm it remains after reload. A second account must not see the first account's documents.
 
 The browser uses the signed-in user's access token. The supplied publishable key grants no administrative access. The SQL must be applied before document operations work.
 
@@ -50,8 +50,7 @@ The browser uses the signed-in user's access token. The supplied publishable key
 - Google sign-in first, with email/password signup and sign-in as a fallback. No confirmation email when the Email provider is configured below.
 - Mașină and Personal folders. Previously saved categories remain accessible in the complete list.
 - Expiry dashboard, search, category/status filters, and a renewal checklist.
-- Optional private PDF/JPG/PNG/WebP uploads up to 5 MB.
-- Download attachments, edit documents, export calendars, and delete documents.
+- Edit and delete documents, and export calendars.
 - Single reminder lead time on the original schema; multiple alerts and renewal history after the additive database upgrade. Besides the presets, users can add custom lead times from 1 to 365 days (up to 8 per document) after `supabase/migrations/202611270001_custom_reminder_days.sql`.
 - Responsive layout and a web app manifest for phone installation.
 

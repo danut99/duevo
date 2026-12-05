@@ -82,6 +82,7 @@
 .pocket-app.ep-welcome .ep-hero-preview .ep-sample-notice{display:flex;bottom:0;left:8px;right:8px;min-height:56px;padding:12px;gap:10px}
 .pocket-app.ep-welcome .ep-hero-preview .ep-preview-caption{display:block;font-size:10px!important;line-height:1.5;margin:0!important}
 @media(min-width:1000px){
+ .ep-intro-v2 .ep-ambient,.du-contact .ep-ambient{max-width:var(--rivse-page-width)}
  .pocket-app.ep-welcome .ep-landing-hero{padding:24px 0 40px}
  .pocket-app.ep-welcome .ep-hero-content{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;row-gap:28px;align-items:start}
  .pocket-app.ep-welcome .ep-intro-hero h1{font-size:clamp(38px,3.7vw,52px);margin:20px 0}
@@ -105,7 +106,7 @@
 .ep-desktop-brand,.ep-desktop-nav-label{display:none}
 @media(min-width:1000px){
  .pocket-app.ep-workspace{padding-bottom:40px;font-size:16px}
- .ep-workspace>.ep-app-shell{width:100%;max-width:1280px;margin:0 auto;padding:0 40px}
+ .ep-workspace>.ep-app-shell{display:contents}
  .ep-workspace .ep-account-header{min-height:100px;padding:24px 0;border-bottom:1px solid var(--ep-border);gap:22px;margin-bottom:36px}
  .ep-workspace .ep-desktop-brand{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:225px;color:var(--ep-text);text-decoration:none}
  .ep-desktop-brand>span{display:grid;place-items:center;width:44px;height:46px;background:#ff5d1f16;border:1px solid #ff5d1f55;color:var(--ep-accent);border-radius:13px}
@@ -115,7 +116,7 @@
  .ep-workspace .ep-bottom-nav a{display:flex;width:auto;min-width:0;height:44px;min-height:44px;padding:10px 14px;gap:9px;border-radius:12px;background:transparent;color:var(--ep-sub);text-decoration:none}
  .ep-workspace .ep-bottom-nav a[aria-current=page]{background:#ff5d1f15;color:var(--ep-accent);box-shadow:none}.ep-workspace .ep-bottom-nav a:hover{background:var(--ep-inner);color:var(--ep-text)}
  .ep-workspace .ep-desktop-nav-label{display:inline;font-size:14px;font-weight:600;white-space:nowrap}.ep-workspace .ep-nav-alert{display:flex;align-items:center}.ep-workspace .ep-nav-alert>span{top:0;right:1px;font-size:10px}
- .ep-workspace .ep-main{padding:0;max-width:none;width:100%}.ep-workspace .ep-screen{gap:26px;padding-top:0}
+ .ep-workspace .ep-main{position:relative;z-index:1;width:100%;max-width:var(--rivse-page-width);margin:0 auto;padding:0 var(--rivse-page-gutter)}.ep-workspace .ep-screen{gap:26px;padding-top:0}
  .ep-workspace .ep-dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
  .ep-workspace .ep-dashboard>.ep-hero{grid-column:1/-1;min-height:180px;padding:30px 34px;border:1px solid var(--ep-border);border-radius:24px;background:radial-gradient(ellipse at 88% 50%,#ff5d1f0b,transparent 50%),var(--ep-card);align-items:center}
  .ep-workspace .ep-hero h1{font-size:44px;line-height:1.15;letter-spacing:-1.8px}.ep-workspace .ep-hero .ep-vault{width:190px;height:165px;position:static;transform:none}
@@ -127,9 +128,9 @@
  .ep-workspace .ep-documents .ep-screen-heading h1{font-size:32px}.ep-workspace .ep-screen-heading p{font-size:14px}.ep-workspace .ep-document-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.ep-workspace .ep-document{padding:22px}.ep-workspace .ep-document-name>strong{font-size:18px}.ep-workspace .ep-document-name>small{font-size:13px}.ep-workspace .ep-document-status>small{font-size:13px}.ep-workspace .ep-badge{font-size:12px}.ep-workspace .ep-document-icon{width:46px;height:46px}.ep-workspace .ep-progress{margin:20px -22px -22px}.ep-workspace .ep-filter-tabs .ep-pill{font-size:14px;min-height:42px;padding:10px 18px}
  .ep-workspace .ep-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.ep-workspace .ep-detail>.ep-screen-heading{grid-column:1/-1}.ep-workspace .ep-detail>.ep-detail-hero{grid-column:1;grid-row:2}.ep-workspace .ep-detail>.ep-spec-card{grid-column:2;grid-row:2}.ep-workspace .ep-detail>.ep-renewal-help{grid-column:1;grid-row:3/span 3;margin:0}.ep-workspace .ep-detail>.ep-save,.ep-workspace .ep-detail>.ep-danger,.ep-workspace .ep-detail>.ep-extra,.ep-workspace .ep-detail>.ep-renew-form{grid-column:2}.ep-workspace .ep-detail>.ep-error{grid-column:1/-1}.ep-workspace .ep-detail-hero,.ep-workspace .ep-spec-card{padding:26px}.ep-workspace .ep-spec-grid dd{font-size:15px}.ep-workspace .ep-spec-grid dt{font-size:12px}.ep-workspace .ep-centered-heading>span{font-size:16px}
  .ep-workspace .ep-editor{max-width:800px;margin-inline:auto;width:100%}.ep-workspace .ep-form-card{padding:26px}.ep-workspace .ep-form-card input,.ep-workspace .ep-form-card select{min-height:48px;font-size:16px}
- .ep-workspace .ep-ambient{max-width:1280px;opacity:.55}
+ .ep-workspace .ep-ambient{max-width:var(--rivse-page-width);opacity:.55}
 }
-@media(min-width:1000px) and (max-width:1199px){.ep-workspace>.ep-app-shell{padding-inline:28px}.ep-workspace .ep-desktop-brand{min-width:170px}.ep-desktop-brand strong{font-size:22px}.ep-workspace .ep-account .ep-greeting{display:none}.ep-workspace .ep-bottom-nav a{padding-inline:11px}.ep-workspace .ep-desktop-nav-label{font-size:13px}}
+@media(min-width:1000px) and (max-width:1199px){.ep-workspace .ep-desktop-brand{min-width:170px}.ep-desktop-brand strong{font-size:22px}.ep-workspace .ep-account .ep-greeting{display:none}.ep-workspace .ep-bottom-nav a{padding-inline:11px}.ep-workspace .ep-desktop-nav-label{font-size:13px}}
 
 /* iOS-inspired day/night switch; the outer control retains a 44px tap target. */
 .pocket-app .ep-theme-switch{display:flex;align-items:center;justify-content:center;flex:none;width:68px;min-width:68px;height:44px;padding:0;border:0;background:transparent;border-radius:999px;box-shadow:none}
@@ -168,7 +169,6 @@
 /* A quieter desktop overview: intro + search, one status row, then two work areas. */
 .ep-dashboard-eyebrow,.ep-dashboard-subtitle{display:none}
 @media(min-width:1000px){
- .ep-workspace>.ep-app-shell{max-width:1240px;padding-inline:44px}
  .ep-workspace .ep-account-header{margin-bottom:48px}
  .ep-workspace .ep-dashboard{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:44px 40px;padding-bottom:40px}
  .ep-workspace .ep-dashboard>.ep-hero{grid-column:1;grid-row:1;min-height:126px;padding:0;border:0;border-radius:0;background:none;align-items:center;gap:20px}
@@ -186,7 +186,7 @@
  .ep-workspace .ep-dashboard .ep-next{padding:24px;border-radius:18px;min-height:225px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.ep-workspace .ep-dashboard .ep-next .ep-between strong{font-size:14px;font-weight:600;line-height:1.5}.ep-workspace .ep-dashboard .ep-next .ep-between small{font-size:12px;margin-bottom:6px}.ep-workspace .ep-dashboard .ep-next .ep-arc{width:100%;max-width:330px;margin:5px auto}.ep-workspace .ep-dashboard .ep-next .ep-primary{box-shadow:none;border-radius:11px;min-height:40px;padding-inline:22px;font-size:13px}
  .ep-workspace .ep-dashboard-next>.ep-empty{min-height:225px;border-radius:18px;justify-content:center;padding:30px;gap:18px}.ep-workspace .ep-ambient{opacity:.18}
 }
-@media(min-width:1000px) and (max-width:1199px){.ep-workspace>.ep-app-shell{padding-inline:30px}.ep-workspace .ep-dashboard{gap:36px 28px}.ep-workspace .ep-hero .ep-vault{width:90px;height:90px}.ep-workspace .ep-hero h1{font-size:30px}.ep-workspace .ep-stat{padding:20px 16px;column-gap:10px}.ep-workspace .ep-stat>span:last-child{font-size:13px}}
+@media(min-width:1000px) and (max-width:1199px){.ep-workspace .ep-dashboard{gap:36px 28px}.ep-workspace .ep-hero .ep-vault{width:90px;height:90px}.ep-workspace .ep-hero h1{font-size:30px}.ep-workspace .ep-stat{padding:20px 16px;column-gap:10px}.ep-workspace .ep-stat>span:last-child{font-size:13px}}
 /* Dedicated link, iPhone and Android installation dialogs. */
 .ep-install-modal{max-width:490px;padding:24px;border-radius:26px;border-color:#3a3a44}.ep-install-modal>header{gap:10px;padding-bottom:18px;border-bottom:1px solid #303039}.ep-install-modal>header>span{width:36px;height:36px;border-radius:12px}.ep-install-modal h2{font-size:18px;line-height:1.3;letter-spacing:-.4px}.ep-install-modal header>button{width:36px;height:36px;flex:none}.ep-install-content{padding-top:18px}.ep-install-content>p{font-size:13px;line-height:1.7;margin:12px 0 18px}.ep-install-eyebrow{color:#ff8557;font:700 10px 'JetBrains Mono',monospace;letter-spacing:1px}.ep-install-address{display:grid;gap:8px;color:#c4c4ce;font-size:12px;margin:18px 0 12px}.ep-install-address input{width:100%;min-width:0;border:1px solid #3d3d49;border-radius:13px;background:#101014;color:#f4f4f5;padding:13px;font:500 13px 'JetBrains Mono',monospace;min-height:48px}.ep-install-copy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;width:100%;padding:10px 14px;border:1px solid #ff8557;border-radius:13px;background:#ff5d1f;color:white;font-size:13px;font-weight:750}.ep-copy-feedback{display:block;min-height:18px;font-size:11px;color:#a1a1aa;line-height:1.5;margin-top:8px}.ep-install-tip{display:flex;gap:10px;border:1px solid #ff5d1f38;border-radius:14px;background:#ff5d1f0c;padding:14px;margin-top:18px;color:#ff8557}.ep-install-tip>svg{flex:none;margin-top:3px}.ep-install-tip p{margin:0;font-size:12px;color:#bcbcc6;line-height:1.7}.ep-install-tip p strong{display:block;color:white}.ep-install-platform{display:flex;align-items:center;gap:12px}.ep-install-platform>span{display:grid;place-items:center;width:48px;height:48px;background:#ff5d1f15;border:1px solid #ff5d1f38;color:#ff8557;border-radius:15px;flex:none}.ep-install-platform>div{flex:1}.ep-install-platform strong{display:block;color:white;font-size:15px;font-weight:750}.ep-install-platform small{display:block;color:#a1a1aa;font-size:11px;margin-top:4px}.ep-install-platform>b{font:600 9px 'JetBrains Mono',monospace;color:#ff8557;padding:5px 8px;border:1px solid #ff5d1f38;border-radius:99px;white-space:nowrap}.ep-install-steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:16px}.ep-install-steps li{display:flex;align-items:flex-start;gap:12px}.ep-install-steps li>span{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#ff5d1f1a;border:1px solid #ff5d1f44;color:#ff8557;font:700 11px 'JetBrains Mono',monospace;flex:none}.ep-install-steps h3{font-size:13px;font-weight:750;color:#f4f4f5;line-height:1.5}.ep-install-steps p{margin:4px 0 0;font-size:12px;color:#a1a1aa;line-height:1.7}.ep-install-help{margin:16px 0;color:#a1a1aa;font-size:12px;border-top:1px solid #303039;padding-top:14px}.ep-install-help summary{cursor:pointer;color:#d4d4dc;min-height:28px}.ep-install-help p{font-size:12px;line-height:1.7;margin:8px 0}.ep-install-help a{color:#ff986e;text-decoration:underline;text-underline-offset:3px}.ep-install-copy-secondary{background:#202026;border-color:#3c3c46;color:#ededf3;margin-top:16px;font-size:12px}
 @media(max-width:420px){.ep-install-modal{padding:18px}.ep-install-modal h2{font-size:16px}.ep-install-platform strong{font-size:14px}.ep-install-platform small{font-size:10px}.ep-install-content>p{font-size:12px}.ep-install-steps{gap:14px}.ep-install-steps li{gap:10px}}@media(min-width:1000px){.ep-workspace .ep-dashboard>section.ep-dashboard-next:last-child{grid-column:2;grid-row:3}.ep-workspace .ep-hero h1 br{display:inline}.ep-workspace .ep-hero h1 br:after{content:' '}}
@@ -234,7 +234,7 @@
 
 /* Header navigation participates in the same layout as brand, account and controls. */
 @media(min-width:1000px){
- .ep-workspace .ep-account-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:24px;min-height:96px;padding:24px 0;margin-bottom:44px}
+ .ep-workspace .ep-account-header{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:24px;min-height:96px;padding:24px var(--rivse-page-gutter);margin-bottom:44px}
  .ep-workspace .ep-desktop-brand{min-width:0;margin:0}.ep-workspace .ep-account{order:initial}.ep-workspace .ep-header-actions{order:initial;gap:8px}
  .ep-workspace .ep-account-header>.ep-bottom-nav{position:static;inset:auto;transform:none;justify-self:center;align-self:center;display:flex;gap:4px;width:auto;max-width:none;height:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
  .ep-workspace .ep-bottom-nav a{height:44px;padding:10px 12px;gap:8px;align-items:center}.ep-workspace .ep-bottom-nav a svg{width:18px;height:18px}.ep-workspace .ep-desktop-nav-label{font-size:13px}
@@ -410,12 +410,10 @@
  .pocket-app.ep-welcome .ep-hero-preview .ep-sample-notice>span{font-size:10px}
  .pocket-app.ep-welcome .ep-hero-preview .ep-sample-notice small{font-size:8px}
 }
-.pocket-app.ep-welcome .ep-personal-hero > .ep-hero-situations {
-  grid-column: 1;
-  grid-row: 3;
+.ep-hero-situations {
   display: grid;
   gap: 8px;
-  margin: 0;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -438,12 +436,10 @@
 
 .ep-welcome-ro .ep-benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-@media(min-width:1000px) {
-  .pocket-app.ep-welcome .ep-personal-hero > .ep-intro-hero > .ep-hero-preview { grid-row: 1 / span 3; }
-}
-
 @media(max-width:999px) {
-  .pocket-app.ep-welcome .ep-personal-hero > .ep-hero-situations { grid-row: 4; }
+  .pocket-app.ep-welcome .ep-personal-hero > .ep-intro-hero > .ep-hero-preview { grid-row: 1; }
+  .pocket-app.ep-welcome .ep-personal-hero > .ep-intro-hero > div:first-child { grid-row: 2; }
+  .pocket-app.ep-welcome .ep-personal-hero > :is(.ep-intro-start, .ep-auth-actions) { grid-row: 3; }
 }
 
 /* Mobile welcome: balanced header, compact artwork, concise copy and an earlier CTA. */

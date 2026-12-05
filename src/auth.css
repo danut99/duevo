@@ -1,26 +1,124 @@
-.pocket-app.ep-auth .auth-shell:has(.auth-entry){padding: max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-.pocket-app.ep-auth .auth-entry{padding:24px;max-width:400px;margin:auto}
-.pocket-app.ep-auth .auth-entry .brand{margin-bottom:22px;padding-right:12px}
-.pocket-app.ep-auth .auth-entry h1{margin:0;font-size:26px;line-height:1.2}
-.pocket-app.ep-auth .auth-entry .auth-intro{margin:8px 0 20px;font-size:14px;line-height:1.5}
-.pocket-app.ep-auth .auth-entry .google-signin{position:relative;isolation:isolate;overflow:hidden;margin:0;min-height:58px;padding:8px 16px 8px 8px;background:#18181c;color:#f4f4f5;border:1px solid #37313a;border-radius:16px;font-size:16px;font-weight:650;box-shadow:0 4px 20px #0002}
-.pocket-app.ep-auth .auth-entry .google-signin>svg{box-sizing:content-box;flex:none;padding:10px;background:#fff;border-radius:12px;box-shadow:0 0 20px #ff5d1f35}
-.pocket-app.ep-auth .auth-entry .google-signin::before{content:'';position:absolute;z-index:-1;top:-60%;bottom:-60%;left:-45%;width:40%;background:linear-gradient(100deg,transparent,#ff5d1f10,#ff5d1f55,transparent);filter:blur(9px);transform:skewX(-18deg);animation:ep-orange-sweep 4.5s ease-in-out infinite;pointer-events:none}
-.pocket-app.ep-auth .auth-entry .google-signin:hover:not(:disabled){background:#1d1d22;border-color:#ff5d1f66}
-.pocket-app.ep-auth .auth-entry .google-signin:hover::before{animation-duration:1.8s}
-.pocket-app.ep-auth .auth-entry .google-signin:disabled::before{animation-play-state:paused}
-.pocket-app.ep-auth[data-theme=carbon] .auth-entry .google-signin{background:#18181c;color:#fff;border:2px solid #0a0a0a}
-@media(prefers-reduced-motion:reduce){.pocket-app.ep-auth .auth-entry .google-signin::before{animation:none;left:0;opacity:.35}}
-.pocket-app.ep-auth .auth-entry .auth-google-note{margin:10px 0 18px;font-size:13px;line-height:1.5;text-align:center}
-.pocket-app.ep-auth .auth-entry .auth-email{border-block:1px solid var(--ep-border)}
-.pocket-app.ep-auth .auth-entry .auth-email summary{display:list-item;cursor:pointer;padding:13px 4px;font-size:14px;font-weight:600;color:var(--ep-sub);min-height:44px}
-.pocket-app.ep-auth .auth-entry form{margin:2px 0 0;gap:12px}
-.pocket-app.ep-auth .auth-entry label{gap:6px;font-size:14px}
-.pocket-app.ep-auth .auth-entry input{font-size:16px;min-height:44px;padding:10px 12px;border-radius:10px}
-.pocket-app.ep-auth .auth-entry .email-signin{font-size:14px;min-height:44px;padding:10px 12px;margin-bottom:12px}
-.pocket-app.ep-auth .auth-entry .auth-email .text-button{margin:0 0 10px;padding:6px 0;min-height:36px;font-size:14px}
-.pocket-app.ep-auth .auth-entry .auth-switch{margin:16px 0 0;text-align:center;font-size:14px;line-height:1.5}
-.auth-entry .auth-switch a{display:inline-block;padding:8px 2px;color:#ff8b54;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.pocket-app.ep-auth[data-theme=carbon] .auth-entry .auth-switch a{color:#a8320a}
-.pocket-app.ep-auth .auth-entry .error{margin-top:12px;font-size:14px}
-@media(max-height:700px){.pocket-app.ep-auth .auth-entry{padding:18px 20px}.pocket-app.ep-auth .auth-entry .brand{margin-bottom:14px}.pocket-app.ep-auth .auth-entry .auth-intro{margin-bottom:14px}.pocket-app.ep-auth .auth-entry .auth-google-note{margin-bottom:12px}.pocket-app.ep-auth .auth-entry .auth-switch{margin-top:8px}}
+.pocket-app.ep-auth .auth-shell:has(.auth-entry) {
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.pocket-app.ep-auth .auth-entry {
+  padding: clamp(16px, 5vw, 24px);
+  max-width: 400px;
+  margin: auto;
+}
+
+.auth-entry .auth-header, .auth-entry .auth-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-entry .auth-header {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.pocket-app.ep-auth .auth-entry .brand { margin: 0; min-height: 44px; }
+.pocket-app.ep-auth .auth-entry .brand > .duevo-wordmark { font-size: 24px; }
+.pocket-app.ep-auth .auth-entry .ep-auth-theme { position: static; width: 44px; height: 44px; }
+.auth-entry .du-language-button { min-height: 44px; }
+
+.pocket-app.ep-auth .auth-entry h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+
+.pocket-app.ep-auth .auth-entry .auth-email {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.pocket-app.ep-auth .auth-entry label { font-size: 14px; font-weight: 650; }
+.pocket-app.ep-auth .auth-entry label[for="auth-password"] { margin-top: 6px; }
+.pocket-app.ep-auth .auth-entry input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-color: #6b6b75;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.auth-entry .auth-password { position: relative; }
+.pocket-app.ep-auth .auth-entry .auth-password input { padding-inline-end: 52px; }
+.auth-entry .auth-password-toggle {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ep-sub);
+}
+.auth-entry .auth-password-toggle:hover { color: var(--ep-text); }
+.auth-entry .auth-password-toggle:focus-visible { outline-offset: -3px; }
+.auth-entry #auth-password-hint { color: var(--ep-sub); font-size: 13px; line-height: 1.4; }
+
+.pocket-app.ep-auth .auth-entry .email-signin {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border-color: var(--ep-sub);
+  border-radius: 12px;
+  background: var(--ep-inner);
+  color: var(--ep-text);
+  font-size: 15px;
+  box-shadow: none;
+}
+.pocket-app.ep-auth .auth-entry .email-signin:hover:not(:disabled) { border-color: var(--ep-text); }
+.pocket-app.ep-auth[data-theme=carbon] .auth-entry .auth-email .email-signin {
+  border-color: var(--ep-ink);
+  background: #fff;
+  color: var(--ep-ink);
+  box-shadow: none;
+}
+.pocket-app.ep-auth[data-theme=carbon] .auth-entry .auth-email .email-signin:hover:not(:disabled) { background: #f3f4f6; }
+
+.pocket-app.ep-auth .auth-entry .auth-email .text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.pocket-app.ep-auth .auth-entry .auth-divider { margin: 14px 0; color: var(--ep-sub); }
+.pocket-app.ep-auth .auth-entry .auth-divider::before,
+.pocket-app.ep-auth .auth-entry .auth-divider::after { background: var(--ep-border); }
+.pocket-app.ep-auth .auth-entry .google-signin {
+  margin: 16px 0 0;
+  min-height: 50px;
+  padding: 8px 12px;
+  border-color: #dadce0;
+  border-radius: 12px;
+  background: #fff;
+  color: #18181c;
+  font-size: 15px;
+  font-weight: 650;
+}
+.pocket-app.ep-auth .auth-entry .google-signin:hover:not(:disabled) { background: #f3f4f6; }
+.pocket-app.ep-auth .auth-entry .auth-switch { margin: 8px 0 0; text-align: center; font-size: 14px; line-height: 1.5; }
+.auth-entry .auth-switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 2px;
+  color: #ff8b54;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pocket-app.ep-auth[data-theme=carbon] .auth-entry .auth-switch a { color: #a8320a; }
+.pocket-app.ep-auth .auth-entry .error { margin: 4px 0 0; font-size: 14px; }

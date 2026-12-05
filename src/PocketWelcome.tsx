@@ -242,27 +242,27 @@ export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authEr
  const installModal=modal&&<div className="ep-install-overlay" onClick={e=>{if(e.target===e.currentTarget)setModal(false)}}><section className="ep-install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title"><header><span><Smartphone size={18}/></span><h2 id="install-title">{platform==='iOS'?tr("Instalează pe iPhone"):platform==='Android'?tr("Instalează pe Android"):tr("Linkul aplicației")}</h2><button ref={close} aria-label={tr("Închide")} onClick={()=>setModal(false)}><X size={16}/></button></header><InstallGuide platform={platform} copied={copied} onCopy={copy}/></section></div>;
  return <div className={`pocket-app ep-welcome ep-intro-v2 ${international ? 'ep-welcome-en' : 'ep-welcome-ro'}`} data-theme={theme}><Ambient/><div className="ep-app-shell"><SiteHeader theme={theme} onToggle={toggle} signedIn={signedIn}/>
  <main className="ep-intro-main">
- <section className="ep-landing-hero" aria-labelledby="welcome-heading"><div className="ep-hero-content">
+ <section className="ep-landing-hero" aria-labelledby="welcome-heading"><div className="ep-hero-content ep-personal-hero">
   <div className="ep-intro-hero">
    <div>
     {international ? <span className="ep-intro-label rivse-en-free"><Check size={14} aria-hidden="true"/>Free to use right now</span>
      : <span className="ep-intro-label"><Sparkles size={12} aria-hidden="true"/>Cont gratuit</span>}
     <h1 id="welcome-heading">{landingContent.heading[0]}<br/><span>{landingContent.heading[1]}</span></h1>
     <p className="ep-hero-description">{landingContent.description}</p>
-    <ul className="ep-hero-situations">
-     {situations.map(({Icon: SituationIcon, question, consequence}) => <li key={question}>
-      <SituationIcon size={17} aria-hidden="true"/>
-      <span><strong>{question}</strong> {consequence}</span>
-     </li>)}
-    </ul>
    </div>
    <HeroPreview international={international}/>
   </div>
   {signedIn ? <a className="ep-intro-start" href={international ? '/app' : '/documents'}><span className="ep-intro-start-icon"><ArrowRight size={22}/></span><span><strong>{tr("Deschide Portofelul")}</strong><small>{international ? tr("Vezi ce expiră și ce urmează") : 'Acte, mașini și abonamente'}</small></span><ChevronRight size={18}/></a>
-   : international ? <div className="ep-auth-actions rivse-en-signup">
+   : <div className="ep-auth-actions rivse-signup">
     <HeroGoogleSignIn onClick={onGoogleSignIn} busy={googleBusy} error={authError} emailHref="/register"/>
-    <p>No payment card required.</p>
-   </div> : <HeroGoogleSignIn onClick={onGoogleSignIn} busy={googleBusy} error={authError}/>}
+    {international&&<p>No payment card required.</p>}
+   </div>}
+  <ul className="ep-hero-situations">
+   {situations.map(({Icon: SituationIcon, question, consequence}) => <li key={question}>
+    <SituationIcon size={17} aria-hidden="true"/>
+    <span><strong>{question}</strong> {consequence}</span>
+   </li>)}
+  </ul>
 </div></section> <section className="ep-everywhere" aria-labelledby="everywhere-title"><div className="ep-section-heading ep-uppercase"><h2 id="everywhere-title">{tr("Cu tine, oriunde")}</h2><span className="ep-mono">{tr("TELEFON & CALENDAR")}</span></div><p className="ep-everywhere-lead">{tr("Actele la îndemână. Termenele, în programul tău.")}</p><div className="ep-everywhere-content"><div className="ep-download"><div className="ep-download-heading"><span className="ep-download-icon"><Smartphone size={17}/></span><div><h2>{tr("Rivse pe telefonul tău")}</h2><p>{tr("iOS & Android • Instalare din browser")}</p></div><button onClick={()=>show()}>{tr("Link app")}</button></div><div className="ep-store-buttons"><button className="ep-install-iphone" onClick={()=>show('iOS')}><Apple size={18}/><span><small>{tr("Instalează pe")}</small><strong>{tr("iPhone (iOS)")}</strong></span><Download size={14}/></button><button className="ep-install-android" onClick={()=>show('Android')}><PlayCircle size={18}/><span><small>{tr("Instalează pe")}</small><strong>{tr("Android")}</strong></span><Download size={14}/></button></div></div>
 <aside className="ep-intro-calendar-note" aria-label={tr("Export în calendar")}><CalendarDays size={19} aria-hidden="true"/><p><strong>{tr("Și în calendarul tău.")}</strong> {tr("După conectare, poți exporta termenele și reamintirile în Apple Calendar, Google Calendar sau Outlook.")}<small>{tr("Fișier .ics cu import manual.")}</small></p></aside></div></section>
  <IntroWalkthrough signedIn={signedIn} international={international}/>

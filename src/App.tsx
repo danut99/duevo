@@ -9,7 +9,7 @@ import SiteFooter from './SiteFooter';
 import {lazy,Suspense,useEffect,useState} from 'react';
 import {isCreatorAccount} from './creator-access';
 import type {Session} from '@supabase/supabase-js';
-import {ShieldCheck,LoaderCircle,Palette} from 'lucide-react';
+import {Eye,EyeOff,LoaderCircle,Palette} from 'lucide-react';
 import {supabase,getAuthSettings} from './supabase';
 import Landing from './PocketWelcome';
 import {isEnglishGuide,isRomanianGuide,landingLanguage,publicContentPage,publicPageLanguage} from './public-language';
@@ -53,8 +53,12 @@ export default function App(){
     if(isGuide&&!pathname.endsWith('/'))window.location.replace(pathname+'/'+search+hash);
   },[isGuide]);
   const isAuth=signup||window.location.pathname==='/login';
+  const nextPath=safeNext(new URLSearchParams(location.search).get('next'));
+  const alternateAuth=(signup?'/login':'/register')+(nextPath?'?next='+encodeURIComponent(nextPath):'');
   const [busy,setBusy]=useState<'google'|'email'|null>(null);
   const [error,setError]=useState('');
+  const [emailError,setEmailError]=useState('');
+  const [passwordVisible,setPasswordVisible]=useState(false);
   const [creatorAccess,setCreatorAccess]=useState<{id:string;allowed:boolean}|null>(null);
   useEffect(()=>{
     if(!session){setCreatorAccess(null);return;}
@@ -106,7 +110,7 @@ export default function App(){
       if(!settings.external?.google)throw Error(tr("Conectarea cu Google nu este disponibilă încă. Poți folosi emailul."));
       const {error}=await supabase.auth.signInWithOAuth({
         provider:'google',
-        options:{redirectTo:window.location.origin+(safeNext(new URLSearchParams(window.location.search).get('next'))||(publicPage==='business'?'/business/app':'/app')),queryParams:{prompt:'select_account'}}
+        options:{redirectTo:window.location.origin+(nextPath||(publicPage==='business'?'/business/app':'/app')),queryParams:{prompt:'select_account'}}
       });
       if(error)throw error;
     }catch(e){setError((e as Error).message);}
@@ -115,22 +119,40 @@ export default function App(){
 
   async function submit(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();if(!supabase||busy)return;
-    setBusy('email');setError('');
+    setBusy('email');setError('');setEmailError('');
     const form=new FormData(e.currentTarget);
     const email=String(form.get('email')).trim(),password=String(form.get('password'));
     try{
       if(signup){
         // Do not trigger a confirmation email when the project is misconfigured.
         const settings=await getAuthSettings();
-        if(!settings.mailer_autoconfirm)throw Error(tr("Înregistrarea prin email este în curs de configurare. Încearcă din nou mai târziu."));
+        if(!settings.mailer_autoconfirm){
+          setEmailError(tr("Înregistrarea prin email este în curs de configurare. Încearcă din nou mai târziu."));
+          return;
+        }
         const {data,error}=await supabase.auth.signUp({email,password,options:{data:{duevo_language:getLanguage(),duevo_country:getCountry()}}});
         if(error)throw error;
-        if(!data.session)throw Error(tr("Nu te-am putut conecta automat. Încearcă să intri cu emailul și parola."));
+        if(!data.session)setEmailError(tr("Nu te-am putut conecta automat. Încearcă să intri cu emailul și parola."));
       }else{
         const {error}=await supabase.auth.signInWithPassword({email,password});
         if(error)throw error;
       }
-    }catch(e){setError((e as Error).message);}
+    }catch(e){
+      switch((e as {code?:string})?.code){
+        case 'invalid_credentials':
+          setEmailError(tr("Verifică adresa de email și parola."));
+          break;
+        case 'user_already_exists':
+        case 'email_exists':
+          setEmailError(tr("Există deja un cont cu această adresă de email. Intră în cont."));
+          break;
+        case 'weak_password':
+          setEmailError(tr("Alege o parolă mai puternică, cu litere, cifre și simboluri."));
+          break;
+        default:
+          setEmailError(signup?tr("Nu am putut crea contul. Încearcă din nou."):tr("Nu am putut deschide contul. Încearcă din nou."));
+      }
+    }
     finally{setBusy(null);}
   }
 
@@ -148,7 +170,7 @@ export default function App(){
   if(publicPage==='contact')return <Contact signedIn={!!session}/>;
   if(isLanding)return <Landing signedIn={!!session} onGoogleSignIn={()=>void googleSignIn()} googleBusy={busy==='google'} authError={error}/>;
   if(publicPage==='business')return <Suspense fallback={<AppPreloader theme={authTheme}/>}><BusinessLanding signedIn={!!session} onGoogleSignIn={()=>void googleSignIn()} googleBusy={busy==='google'} authError={error}/></Suspense>;
-  if(ready&&session&&isAuth){window.location.replace(safeNext(new URLSearchParams(location.search).get('next'))||(signup&&getLanguage()==='en'?'/overview':'/documents'));return null;}
+  if(ready&&session&&isAuth){window.location.replace(nextPath||(signup&&getLanguage()==='en'?'/overview':'/documents'));return null;}
   if(ready&&!session&&!isAuth){window.location.replace('/login?next='+encodeURIComponent(window.location.pathname+window.location.search));return null;}
 
   if(session&&location.pathname.startsWith('/business/app'))return <Suspense fallback={<AppPreloader theme={authTheme}/>}><BusinessApp key={session.user.id} userId={session.user.id}/></Suspense>;
@@ -167,34 +189,42 @@ export default function App(){
     />
   </Suspense>;
 
-  return <div className="pocket-app ep-auth" data-theme={authTheme}><div className="auth-shell"><section className="auth-card auth-entry"><div className="du-auth-language"><LanguageButton/></div>
-    <button className="ep-icon-button ep-theme-button ep-auth-theme" aria-label={tr("Schimbă tema")} title={tr("Schimbă tema")} onClick={()=>{const next=authTheme==='obsidian'?'carbon':'obsidian';setAuthTheme(next);try{localStorage.setItem('expiry-pocket-theme',next)}catch{}}}><Palette size={17}/></button>
-    <a className="brand" href="/"><span className="brandmark"><BrandMark size={32}/></span>
-      <span className="duevo-wordmark">Rivse<small>{tr("MAI PUȚINE GRIJI, ZI DE ZI")}</small></span>
-    </a>
-    <h1>{signup?tr("Creează un cont."):tr("Bine ai venit.")}</h1>
-    <p className="auth-intro">{tr("Actele tale, la îndemână pe orice dispozitiv.")}</p>
-    {!supabase?<div className="error">{tr("Conectarea nu este disponibilă momentan. Încearcă mai târziu.")}</div>:<>
-      <button className="google-signin" type="button" onClick={googleSignIn} disabled={busy!==null}>
-        {busy==='google'?<LoaderCircle className="spin" size={20}/>:<GoogleIcon/>}
+  return <div className="pocket-app ep-auth" data-theme={authTheme}><div className="auth-shell"><main className="auth-card auth-entry">
+    <header className="auth-header">
+      <a className="brand" href="/"><span className="brandmark"><BrandMark size={32}/></span><span className="duevo-wordmark">Rivse</span></a>
+      <div className="auth-header-actions">
+        <LanguageButton/>
+        <button className="ep-icon-button ep-theme-button ep-auth-theme" type="button" aria-label={tr("Schimbă tema")} title={tr("Schimbă tema")} onClick={()=>{const next=authTheme==='obsidian'?'carbon':'obsidian';setAuthTheme(next);try{localStorage.setItem('expiry-pocket-theme',next)}catch{}}}><Palette size={17}/></button>
+      </div>
+    </header>
+    <h1>{signup?tr("Creează un cont gratuit"):tr("Intră în cont")}</h1>
+    {!supabase?<div className="error" role="alert">{tr("Conectarea nu este disponibilă momentan. Încearcă mai târziu.")}</div>:<>
+      <button className="google-signin" type="button" onClick={()=>{setEmailError('');void googleSignIn();}} disabled={busy!==null}>
+        {busy==='google'?<LoaderCircle className="spin" size={20} aria-hidden="true"/>:<GoogleIcon/>}
         {busy==='google'?tr("Se conectează la Google…"):tr("Continuă cu Google")}
       </button>
-      <p className="auth-google-note">{signup?tr("Contul Rivse se creează cu Google, fără o parolă nouă."):tr("Ai folosit Google? Alege același cont pentru a-ți regăsi actele.")}</p>
-      <details className="auth-email">
-      <summary>{signup?tr("Creează cont cu email"):tr("Intră cu email și parolă")}</summary>
-      <form onSubmit={submit}>
-        <label>{tr("Adresa de email")}<input autoComplete="email" name="email" type="email" placeholder={tr("nume@exemplu.ro")} required disabled={busy!==null}/></label>
-        <label>{tr("Parola")}<input autoComplete={signup?'new-password':'current-password'} name="password" type="password" minLength={signup?8:undefined} placeholder={signup?tr("Cel puțin 8 caractere"):tr("Parola ta")} required disabled={busy!==null}/></label>
-        <button className="primary email-signin" disabled={busy!==null}>
-          {busy==='email'?<LoaderCircle className="spin" size={18}/>:null}
+      {error&&<div className="error" role="alert">{error}</div>}
+      <div className="auth-divider">{tr("sau")}</div>
+      <form onSubmit={submit} className="auth-email">
+        <label htmlFor="auth-email">{tr("Adresa de email")}</label>
+        <input id="auth-email" autoComplete="email" autoCapitalize="none" spellCheck={false} name="email" type="email" placeholder={tr("nume@exemplu.ro")} required/>
+        <label htmlFor="auth-password">{tr("Parola")}</label>
+        <div className="auth-password">
+          <input id="auth-password" autoComplete={signup?'new-password':'current-password'} name="password" type={passwordVisible?'text':'password'} minLength={signup?8:undefined} aria-describedby={signup?'auth-password-hint':undefined} autoCapitalize="none" spellCheck={false} required/>
+          <button type="button" className="auth-password-toggle" onClick={()=>setPasswordVisible(!passwordVisible)} aria-controls="auth-password" aria-label={passwordVisible?tr("Ascunde parola"):tr("Arată parola")}>
+            {passwordVisible?<EyeOff size={19} aria-hidden="true"/>:<Eye size={19} aria-hidden="true"/>}
+          </button>
+        </div>
+        {signup?<small id="auth-password-hint">{tr("Cel puțin 8 caractere")}</small>:<a className="text-button" href="/forgot-password">{tr("Ai uitat parola?")}</a>}
+        {emailError&&<div className="error" role="alert">{emailError}</div>}
+        <button className="primary email-signin" type="submit" disabled={busy!==null}>
+          {busy==='email'&&<LoaderCircle className="spin" size={18} aria-hidden="true"/>}
           {busy==='email'?tr("Te rugăm să aștepți…"):signup?tr("Creează cont cu email"):tr("Intră în cont cu email")}
         </button>
-      </form>{!signup&&<a className="text-button" href="/forgot-password">{tr("Ai uitat parola?")}</a>}
-      </details>
+      </form>
     </>}
-    {error&&<div className="error" role="alert">{error}</div>}
-    <p className="auth-switch">{signup?tr("Ai deja cont?"):tr("Ești nou aici?")} <a href={signup?'/login':'/register'}>{signup?tr("Intră în cont"):tr("Creează cont")}</a></p>
-  </section><SiteFooter/></div></div>;
+    <p className="auth-switch">{signup?tr("Ai deja cont?"):tr("Ești nou aici?")} <a href={alternateAuth}>{signup?tr("Intră în cont"):tr("Creează cont")}</a></p>
+  </main><SiteFooter/></div></div>;
 }
 
 

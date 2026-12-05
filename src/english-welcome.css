@@ -10,8 +10,8 @@
   color: #185936;
 }
 
-.pocket-app.ep-welcome-en .ep-hero-content > .rivse-en-signup { gap: 2px; }
-.rivse-en-signup > p { color: var(--ep-sub); font-size: 13px; }
+.pocket-app.ep-welcome .ep-hero-content > .rivse-signup { gap: 8px; }
+.rivse-signup > p { color: var(--ep-sub); font-size: 13px; }
 
 .ep-welcome-en .ep-benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ep-welcome-en .ep-benefit-grid > button:first-child { grid-column: 1 / -1; }

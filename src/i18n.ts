@@ -4,15 +4,16 @@ export type Language='ro'|'en';
 export type GuideCountry='RO'|'OTHER';
 const storageKey='duevo-language';
 function storedLanguage():Language|null{try{const value=localStorage.getItem(storageKey);return value==='ro'||value==='en'?value:null}catch{return null}}
-// Until the visitor chooses, infer preferences: the time zone indicates residence for
-// renewal guides, and Romania-based visitors default to Romanian.
+// The browser language sets the initial interface language. The time zone
+// supplies a separate default for country-specific renewal guides.
 const isBrowser=typeof window!=='undefined'&&typeof navigator!=='undefined';
 function detectCountry():GuideCountry{if(!isBrowser)return 'OTHER';try{return Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Bucharest'?'RO':'OTHER'}catch{return 'OTHER'}}
 const detectedCountry=detectCountry();
 let chosen=storedLanguage();
 const pathname=isBrowser?window.location?.pathname||'':'';
 const pathLanguage=landingLanguage(pathname);
-let language:Language=publicPageLanguage(pathname)||chosen||'en';
+const browserLanguage=isBrowser&&/^ro(?:-|$)/i.test(navigator.language)?'ro':'en';
+let language:Language=publicPageLanguage(pathname)||chosen||browserLanguage;
 if(pathLanguage){chosen=pathLanguage;try{localStorage.setItem(storageKey,pathLanguage)}catch{}}
 const listeners=new Set<()=>void>();
 let country:GuideCountry|null=(()=>{try{const value=localStorage.getItem('duevo-country');return value==='RO'||value==='OTHER'?value:null}catch{return null}})();

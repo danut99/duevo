@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import type {ReactNode} from 'react';
 import {ArrowUpRight,Globe2,X} from 'lucide-react';
-import {getLanguage,hasChosenLanguage,setLanguage,subscribeLanguage,tr,getCountry} from './i18n.ts';
+import {getLanguage,setLanguage,subscribeLanguage,tr,getCountry} from './i18n.ts';
 import type {Language} from './i18n.ts';
 import {publicLanguageDestination} from './public-language';
 import './language.css';
@@ -17,8 +17,7 @@ export default function LanguageRoot({children}:{children:ReactNode}){
  const currentTheme=()=>{try{return document.querySelector('.pocket-app[data-theme]')?.getAttribute('data-theme')||localStorage.getItem('expiry-pocket-theme')||'obsidian'}catch{return 'obsidian'}};
  const [theme,setTheme]=useState(currentTheme);
  const language=useSyncExternalStore(subscribeLanguage,getLanguage);
- const [welcome,setWelcome]=useState(()=>location.pathname==='/'&&!hasChosenLanguage());
- const [open,setOpen]=useState(welcome);
+ const [open,setOpen]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null),opener=useRef<HTMLElement|null>(null);
  const title=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{document.documentElement.lang=language},[language]);
@@ -26,7 +25,6 @@ export default function LanguageRoot({children}:{children:ReactNode}){
   const choose=()=>{
    opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
    setTheme(currentTheme());
-   setWelcome(false);
    setOpen(true);
   };
   window.addEventListener('duevo:choose-language',choose);
@@ -54,14 +52,10 @@ export default function LanguageRoot({children}:{children:ReactNode}){
   }
  }
  return <><div className={open?'du-language-background-paused':undefined} inert={open}>{children}</div>
- <dialog ref={dialog} className="du-language-dialog" data-theme={theme} data-welcome={welcome||undefined} aria-labelledby="du-language-title" aria-describedby={welcome?'du-language-description':undefined} onCancel={()=>setOpen(false)}>
+ <dialog ref={dialog} className="du-language-dialog" data-theme={theme} aria-labelledby="du-language-title" onCancel={()=>setOpen(false)}>
   <img className="du-language-logo" src="/rivse-wordmark-original-r.png" width={142} height={48} alt="Rivse"/>
-  {welcome?<div className="du-language-welcome" lang="en">
-   <h2 id="du-language-title" ref={title} tabIndex={-1}>Stay ahead of <span>expiry dates.</span></h2>
-   <p id="du-language-description">Keep passports, insurance policies and other important documents in one place. Get reminders before they expire.</p>
-   <p className="du-language-prompt" id="du-language-prompt">Choose your language to get started</p>
-  </div>:<h2 id="du-language-title" ref={title} tabIndex={-1}><span lang="ro">Limbă</span> / <span lang="en">Language</span></h2>}
-  <div className="du-language-options" role="group" aria-labelledby={welcome?'du-language-prompt':'du-language-title'}>
+  <h2 id="du-language-title" ref={title} tabIndex={-1}><span lang="ro">Limbă</span> / <span lang="en">Language</span></h2>
+  <div className="du-language-options" role="group" aria-labelledby="du-language-title">
    <button type="button" lang="ro" onClick={()=>chooseLanguage('ro')}>
     <span className="du-language-code" aria-hidden="true">RO</span>
     <span>Română</span>

@@ -64,10 +64,11 @@ async function fixture(page,language,{signedIn=true,subscriptions=[],country='RO
 (async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try {
-  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844}});
+  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:360,height:640}});
   const english=await fixture(page,'en',{signedIn:false});
-  await page.goto(base+'/register');
-  await page.locator('summary').getByText('Create account with email',{exact:true}).click();
+  await page.goto(base+'/en/');
+  await page.getByRole('link',{name:'Create account with email',exact:true}).click();
+  await page.waitForURL('**/register');
   await page.getByLabel('Email address',{exact:true}).fill('fixture@example.test');
   await page.getByLabel('Password',{exact:true}).fill('FixturePassword123!');
   await page.getByRole('button',{name:'Create account with email',exact:true}).click();

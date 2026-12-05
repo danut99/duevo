@@ -369,13 +369,13 @@
 .pocket-app.ep-welcome[data-theme=carbon] .ep-benefit-grid button[aria-pressed=true]>.ep-benefit-bottom{background:transparent;box-shadow:none}
 .pocket-app.ep-welcome[data-theme=carbon] .ep-benefit-grid button>.ep-benefit-bottom{color:#52525b;border-top-color:#dedee3}
 .pocket-app.ep-welcome[data-theme=carbon] .ep-benefit-grid button[aria-pressed=true]>.ep-benefit-bottom{color:#a8320a;border-top-color:#edc6b3}
-/* Mobile landing: compact document illustration first, then introduction and actions. */
+/* Mobile landing: keep the introduction and account actions above the illustration. */
 @media(max-width:999px){
  .pocket-app.ep-welcome .ep-hero-content{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
  .pocket-app.ep-welcome .ep-hero-content>.ep-intro-hero{display:contents}
- .pocket-app.ep-welcome .ep-hero-content>.ep-intro-hero>.ep-hero-preview{grid-column:1;grid-row:1;order:initial;width:100%;max-width:330px;margin:4px auto 0;gap:8px}
- .pocket-app.ep-welcome .ep-hero-content>.ep-intro-hero>div:first-child{grid-column:1;grid-row:2;order:initial}
- .pocket-app.ep-welcome .ep-hero-content>.ep-intro-start,.pocket-app.ep-welcome .ep-hero-content>.ep-auth-actions{grid-column:1;grid-row:3;order:initial}
+ .pocket-app.ep-welcome .ep-hero-content>.ep-intro-hero>.ep-hero-preview{grid-column:1;grid-row:3;order:initial;width:100%;max-width:330px;margin:4px auto 0;gap:8px}
+ .pocket-app.ep-welcome .ep-hero-content>.ep-intro-hero>div:first-child{grid-column:1;grid-row:1;order:initial}
+ .pocket-app.ep-welcome .ep-hero-content>:is(.ep-intro-start,.ep-auth-actions,.ep-hero-google-actions){grid-column:1;grid-row:2;order:initial}
  .pocket-app.ep-welcome .ep-hero-preview .ep-status-stack{height:240px}
  .pocket-app.ep-welcome .ep-hero-preview .ep-sample-card{inset-inline:19px;min-height:128px;padding:14px 15px;border-radius:18px}
  .pocket-app.ep-welcome .ep-hero-preview .ep-sample-2{top:10px;transform:rotate(6deg)}
@@ -410,10 +410,12 @@
  .pocket-app.ep-welcome .ep-hero-preview .ep-sample-notice>span{font-size:10px}
  .pocket-app.ep-welcome .ep-hero-preview .ep-sample-notice small{font-size:8px}
 }
-.ep-hero-situations {
+.pocket-app.ep-welcome .ep-personal-hero > .ep-hero-situations {
+  grid-column: 1;
+  grid-row: 3;
   display: grid;
   gap: 8px;
-  margin: 14px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -436,9 +438,12 @@
 
 .ep-welcome-ro .ep-benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+@media(min-width:1000px) {
+  .pocket-app.ep-welcome .ep-personal-hero > .ep-intro-hero > .ep-hero-preview { grid-row: 1 / span 3; }
+}
+
 @media(max-width:999px) {
-  .pocket-app.ep-welcome-ro .ep-hero-content > .ep-intro-hero > div:first-child { grid-row: 1; }
-  .pocket-app.ep-welcome-ro .ep-hero-content > .ep-intro-hero > .ep-hero-preview { grid-row: 2; }
+  .pocket-app.ep-welcome .ep-personal-hero > .ep-hero-situations { grid-row: 4; }
 }
 
 /* Mobile welcome: balanced header, compact artwork, concise copy and an earlier CTA. */

@@ -32,11 +32,14 @@ let docs=[
  await page.route('**/functions/v1/**',route=>route.fulfill({json:automaticEmail&&route.request().url().endsWith('/email')
   ?{configured:true,verified:true,email:'fixture@example.test',preferences:{enabled:true,hour:9,timezone:'Europe/London'},lastRun:new Date().toISOString()}
   :{configured:false,preferences:null,verified:true}}));
- // A localized link already specifies the language. The root offers it to new visitors.
+ // A localized link takes precedence over the browser's default language.
  const roPage=await browser.newPage({serviceWorkers:'block',locale:'en-US',timezoneId:'Europe/Bucharest'});await roPage.goto(base+'/ro/');
  await roPage.getByRole('link',{name:'Intră în cont',exact:true}).first().waitFor();assert.equal(await roPage.evaluate(()=>document.documentElement.lang),'ro');assert.equal(await roPage.locator('.du-language-dialog[open]').count(),0);await roPage.close();
  await page.goto(base+'/');
- const languageDialog=page.getByRole('dialog',{name:'Stay ahead of expiry dates.'});
+ await page.getByRole('link',{name:'Sign in',exact:true}).first().waitFor();
+ assert.equal(await page.locator('.du-language-dialog[open]').count(),0);
+ await page.getByRole('button',{name:'Change language',exact:true}).click();
+ const languageDialog=page.getByRole('dialog',{name:'Limbă / Language'});
  await languageDialog.waitFor();
  assert.equal(await languageDialog.locator('.du-language-options button').count(),2);
  assert.equal(await page.evaluate(()=>document.activeElement?.id),'du-language-title');
@@ -46,8 +49,8 @@ let docs=[
  await page.getByRole('link',{name:'Sign in',exact:true}).first().waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.lang),'en');
  await page.goto(base+'/');await page.getByRole('link',{name:'Sign in',exact:true}).first().waitFor();assert.equal(await page.locator('.du-language-dialog[open]').count(),0);
- await page.goto(base+'/login');await page.getByRole('heading',{name:'Welcome back.',exact:true}).waitFor();
- await page.getByText('Sign in with email and password',{exact:true}).click();await page.getByRole('link',{name:'Forgot your password?'}).click();await page.getByRole('heading',{name:'Forgot your password?'}).waitFor();
+ await page.goto(base+'/login');await page.getByRole('heading',{name:'Sign in',exact:true}).waitFor();
+ await page.getByRole('link',{name:'Forgot your password?'}).click();await page.getByRole('heading',{name:'Forgot your password?'}).waitFor();
  // Render the authenticated dashboard against an isolated database fixture.
  await page.route('**/src/main.tsx*',route=>route.fulfill({contentType:'application/javascript',body:`import React from '/node_modules/.vite/deps/react.js';import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';import LanguageRoot from '/src/LanguagePicker.tsx';import Dashboard from '/src/Dashboard.tsx';import '/src/styles.css';import '/src/dark.css';import '/src/carbon.css';import '/src/usability.css';ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(LanguageRoot,null,React.createElement(Dashboard,{displayName:'Ștefan',onSignOut:()=>{}})));`}));
  const expires=Math.floor(Date.now()/1000)+3600,token=[Buffer.from('{"alg":"HS256"}').toString('base64url'),Buffer.from(JSON.stringify({sub:uid,exp:expires,aud:'authenticated',role:'authenticated'})).toString('base64url'),'fixture'].join('.');
@@ -63,6 +66,7 @@ let docs=[
  await page.getByRole('heading',{name:'Documents for your next step',exact:true}).waitFor();assert.equal(await page.locator('.ep-help-action,.ep-help-source,.ep-renewal-folder').count(),0,'No Romanian links or procedure packs for other countries');
  await page.keyboard.press('Escape');await page.waitForURL('**/overview');
  await page.locator('.ep-global-add').click();await page.getByRole('button',{name:'Personal & ID',exact:true}).click();await page.locator('.ep-type').filter({has:page.getByText('Identity Card',{exact:true})}).click();
+ await page.locator('#inp-expiry').fill(date(new Date(now.getFullYear(),now.getMonth()+3,15)));
  assert.equal(await page.locator('#inp-title').inputValue(),'Identity Card');await page.getByRole('button',{name:'Save to folder',exact:true}).click();try{await page.getByRole('dialog',{name:'Document details',exact:true}).getByRole('heading',{name:'Identity Card',exact:true}).waitFor({timeout:5000})}catch(error){await page.screenshot({path:'outputs/english-create-debug.png',fullPage:true});console.log('CREATE DEBUG',page.url(),await page.locator('.ep-error,[role=alert]').allTextContents(),await page.locator('input:invalid').evaluateAll(nodes=>nodes.map(n=>({id:n.id,value:n.value,message:n.validationMessage}))));throw error;}
  const confirmation=page.locator('.ep-document-saved');
  await confirmation.getByText('“Identity Card” saved.',{exact:true}).waitFor();

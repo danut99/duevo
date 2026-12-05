@@ -159,10 +159,10 @@ const internationalBenefits: Benefit[] = [
   tag: 'Monthly estimate',
   preview: {
    caption: 'Example monthly estimate',
-   total: '15 USD',
+    total: '€15',
    rows: [
-    {Icon: Music2, label: 'Music plan', value: '10 USD / month'},
-    {Icon: Cloud, label: 'Cloud storage', value: '60 USD / year'},
+     {Icon: Music2, label: 'Music plan', value: '€10 / month'},
+     {Icon: Cloud, label: 'Cloud storage', value: '€60 / year'},
    ],
   },
  },
@@ -186,40 +186,35 @@ const internationalBenefits: Benefit[] = [
 const internationalSituations = [
  {
   Icon: Car,
-  question: 'Inspection or car insurance expired?',
-  consequence: 'Driving with either out of date can lead to a fine.',
+  question: 'Driving away tomorrow. Is your inspection still valid?',
+  action: 'Find the dates you saved for each car and family member.',
  },
  {
-  Icon: IdCard,
-  question: 'Passport or national ID card expiring soon?',
-  consequence: 'Check which document your destination accepts and how long it must be valid.',
+  Icon: BellRing,
+  question: 'Garage appointment on a busy workday?',
+  action: 'Set a reminder a few days ahead so you can plan around it.',
  },
  {
   Icon: CreditCard,
-  question: 'Ever forgotten to cancel a free trial?',
-  consequence: 'See the next payment date and what you spend each month.',
+  question: 'Used an app once and got billed for a year?',
+  action: 'Set a reminder before the trial’s cancellation deadline.',
  },
 ];
 const romanianSituations = [
  {
   Icon: Car,
-  question: 'Ți-a expirat ITP-ul sau RCA-ul fără să-ți dai seama?',
-  consequence: 'Dacă circuli, riști o amendă. Când expiră ITP-ul, se suspendă și înmatricularea.',
+  question: 'Pleci mâine. Mai e valabilă rovinieta?',
+  action: 'Vezi termenele salvate pentru mașinile și actele familiei.',
  },
  {
-  Icon: ShieldCheck,
-  question: 'Ai crezut că rovinieta mai e valabilă?',
-  consequence: 'Pe drumurile unde e obligatorie, lipsa ei te poate costa o amendă.',
- },
- {
-  Icon: IdCard,
-  question: 'Ai biletele, dar buletinul sau pașaportul a expirat?',
-  consequence: 'Poți rata plecarea dacă nu ai un document valabil acceptat la destinație.',
+  Icon: BellRing,
+  question: 'Ai programare la service într-o zi plină la muncă?',
+  action: 'Pune o alertă cu câteva zile înainte, ca să ai timp să te organizezi.',
  },
  {
   Icon: CreditCard,
-  question: 'Ai fost taxat pentru un abonament de care uitaseși?',
-  consequence: 'Vezi când vine următoarea plată și cât te costă abonamentele în medie pe lună.',
+  question: 'Ai folosit o aplicație o dată și ai plătit pe un an?',
+  action: 'Pune o alertă înainte de termenul de anulare a perioadei de probă.',
  },
 ];
 export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authError}:{signedIn:boolean;onGoogleSignIn?:()=>void;googleBusy?:boolean;authError?:string}){
@@ -250,9 +245,9 @@ export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authEr
     <h1 id="welcome-heading">{landingContent.heading[0]}<br/><span>{landingContent.heading[1]}</span></h1>
     <p className="ep-hero-description">{landingContent.description}</p>
     <ul className="ep-hero-situations" role="list">
-     {situations.map(({Icon: SituationIcon, question, consequence}) => <li key={question}>
+      {situations.map(({Icon: SituationIcon, question, action}) => <li key={question}>
       <SituationIcon size={17} aria-hidden="true"/>
-      <span><strong>{question}</strong> {consequence}</span>
+       <span><strong>{question}</strong> {action}</span>
      </li>)}
     </ul>
    </div>
@@ -263,9 +258,10 @@ export default function PocketWelcome({signedIn,onGoogleSignIn,googleBusy,authEr
     <HeroGoogleSignIn onClick={onGoogleSignIn} busy={googleBusy} error={authError} emailHref="/register"/>
     {international&&<p>No payment card required.</p>}
    </div>}
-</div></section> <section className="ep-everywhere" aria-labelledby="everywhere-title"><div className="ep-section-heading ep-uppercase"><h2 id="everywhere-title">{tr("Cu tine, oriunde")}</h2><span className="ep-mono">{tr("TELEFON & CALENDAR")}</span></div><p className="ep-everywhere-lead">{tr("Actele la îndemână. Termenele, în programul tău.")}</p><div className="ep-everywhere-content"><div className="ep-download"><div className="ep-download-heading"><span className="ep-download-icon"><Smartphone size={17}/></span><div><h2>{tr("Rivse pe telefonul tău")}</h2><p>{tr("iOS & Android • Instalare din browser")}</p></div><button onClick={()=>show()}>{tr("Link app")}</button></div><div className="ep-store-buttons"><button className="ep-install-iphone" onClick={()=>show('iOS')}><Apple size={18}/><span><small>{tr("Instalează pe")}</small><strong>{tr("iPhone (iOS)")}</strong></span><Download size={14}/></button><button className="ep-install-android" onClick={()=>show('Android')}><PlayCircle size={18}/><span><small>{tr("Instalează pe")}</small><strong>{tr("Android")}</strong></span><Download size={14}/></button></div></div>
-<aside className="ep-intro-calendar-note" aria-label={tr("Export în calendar")}><CalendarDays size={19} aria-hidden="true"/><p><strong>{tr("Și în calendarul tău.")}</strong> {tr("După conectare, poți exporta termenele și reamintirile în Apple Calendar, Google Calendar sau Outlook.")}<small>{tr("Fișier .ics cu import manual.")}</small></p></aside></div></section>
+ </div></section>
  <IntroWalkthrough signedIn={signedIn} international={international}/>
+ <section className="ep-everywhere" aria-labelledby="everywhere-title"><div className="ep-section-heading ep-uppercase"><h2 id="everywhere-title">{tr("Cu tine, oriunde")}</h2><span className="ep-mono">{tr("TELEFON & CALENDAR")}</span></div><p className="ep-everywhere-lead">{tr("Actele la îndemână. Termenele, în programul tău.")}</p><div className="ep-everywhere-content"><div className="ep-download"><div className="ep-download-heading"><span className="ep-download-icon"><Smartphone size={17}/></span><div><h2>{tr("Rivse pe telefonul tău")}</h2><p>{tr("iOS & Android • Instalare din browser")}</p></div><button onClick={()=>show()}>{tr("Link app")}</button></div><div className="ep-store-buttons"><button className="ep-install-iphone" onClick={()=>show('iOS')}><Apple size={18}/><span><small>{tr("Instalează pe")}</small><strong>{tr("iPhone (iOS)")}</strong></span><Download size={14}/></button><button className="ep-install-android" onClick={()=>show('Android')}><PlayCircle size={18}/><span><small>{tr("Instalează pe")}</small><strong>{tr("Android")}</strong></span><Download size={14}/></button></div></div>
+<aside className="ep-intro-calendar-note" aria-label={tr("Export în calendar")}><CalendarDays size={19} aria-hidden="true"/><p><strong>{tr("Și în calendarul tău.")}</strong> {tr("După conectare, poți exporta termenele și reamintirile în Apple Calendar, Google Calendar sau Outlook.")}<small>{tr("Fișier .ics cu import manual.")}</small></p></aside></div></section>
  <section className="ep-benefits" aria-labelledby="benefits-heading">
   <div className="ep-section-heading ep-uppercase"><h2 id="benefits-heading">{tr("Cum te ajută")}</h2><span className="ep-orange ep-mono">{tr("Atinge un card")}</span></div>
   <div className="ep-benefit-grid">{landingBenefits.map((benefit,n)=><button key={benefit.short} type="button" aria-pressed={active===benefit} aria-controls="benefits-detail" onClick={()=>setIndex(n)}>

@@ -63,6 +63,15 @@ body:has(.ep-document-overlay) #root .pocket-app *{animation-play-state:paused!i
 .ep-hero-email-link:hover { border-color: var(--ep-sub); }
 .pocket-app[data-theme=carbon] .ep-hero-email-link { border-color: #181818; }
 .ep-hero-google-actions>.ep-error{width:100%}
+@media (min-width: 1000px) {
+  .pocket-app.ep-welcome .ep-personal-hero > .ep-auth-actions { max-width: 600px; }
+  .ep-personal-hero .ep-hero-google-actions {
+    max-width: none;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .ep-personal-hero .ep-hero-google-actions > .ep-error { grid-column: 1 / -1; }
+}
 @media(prefers-reduced-motion:reduce){.pocket-app .ep-hero-google-button:before{animation:none;display:none}.ep-hero-google-button{transition:none}}
 .pocket-app[data-theme=carbon] .ep-hero-google-button{background:#fff;color:#181818;border:2px solid #181818;box-shadow:3px 3px 0 #181818}
 .ep-list-add-heading{flex-wrap:wrap;gap:10px}

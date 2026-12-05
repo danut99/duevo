@@ -30,7 +30,7 @@ async function firstScreen(locator,viewport){
   const email=page.getByRole('link',{name:'Creează cont cu email',exact:true});
   const examples=page.locator('.ep-hero-situations');
   await google.waitFor();
-  assert.equal(await examples.getByRole('listitem').count(),4);
+  assert.equal(await examples.getByRole('listitem').count(),3);
   assert.equal(await page.locator('dialog[open]').count(),0);
   assert.equal(await google.evaluate(element=>getComputedStyle(element,'::before').animationName),'ep-orange-sweep');
   for(const [width,height] of [[320,640],[360,640],[390,844]]){
